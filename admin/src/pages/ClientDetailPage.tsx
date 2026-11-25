@@ -4,7 +4,7 @@ import { api } from '../api/client'
 import type { Client, Gender, Membership, MembershipPlan, Paged, Trainer, UserStatus, Visit } from '../api/types'
 import { Badge, Button, Card, DataState, ErrorBanner, Field, Modal, PageHeader, Spinner } from '../components/ui'
 import {
-  displayPhone, fmtDate, fmtDateTime, fullName, membershipStatusLabel, membershipStatusTone, planTypeLabel, todayInClub,
+  addDays, displayPhone, fmtDate, fmtDateTime, fullName, membershipStatusLabel, membershipStatusTone, planTypeLabel, todayInClub,
   userStatusLabel, userStatusTone, visitSourceLabel,
 } from '../lib/format'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
@@ -236,7 +236,8 @@ function DeleteClientModal({ client, onClose, onDone }: { client: Client; onClos
 function AssignMembershipModal({ clientId, onClose, onDone }: { clientId: string; onClose(): void; onDone(): void }) {
   const plans = useAsync(() => api<MembershipPlan[]>('/api/admin/membership-plans?includeInactive=false'), [])
   const [planId, setPlanId] = useState('')
-  const [startDate, setStartDate] = useState(todayInClub())
+  const today = todayInClub()
+  const [startDate, setStartDate] = useState(today)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const plan = plans.data?.find(p => p.id === planId)
@@ -261,8 +262,12 @@ function AssignMembershipModal({ clientId, onClose, onDone }: { clientId: string
             {plans.data?.map(p => <option key={p.id} value={p.id}>{p.name} — {p.durationDays} дн.</option>)}
           </select>
         </Field>
-        <Field label="Дата начала" hint={plan ? `Действует ${plan.durationDays} дн., окончание рассчитывается автоматически` : undefined}>
-          <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} required />
+        <Field label="Дата начала" hint={plan && startDate
+          ? `Действует ${plan.durationDays} дн.: по ${fmtDate(addDays(startDate, plan.durationDays - 1))} включительно`
+          : 'Можно указать дату в прошлом (абонемент уже действует) — в пределах года'}>
+          {/* The API accepts a start within a year of today either way (start_date_out_of_range). */}
+          <input type="date" value={startDate} min={addDays(today, -366)} max={addDays(today, 366)}
+            onChange={e => setStartDate(e.target.value)} required />
         </Field>
         <div className="form-actions">
           <Button type="button" variant="secondary" onClick={onClose}>Отмена</Button>

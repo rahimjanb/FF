@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { api, qs } from '../api/client'
 import type { Membership, MembershipFilter, MembershipStatus, Paged } from '../api/types'
 import { Badge, Button, DataState, Field, Modal, PageHeader, Pagination } from '../components/ui'
-import { fmtDate, membershipStatusLabel, membershipStatusTone, todayInClub } from '../lib/format'
+import { addDays, fmtDate, MAX_FREEZE_DAYS, membershipStatusLabel, membershipStatusTone, todayInClub } from '../lib/format'
 import { errorMessage, useAsync } from '../lib/useAsync'
 
 const filters: { value: MembershipFilter | ''; label: string }[] = [
@@ -99,6 +99,11 @@ export function MembershipActions({ membership: m, onChanged }: { membership: Me
       {m.status === 'Frozen'
         // Frozen by status (before freeze periods existed): only reactivation, the end date was not moved.
         ? <Button variant="ghost" disabled={busy} onClick={() => set('Active')}>Разморозить</Button>
+        : m.freezeStartDate && m.freezeStartDate > todayInClub()
+          // Not started yet: unfreezing cancels it and gives all its days back.
+          ? <Button variant="ghost" disabled={busy} onClick={() => run(
+              () => api(`/api/admin/memberships/${m.id}/unfreeze`, { method: 'POST' }),
+              'Отменить запланированную заморозку? Срок абонемента сократится на её дни, она не будет считаться использованной.')}>Отменить заморозку</Button>
         : m.freezeEndDate
           ? <Button variant="ghost" disabled={busy} onClick={() => run(
               () => api(`/api/admin/memberships/${m.id}/unfreeze`, { method: 'POST' }),
@@ -111,20 +116,11 @@ export function MembershipActions({ membership: m, onChanged }: { membership: Me
   )
 }
 
-/** Longest single freeze, as enforced by the API (MembershipService.MaxFreezeDays). */
-const MAX_FREEZE_DAYS = 30
-
 /** Why the membership cannot be frozen now, or null if it can. */
 function freezeBlocked(m: Membership): string | null {
   if (m.freezesAllowed === 0) return 'Заморозка доступна только для абонементов от 6 месяцев'
   if (m.freezesUsed >= m.freezesAllowed) return `Все ${m.freezesAllowed} заморозки уже использованы`
   return null
-}
-
-function addDays(date: string, days: number): string {
-  const d = new Date(`${date}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
 }
 
 function daysBetween(from: string, to: string): number {

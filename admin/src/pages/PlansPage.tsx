@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { api } from '../api/client'
 import type { MembershipPlan, MembershipPlanType } from '../api/types'
 import { Badge, Button, DataState, ErrorBanner, Field, Modal, PageHeader } from '../components/ui'
-import { fmtMoney, planTypeLabel } from '../lib/format'
+import { fmtMoney, freezeRuleLabel, planTypeLabel } from '../lib/format'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 
 export function PlansPage() {
@@ -14,7 +14,7 @@ export function PlansPage() {
       <PageHeader title="Планы абонементов" actions={<Button onClick={() => setEditing('new')}>+ Новый план</Button>} />
       <DataState loading={loading} error={error} empty={!!data && data.length === 0} onRetry={reload}>
         <table className="table">
-          <thead><tr><th>Название</th><th>Тип</th><th>Срок</th><th>Посещений</th><th>Цена</th><th>Статус</th><th /></tr></thead>
+          <thead><tr><th>Название</th><th>Тип</th><th>Срок</th><th>Посещений</th><th title="Сколько раз и на сколько дней клиент может заморозить абонемент">Заморозка</th><th>Цена</th><th>Статус</th><th /></tr></thead>
           <tbody>
             {data?.map(p => (
               <tr key={p.id}>
@@ -22,6 +22,7 @@ export function PlansPage() {
                 <td>{planTypeLabel[p.type]}</td>
                 <td>{p.durationDays} дн.</td>
                 <td>{p.visitLimit ?? '∞'}</td>
+                <td>{freezeRuleLabel(p.durationDays)}</td>
                 <td>{fmtMoney(p.price)}</td>
                 <td><Badge tone={p.isActive ? 'green' : 'gray'}>{p.isActive ? 'Доступен' : 'Отключён'}</Badge></td>
                 <td><Button variant="ghost" onClick={() => setEditing(p)}>Изменить</Button></td>
@@ -71,12 +72,15 @@ function PlanModal({ plan, onClose, onSaved }: { plan: MembershipPlan | null; on
           <Field label="Тип"><select value={form.type} onChange={set('type')}>
             <option value="Unlimited">Безлимит</option><option value="LimitedVisits">По посещениям</option>
           </select></Field>
-          <Field label="Срок, дней" error={errors.durationDays}><input type="number" min={1} max={3660} value={form.durationDays} onChange={set('durationDays')} required /></Field>
+          <Field label="Срок, дней" error={errors.durationDays}
+            hint={Number(form.durationDays) > 0 ? `Заморозка: ${freezeRuleLabel(Number(form.durationDays))} (от 180 дней, 3 раза за каждый год срока)` : undefined}>
+            <input type="number" min={1} max={3660} value={form.durationDays} onChange={set('durationDays')} required />
+          </Field>
         </div>
         <div className="grid-2">
           {form.type === 'LimitedVisits' &&
-            <Field label="Количество посещений" error={errors.visitLimit}><input type="number" min={1} value={form.visitLimit} onChange={set('visitLimit')} required /></Field>}
-          <Field label="Цена, сум" error={errors.price}><input type="number" min={0} step="1000" value={form.price} onChange={set('price')} required /></Field>
+            <Field label="Количество посещений" error={errors.visitLimit}><input type="number" min={1} max={10000} value={form.visitLimit} onChange={set('visitLimit')} required /></Field>}
+          <Field label="Цена, сум" error={errors.price}><input type="number" min={0} max={1000000000} step={1} value={form.price} onChange={set('price')} required /></Field>
         </div>
         <label className="check"><input type="checkbox" checked={form.isActive} onChange={e => setForm({ ...form, isActive: e.target.checked })} /> Доступен для назначения</label>
         <div className="form-actions">
