@@ -14,7 +14,9 @@ public record MembershipDto(
     int? VisitLimit, int VisitsUsed, int DaysLeft, DateTimeOffset CreatedAt,
     DateOnly? FreezeStartDate = null, DateOnly? FreezeEndDate = null,
     // Freezes this membership may have in total (0: the plan is shorter than six months) and those already used.
-    int FreezesAllowed = 0, int FreezesUsed = 0);
+    int FreezesAllowed = 0, int FreezesUsed = 0,
+    // Days the membership was issued for: its period without the days added by freezes (the plan's term to show).
+    int DurationDays = 0);
 
 public record MembershipRequestDto(
     Guid Id, MembershipRequestKind Kind, MembershipRequestStatus Status, string? ResponseComment,

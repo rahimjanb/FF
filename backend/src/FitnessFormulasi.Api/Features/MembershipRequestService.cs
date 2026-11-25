@@ -3,6 +3,7 @@ using FitnessFormulasi.Api.Common;
 using FitnessFormulasi.Api.Data;
 using FitnessFormulasi.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace FitnessFormulasi.Api.Features;
 
@@ -37,11 +38,18 @@ public sealed class MembershipRequestService(
         var plan = await db.MembershipPlans.SingleOrDefaultAsync(p => p.Id == req.PlanId, ct) ?? throw ApiException.NotFound("Membership plan");
         if (!plan.IsActive) throw ApiException.Conflict("plan_inactive", "The membership plan is not available.");
         if (await db.MembershipRequests.AnyAsync(r => r.ClientProfileId == clientId && r.Status == MembershipRequestStatus.Pending, ct))
-            throw ApiException.Conflict("membership_request_pending", "There is already a pending membership request.");
+            throw AlreadyPending();
 
         var request = new MembershipRequest { ClientProfileId = clientId, MembershipPlanId = plan.Id, Kind = req.Kind };
         db.MembershipRequests.Add(request);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            throw AlreadyPending(); // a double tap sent two requests at once: the partial unique index kept one
+        }
         return await GetAsync(request.Id, ct);
     }
 
@@ -108,6 +116,9 @@ public sealed class MembershipRequestService(
             .MaxAsync(m => (DateOnly?)m.EndDate, ct);
         return lastEnd is { } end && end >= today ? end.AddDays(1) : today;
     }
+
+    private static ApiException AlreadyPending() =>
+        ApiException.Conflict("membership_request_pending", "There is already a pending membership request.");
 
     private static void EnsurePending(MembershipRequest request)
     {

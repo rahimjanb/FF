@@ -126,4 +126,63 @@ public class FreezeRulesTests(ApiFactory factory)
         var notes = await client.GetFromJsonAsync<PagedResult<NotificationDto>>("/api/notifications", Json);
         Assert.Contains(notes!.Items, n => n.Type == NotificationType.MembershipFrozen);
     }
+
+    [Fact]
+    public async Task A_freeze_planned_on_the_next_membership_moves_with_it_when_the_current_one_is_frozen()
+    {
+        // Regression: the next membership moved with the current one's end date, but its own planned freeze stayed on
+        // the old dates — inside the current membership, so the next one counted as frozen before it even started.
+        var (admin, client, current) = await ClientWithPlanAsync(180);
+        var clientId = await _s.ClientIdAsync(client);
+        var plan = await _s.CreatePlanAsync(admin, 180);
+        var next = (await (await _s.AssignAsync(admin, clientId, plan.Id, current.EndDate.AddDays(1))).Content
+            .ReadFromJsonAsync<MembershipDto>(Json))!;
+        var planned = (await (await FreezeAsync(client, "/api/me/memberships", next.Id, next.StartDate, next.StartDate.AddDays(9))).Content
+            .ReadFromJsonAsync<MembershipDto>(Json))!;
+        Assert.Equal(next.StartDate, planned.FreezeStartDate);
+
+        var today = Scenario.Today(factory);
+        (await FreezeAsync(client, "/api/me/memberships", current.Id, today.AddDays(10), today.AddDays(39))).EnsureSuccessStatusCode();
+        var moved = (await admin.GetFromJsonAsync<MembershipDto>($"/api/admin/memberships/{next.Id}", Json))!;
+        Assert.Equal(next.StartDate.AddDays(30), moved.StartDate);
+        Assert.Equal(moved.StartDate, moved.FreezeStartDate);
+        Assert.Equal(moved.StartDate.AddDays(9), moved.FreezeEndDate);
+        Assert.Equal(planned.EndDate.AddDays(30), moved.EndDate);
+
+        // Cancelling the planned freeze of the current membership moves both back.
+        (await client.PostAsync($"/api/me/memberships/{current.Id}/unfreeze", null)).EnsureSuccessStatusCode();
+        moved = (await admin.GetFromJsonAsync<MembershipDto>($"/api/admin/memberships/{next.Id}", Json))!;
+        Assert.Equal((next.StartDate, next.StartDate, planned.EndDate), (moved.StartDate, moved.FreezeStartDate, moved.EndDate));
+    }
+
+    [Fact]
+    public async Task Issued_memberships_keep_their_freeze_rules_and_term_when_the_plan_is_edited()
+    {
+        // Regression: the number of freezes followed the plan's current duration, so shortening a plan (or making a
+        // year 366 days) changed the rules of memberships already sold. The term shown excludes frozen days.
+        var admin = await factory.AdminAsync();
+        var plan = await _s.CreatePlanAsync(admin, 180);
+        var (client, _) = await _s.RegisterClientAsync();
+        var m = (await (await _s.AssignAsync(admin, await _s.ClientIdAsync(client), plan.Id)).Content
+            .ReadFromJsonAsync<MembershipDto>(Json))!;
+        Assert.Equal((3, 180), (m.FreezesAllowed, m.DurationDays));
+
+        (await admin.PutAsJsonAsync($"/api/admin/membership-plans/{plan.Id}", new
+        {
+            name = plan.Name, type = "Unlimited", durationDays = 90, price = plan.Price, isActive = true,
+        }, Json)).EnsureSuccessStatusCode();
+        var today = Scenario.Today(factory);
+        var res = await FreezeAsync(client, "/api/me/memberships", m.Id, today, today.AddDays(13));
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var frozen = (await res.Content.ReadFromJsonAsync<MembershipDto>(Json))!;
+        Assert.Equal((3, 1), (frozen.FreezesAllowed, frozen.FreezesUsed));
+        Assert.Equal(180, frozen.DurationDays);
+        Assert.Equal(m.EndDate.AddDays(14), frozen.EndDate);
+
+        // A membership issued from the edited plan follows the new duration.
+        var (other, _) = await _s.RegisterClientAsync();
+        var shorter = (await (await _s.AssignAsync(admin, await _s.ClientIdAsync(other), plan.Id)).Content
+            .ReadFromJsonAsync<MembershipDto>(Json))!;
+        Assert.Equal((0, 90), (shorter.FreezesAllowed, shorter.DurationDays));
+    }
 }

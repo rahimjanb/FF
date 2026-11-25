@@ -121,6 +121,35 @@ public class DeskTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Simultaneous_membership_requests_keep_one_and_answer_the_rest_with_membership_request_pending()
+    {
+        // Regression: the partial unique index stopped a double tap, but the losing request got the generic "conflict".
+        var (_, client, _, m) = await ClientWithMembershipAsync();
+        var burst = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ =>
+            client.PostAsJsonAsync("/api/me/membership-requests", new { planId = m.PlanId, kind = "Renew" }, Json)));
+        Assert.Single(burst, r => r.StatusCode == HttpStatusCode.Created);
+        foreach (var r in burst.Where(r => r.StatusCode != HttpStatusCode.Created))
+            Assert.Equal("membership_request_pending", await Scenario.ErrorCodeAsync(r));
+        var mine = (await client.GetFromJsonAsync<List<MembershipRequestDto>>("/api/me/membership-requests", Json))!;
+        Assert.Single(mine, r => r.Status == MembershipRequestStatus.Pending);
+    }
+
+    [Fact]
+    public async Task Staff_assign_a_past_start_within_a_year_and_a_start_further_away_is_out_of_range()
+    {
+        // Regression: assigning reused "invalid_start_date" (today or later), so the panel said the start may not be in
+        // the past although staff may enter a membership that began earlier.
+        var admin = await factory.AdminAsync();
+        var plan = await _s.CreatePlanAsync(admin);
+        var (client, _) = await _s.RegisterClientAsync();
+        var clientId = await _s.ClientIdAsync(client);
+        var today = Scenario.Today(factory);
+        Assert.Equal("start_date_out_of_range", await Scenario.ErrorCodeAsync(await _s.AssignAsync(admin, clientId, plan.Id, today.AddDays(367))));
+        Assert.Equal("start_date_out_of_range", await Scenario.ErrorCodeAsync(await _s.AssignAsync(admin, clientId, plan.Id, today.AddDays(-367))));
+        Assert.Equal(HttpStatusCode.Created, (await _s.AssignAsync(admin, clientId, plan.Id, today.AddDays(-20))).StatusCode);
+    }
+
+    [Fact]
     public async Task Plan_change_can_start_today_closing_the_current_membership_and_a_request_can_be_rejected_or_cancelled()
     {
         var (admin, client, clientId, m) = await ClientWithMembershipAsync(start: Scenario.Today(factory).AddDays(-5));
