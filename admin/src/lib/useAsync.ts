@@ -80,6 +80,16 @@ const codeMessages: Record<string, string> = {
   device_password_required: 'Укажите пароль учётной записи терминала.',
   invalid_device_address: 'Укажите IP-адрес или имя терминала, например 192.168.1.64.',
   device_inactive: 'Терминал выключен. Включите его в настройках, чтобы синхронизировать.',
+  // Generic answers (status codes without a business code) — the server's English titles must not reach the screen.
+  unauthorized: 'Сессия истекла. Войдите снова.',
+  invalid_refresh_token: 'Сессия истекла. Войдите снова.',
+  forbidden: 'Недостаточно прав для этого действия.',
+  not_found: 'Запись не найдена. Возможно, её удалили — обновите страницу.',
+  conflict: 'Запись конфликтует с существующей. Обновите страницу и повторите.',
+  bad_request: 'Некорректный запрос. Обновите страницу и повторите.',
+  internal_error: 'Ошибка на сервере. Повторите попытку позже.',
+  client_deleted: 'Аккаунт клиента удалён: изменить его нельзя.',
+  invalid_status: 'Удалить клиента можно только кнопкой «Удалить аккаунт».',
 }
 
 export function errorMessage(e: unknown): string {

@@ -1,17 +1,24 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { Button, ErrorBanner, Field } from '../components/ui'
 import { errorMessage } from '../lib/useAsync'
 
+/** The page to open after signing in: the one the administrator was sent away from, if it is a page of the panel. */
+function returnPath(state: unknown): string {
+  const from = (state as { from?: unknown } | null)?.from
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !from.startsWith('/login') ? from : '/'
+}
+
 export function LoginPage() {
   const { user, login } = useAuth()
+  const location = useLocation()
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to={returnPath(location.state)} replace />
 
   async function submit(e: FormEvent) {
     e.preventDefault()

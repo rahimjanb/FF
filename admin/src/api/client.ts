@@ -18,8 +18,19 @@ export class ApiError extends Error {
 
 // Access token lives only in memory. The refresh token is kept in sessionStorage, so it is gone when the tab closes.
 let accessToken: string | null = null
-let refreshing: Promise<boolean> | null = null
+let refreshing: Promise<RefreshOutcome> | null = null
 let onSessionEnd: () => void = () => {}
+
+/**
+ * Anonymous auth endpoints: a 401 there is the answer itself (wrong password, dead refresh token), not an expired
+ * access token. Every other call, including /api/auth/me and change-password, refreshes the token on 401.
+ */
+const anonymousPaths = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh', '/api/auth/logout']
+
+/** ok: new tokens; rejected: the session is over; unavailable: network error, 429 or 5xx — the session is still valid. */
+type RefreshOutcome = 'ok' | 'rejected' | 'unavailable'
+
+const networkError = () => new ApiError(0, 'network', 'Сервер недоступен. Проверьте подключение.')
 
 export const session = {
   set(auth: AuthResponse) {
@@ -40,24 +51,30 @@ async function parseError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, body.code ?? 'error', body.title ?? `Ошибка ${res.status}`, body.errors ?? {})
 }
 
-export async function refreshSession(): Promise<boolean> {
+/** Rotates the refresh token. Concurrent callers share one request. */
+function refreshTokens(): Promise<RefreshOutcome> {
   const token = session.refreshToken()
-  if (!token) return false
-  refreshing ??= (async () => {
+  if (!token) return Promise.resolve('rejected')
+  refreshing ??= (async (): Promise<RefreshOutcome> => {
     try {
       const res = await fetch(`${BASE}/api/auth/refresh`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: token }),
       })
-      if (!res.ok) { session.clear(); return false }
-      session.set(await res.json())
-      return true
+      if (res.ok) { session.set(await res.json()); return 'ok' }
+      // Only a definite "no" ends the session; a busy (429) or failing server must not sign the administrator out.
+      if (res.status === 400 || res.status === 401) { session.clear(); return 'rejected' }
+      return 'unavailable'
     } catch {
-      return false
+      return 'unavailable'
     } finally {
       refreshing = null
     }
   })()
   return refreshing
+}
+
+export async function refreshSession(): Promise<boolean> {
+  return (await refreshTokens()) === 'ok'
 }
 
 /** Sends an authorised request; on 401 refreshes the session once and repeats. Throws ApiError for non-2xx answers. */
@@ -77,11 +94,14 @@ async function request(path: string, init: { method?: string; body?: unknown } =
   try {
     res = await send()
   } catch {
-    throw new ApiError(0, 'network', 'Сервер недоступен. Проверьте подключение.')
+    throw networkError()
   }
-  if (res.status === 401 && !path.startsWith('/api/auth/')) {
-    if (await refreshSession()) res = await send()
-    else { session.clear(); onSessionEnd() }
+  if (res.status === 401 && !anonymousPaths.includes(path)) {
+    const outcome = await refreshTokens()
+    if (outcome === 'unavailable') throw networkError()
+    if (outcome === 'ok') {
+      try { res = await send() } catch { throw networkError() }
+    } else { session.clear(); onSessionEnd() }
   }
   if (!res.ok) throw await parseError(res)
   return res

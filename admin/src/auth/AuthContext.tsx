@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // The backend enforces roles anyway; this only avoids a confusing empty panel.
       await api('/api/auth/logout', { method: 'POST', body: { refreshToken: auth.refreshToken } }).catch(() => {})
       session.clear()
-      throw new ApiError(403, 'forbidden', 'Доступ только для администраторов.')
+      throw new ApiError(403, 'not_admin', 'Доступ только для администраторов.')
     }
     setUser(auth.user)
   }, [])
