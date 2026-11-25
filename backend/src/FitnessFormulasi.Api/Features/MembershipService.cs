@@ -176,6 +176,9 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
             throw ApiException.Conflict("membership_not_active", "Only an active membership can be frozen.");
         if (membership.EndDate < today)
             throw ApiException.Conflict("membership_expired", "The membership has already ended.");
+        // Every visit is used up: a freeze would only push the client's next membership back.
+        if (membership.VisitLimit is { } limit && await db.Visits.CountAsync(v => v.MembershipId == id, ct) >= limit)
+            throw ApiException.Conflict("membership_not_active", "All visits of this membership have been used.");
         var frozenDays = membership.Freezes.Sum(f => f.EndDate.DayNumber - f.StartDate.DayNumber + 1);
         var allowed = FreezesAllowed(PurchasedDays(membership.StartDate, membership.EndDate, frozenDays));
         if (allowed == 0)

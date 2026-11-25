@@ -156,6 +156,24 @@ public class FreezeRulesTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task A_membership_with_every_visit_used_cannot_be_frozen()
+    {
+        // Regression: freezing a used-up visit pack only moved the client's next membership back by the frozen days.
+        var admin = await factory.AdminAsync();
+        var plan = await _s.CreatePlanAsync(admin, 180, visitLimit: 1);
+        var (client, _) = await _s.RegisterClientAsync();
+        var clientId = await _s.ClientIdAsync(client);
+        var m = (await (await _s.AssignAsync(admin, clientId, plan.Id)).Content.ReadFromJsonAsync<MembershipDto>(Json))!;
+        (await admin.PostAsJsonAsync("/api/admin/visits", new { clientId }, Json)).EnsureSuccessStatusCode();
+
+        var today = Scenario.Today(factory);
+        Assert.Equal("membership_not_active", await Scenario.ErrorCodeAsync(await FreezeAsync(client, "/api/me/memberships", m.Id, today, today.AddDays(5))));
+        Assert.Equal("membership_not_active", await Scenario.ErrorCodeAsync(await FreezeAsync(admin, "/api/admin/memberships", m.Id, today, today.AddDays(5))));
+        var after = (await admin.GetFromJsonAsync<MembershipDto>($"/api/admin/memberships/{m.Id}", Json))!;
+        Assert.Equal((MembershipEffectiveStatus.Exhausted, m.EndDate, 0), (after.EffectiveStatus, after.EndDate, after.FreezesUsed));
+    }
+
+    [Fact]
     public async Task Issued_memberships_keep_their_freeze_rules_and_term_when_the_plan_is_edited()
     {
         // Regression: the number of freezes followed the plan's current duration, so shortening a plan (or making a
