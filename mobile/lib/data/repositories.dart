@@ -143,7 +143,7 @@ class ClientRepository {
   Future<void> cancelRequest(String id) => _api.post('/api/me/trainer-requests/$id/cancel');
 
   /// Scheduled sessions that have not ended yet, soonest first. One page of 100 is enough: trainers schedule
-  /// individual sessions at most 120 days ahead, so a client cannot realistically have more pending.
+  /// individual sessions at most 30 days ahead, so a client cannot realistically have more pending.
   Future<List<TrainingSession>> upcomingSessions() async => Paged.fromJson(
     await _api.get('/api/me/training-sessions', query: {'scope': 'Upcoming', 'pageSize': '100'})
         as Map<String, dynamic>,
@@ -236,6 +236,10 @@ class TrainerRepository {
     }
   }
 
+  /// Days ahead the trainer's schedule reaches (the API default); sessions can be created only within them.
+  static const scheduleDaysAhead = 30;
+
+  /// The last 7 days through the next [scheduleDaysAhead] days.
   Future<List<TrainingSession>> sessions() async => (await _api.get('/api/trainer/sessions') as List)
       .map((e) => TrainingSession.fromJson(e as Map<String, dynamic>))
       .toList();

@@ -27,7 +27,9 @@ class _TrainersData {
   /// Training on their own: only while no trainer is assigned.
   bool get withoutTrainer => profile.withoutTrainer && myTrainerId == null;
 
-  Trainer? get mine => trainers.where((tr) => tr.id == myTrainerId).firstOrNull;
+  /// The assigned trainer, also when they are no longer in the directory (deactivated by the club): the client
+  /// still has them, so the screen must not offer «Без тренера» or say that no trainer is chosen.
+  Trainer? get mine => trainers.where((tr) => tr.id == myTrainerId).firstOrNull ?? profile.assignedTrainer;
 
   TrainerRequest? pendingFor(String trainerId) =>
       requests.where((r) => r.trainer.id == trainerId && r.status == TrainerRequestStatus.pending).firstOrNull;
@@ -986,7 +988,11 @@ class _RequestRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(fmt.dateTime(request.createdAt), style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
-                if (request.responseComment != null) ...[
+                // Only the trainer's own answer: cancelled requests have no comment from the trainer (older ones may
+                // carry a technical note from the server).
+                if (request.responseComment != null &&
+                    (request.status == TrainerRequestStatus.accepted ||
+                        request.status == TrainerRequestStatus.rejected)) ...[
                   const SizedBox(height: 4),
                   Text(
                     t.trainerComment(request.responseComment!),

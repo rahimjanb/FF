@@ -49,7 +49,7 @@ class TrainerClientsScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(c.fullName, style: Theme.of(context).textTheme.titleMedium),
-                                  Text(c.phone, style: Theme.of(context).textTheme.bodySmall),
+                                  Text(Fmt.phone(c.phone), style: Theme.of(context).textTheme.bodySmall),
                                 ],
                               ),
                             ),

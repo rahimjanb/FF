@@ -127,6 +127,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorStartInPast => 'Выберите время в будущем';
 
   @override
+  String get errorStartTooFar =>
+      'Тренировку можно назначить не дальше чем на 30 дней вперёд';
+
+  @override
   String get errorAdminUseWeb => 'Администраторы работают в веб-панели';
 
   @override

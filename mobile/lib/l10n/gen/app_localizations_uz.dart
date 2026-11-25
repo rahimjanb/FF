@@ -129,6 +129,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get errorStartInPast => 'Kelajakdagi vaqtni tanlang';
 
   @override
+  String get errorStartTooFar =>
+      'Mashg‘ulotni ko‘pi bilan 30 kun oldinga belgilash mumkin';
+
+  @override
   String get errorAdminUseWeb => 'Administratorlar veb-panelda ishlaydi';
 
   @override
