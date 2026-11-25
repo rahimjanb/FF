@@ -260,6 +260,58 @@ void main() {
       expect(find.byKey(const Key('freeze-submit')), findsNothing);
     });
 
+    testWidgets('a frozen 12-month membership is still a 12-month plan; its end date moved', (tester) async {
+      // Regression: the term was counted from the start to the moved end date, so 365 days frozen for 30 showed
+      // "13 месяцев".
+      final frozen = longMembership(used: 1)
+        ..['endDate'] = '2027-11-03'
+        ..['durationDays'] = 365;
+      await pumpScreen(tester, screen, backend: backendWith(memberships: [frozen]));
+      expect(find.textContaining('12 месяцев'), findsWidgets);
+      expect(find.textContaining('13 месяцев'), findsNothing);
+      expect(find.text('из 395'), findsOneWidget, reason: 'days left still count the calendar up to the moved end');
+    });
+
+    testWidgets('a renewal the club rejected shows the reason under the pass', (tester) async {
+      final b = backendWith(memberships: [FakeBackend.membership()]);
+      b.routes['/api/me/membership-requests'] = (_) => [
+        {
+          'id': 'r1',
+          'kind': 'Renew',
+          'status': 'Rejected',
+          'responseComment': 'Оплата не поступила',
+          'createdAt': DateTime.now().toUtc().subtract(const Duration(hours: 3)).toIso8601String(),
+          'respondedAt': DateTime.now().toUtc().subtract(const Duration(hours: 1)).toIso8601String(),
+          'plan': FakeBackend.plan('p1', 'Gold 30'),
+        },
+      ];
+      await pumpScreen(tester, screen, backend: b);
+      expect(find.byKey(const Key('rejected-membership-request')), findsOneWidget);
+      expect(find.text('Заявка на «Gold 30» отклонена'), findsOneWidget);
+      expect(find.text('Причина: Оплата не поступила'), findsOneWidget);
+    });
+
+    testWidgets('a stale action answered by the API is explained, not a generic error', (tester) async {
+      final b = backendWith(memberships: [longMembership()]);
+      // Staff cancelled the membership while the client had the screen open.
+      b.routes['/api/me/memberships/m1/freeze'] = (_) => http.Response(
+        jsonEncode({
+          'title': 'Only an active membership can be frozen.',
+          'status': 409,
+          'code': 'membership_not_active',
+        }),
+        409,
+        headers: {'content-type': 'application/problem+json'},
+      );
+      await pumpScreen(tester, screen, backend: b);
+      await tester.tap(find.byKey(const Key('action-freeze')));
+      await settle(tester);
+      await tester.ensureVisible(find.byKey(const Key('freeze-submit')));
+      await tester.tap(find.byKey(const Key('freeze-submit')));
+      await settle(tester);
+      expect(find.text('Абонемент сейчас не действует, заморозить его нельзя'), findsOneWidget);
+    });
+
     testWidgets('an upcoming membership is managed, not offered again', (tester) async {
       await pumpScreen(
         tester,

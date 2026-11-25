@@ -4813,6 +4813,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нажмите на экран, чтобы сфокусироваться'**
   String get cameraTapToFocus;
+
+  /// No description provided for @errorPlanInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот план больше не продаётся. Выберите другой'**
+  String get errorPlanInactive;
+
+  /// No description provided for @errorMembershipNotActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Абонемент сейчас не действует, заморозить его нельзя'**
+  String get errorMembershipNotActive;
+
+  /// No description provided for @errorNotFrozen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Абонемент уже не заморожен'**
+  String get errorNotFrozen;
+
+  /// No description provided for @membershipRequestRejectedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявка на «{name}» отклонена'**
+  String membershipRequestRejectedTitle(String name);
+
+  /// No description provided for @membershipRequestRejectedReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина: {text}'**
+  String membershipRequestRejectedReason(String text);
+
+  /// No description provided for @membershipRequestRejectedHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробности можно уточнить на ресепшене клуба'**
+  String get membershipRequestRejectedHint;
 }
 
 class _AppLocalizationsDelegate

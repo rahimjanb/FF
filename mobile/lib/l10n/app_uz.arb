@@ -785,5 +785,11 @@
   "cameraUnavailableBody": "Bu qurilmada kamera yo‘q. Galereyadan surat tanlang.",
   "cameraFailedTitle": "Kamera ishga tushmadi",
   "cameraFailedBody": "Qaytadan urinib ko‘ring yoki galereyadan surat tanlang.",
-  "cameraTapToFocus": "Fokuslash uchun ekranga bosing"
+  "cameraTapToFocus": "Fokuslash uchun ekranga bosing",
+  "errorPlanInactive": "Bu tarif endi sotilmaydi. Boshqasini tanlang",
+  "errorMembershipNotActive": "Abonement hozir amal qilmayapti, uni muzlatib bo‘lmaydi",
+  "errorNotFrozen": "Abonement endi muzlatilmagan",
+  "membershipRequestRejectedTitle": "«{name}» abonementi uchun ariza rad etildi",
+  "membershipRequestRejectedReason": "Sabab: {text}",
+  "membershipRequestRejectedHint": "Tafsilotlarni klub qabulxonasida aniqlashingiz mumkin"
 }

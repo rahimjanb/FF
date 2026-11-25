@@ -2648,4 +2648,29 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get cameraTapToFocus => 'Fokuslash uchun ekranga bosing';
+
+  @override
+  String get errorPlanInactive =>
+      'Bu tarif endi sotilmaydi. Boshqasini tanlang';
+
+  @override
+  String get errorMembershipNotActive =>
+      'Abonement hozir amal qilmayapti, uni muzlatib bo‘lmaydi';
+
+  @override
+  String get errorNotFrozen => 'Abonement endi muzlatilmagan';
+
+  @override
+  String membershipRequestRejectedTitle(String name) {
+    return '«$name» abonementi uchun ariza rad etildi';
+  }
+
+  @override
+  String membershipRequestRejectedReason(String text) {
+    return 'Sabab: $text';
+  }
+
+  @override
+  String get membershipRequestRejectedHint =>
+      'Tafsilotlarni klub qabulxonasida aniqlashingiz mumkin';
 }

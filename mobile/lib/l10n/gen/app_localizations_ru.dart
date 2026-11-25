@@ -2711,4 +2711,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cameraTapToFocus => 'Нажмите на экран, чтобы сфокусироваться';
+
+  @override
+  String get errorPlanInactive =>
+      'Этот план больше не продаётся. Выберите другой';
+
+  @override
+  String get errorMembershipNotActive =>
+      'Абонемент сейчас не действует, заморозить его нельзя';
+
+  @override
+  String get errorNotFrozen => 'Абонемент уже не заморожен';
+
+  @override
+  String membershipRequestRejectedTitle(String name) {
+    return 'Заявка на «$name» отклонена';
+  }
+
+  @override
+  String membershipRequestRejectedReason(String text) {
+    return 'Причина: $text';
+  }
+
+  @override
+  String get membershipRequestRejectedHint =>
+      'Подробности можно уточнить на ресепшене клуба';
 }

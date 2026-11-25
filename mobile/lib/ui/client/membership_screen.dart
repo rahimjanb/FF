@@ -23,6 +23,20 @@ class _MembershipData {
   final FaceAccess? face;
 
   MembershipRequest? get pending => requests.where((r) => r.status == MembershipRequestStatus.pending).firstOrNull;
+
+  /// The client's latest request when the club turned it down in the last [rejectionShownFor]: the app says so and
+  /// why, until the client sends a new one. The notification alone carries no reason.
+  MembershipRequest? get recentlyRejected {
+    final latest = requests.fold<MembershipRequest?>(
+      null,
+      (a, r) => a == null || r.createdAt.isAfter(a.createdAt) ? r : a,
+    );
+    if (latest == null || latest.status != MembershipRequestStatus.rejected) return null;
+    final at = latest.respondedAt;
+    return at == null || DateTime.now().difference(at) <= rejectionShownFor ? latest : null;
+  }
+
+  static const rejectionShownFor = Duration(days: 7);
 }
 
 /// Membership tab in the Liquid Glass style. Without a membership in effect or upcoming it offers the
@@ -68,12 +82,13 @@ class MembershipScreen extends StatelessWidget {
               color: Brand.accent,
               onRefresh: reload,
               child: shown == null
-                  ? _PlansView(plans: d.plans, pending: d.pending, reload: reload)
+                  ? _PlansView(plans: d.plans, pending: d.pending, rejected: d.recentlyRejected, reload: reload)
                   : _ManageView(
                       membership: shown,
                       history: d.memberships.where((m) => m != shown).toList(),
                       plans: d.plans,
                       pending: d.pending,
+                      rejected: d.recentlyRejected,
                       face: d.face,
                       reload: reload,
                     ),
@@ -186,6 +201,49 @@ class _PendingRequestCardState extends State<_PendingRequestCard> {
   }
 }
 
+/// The latest request the club turned down, with the reason staff gave.
+class _RejectedRequestCard extends StatelessWidget {
+  const _RejectedRequestCard({required this.request});
+  final MembershipRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final comment = request.responseComment?.trim();
+    return GlassCard(
+      key: const Key('rejected-membership-request'),
+      radius: 20,
+      padding: const EdgeInsets.all(14),
+      borderColor: Brand.red.withValues(alpha: 0.35),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const IconPlate(icon: Icons.block_rounded, color: Brand.red, iconColor: Brand.redText, size: 38),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.membershipRequestRejectedTitle(request.plan.name),
+                  style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  comment == null || comment.isEmpty
+                      ? t.membershipRequestRejectedHint
+                      : t.membershipRequestRejectedReason(comment),
+                  style: TextStyle(color: Brand.textSecondary, fontSize: 12, height: 1.3),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Header extends StatelessWidget {
   const _Header({required this.subtitle, this.button});
   final String subtitle;
@@ -242,9 +300,10 @@ String _periodLong(AppLocalizations t, int days) {
 }
 
 class _PlansView extends StatefulWidget {
-  const _PlansView({required this.plans, required this.pending, required this.reload});
+  const _PlansView({required this.plans, required this.pending, required this.reload, this.rejected});
   final List<MembershipPlan> plans;
   final MembershipRequest? pending;
+  final MembershipRequest? rejected;
   final Future<void> Function() reload;
 
   @override
@@ -308,6 +367,9 @@ class _PlansViewState extends State<_PlansView> {
         if (widget.pending != null) ...[
           const SizedBox(height: 12),
           _PendingRequestCard(request: widget.pending!, reload: widget.reload),
+        ] else if (widget.rejected != null) ...[
+          const SizedBox(height: 12),
+          _RejectedRequestCard(request: widget.rejected!),
         ],
         if (widget.plans.isEmpty) ...[
           const SizedBox(height: 16),
@@ -713,12 +775,14 @@ class _ManageView extends StatelessWidget {
     required this.plans,
     required this.pending,
     required this.reload,
+    this.rejected,
     this.face,
   });
   final Membership membership;
   final List<Membership> history;
   final List<MembershipPlan> plans;
   final MembershipRequest? pending;
+  final MembershipRequest? rejected;
   final FaceAccess? face;
   final Future<void> Function() reload;
 
@@ -765,7 +829,13 @@ class _ManageView extends StatelessWidget {
           height: 54,
           onPressed: () => showQrPass(context, membership: m),
         ),
-        if (pending != null) ...[const SizedBox(height: 12), _PendingRequestCard(request: pending!, reload: reload)],
+        if (pending != null) ...[
+          const SizedBox(height: 12),
+          _PendingRequestCard(request: pending!, reload: reload),
+        ] else if (rejected != null) ...[
+          const SizedBox(height: 12),
+          _RejectedRequestCard(request: rejected!),
+        ],
         const SizedBox(height: 12),
         FaceAccessTile(
           access: face,
@@ -839,7 +909,7 @@ class _ManageView extends StatelessWidget {
               icon: Icons.date_range_rounded,
               color: Brand.clock,
               label: t.period,
-              value: _periodLong(t, m.totalDays),
+              value: _periodLong(t, m.termDays),
             ),
             _TermRow(
               icon: Icons.event_rounded,
@@ -1441,7 +1511,7 @@ class _PassCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${_periodLong(t, m.totalDays)} · '
+                      '${_periodLong(t, m.termDays)} · '
                       '${m.visitLimit == null ? t.unlimited : t.visitsCount(m.visitLimit!)}',
                       style: TextStyle(color: Brand.textSecondary, fontSize: 14),
                     ),
