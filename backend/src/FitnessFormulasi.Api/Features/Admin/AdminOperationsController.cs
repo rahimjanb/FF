@@ -21,6 +21,16 @@ public class TrainerRequestListQuery : PageQuery
     public Guid? TrainerId { get; set; }
 }
 
+public class VisitListQuery : PageQuery
+{
+    public Guid? ClientId { get; set; }
+    /// <summary>First club-local day, inclusive.</summary>
+    public DateOnly? From { get; set; }
+    /// <summary>Last club-local day, inclusive.</summary>
+    public DateOnly? To { get; set; }
+    public VisitSource? Source { get; set; }
+}
+
 public class SessionListQuery : PageQuery
 {
     public Guid? TrainerId { get; set; }
@@ -62,16 +72,35 @@ public class AdminOperationsController(
         return q.OrderByDescending(s => s.StartsAt).ThenBy(s => s.Id).Select(Projections.Session).ToPagedAsync(query, ct);
     }
 
+    /// <summary>
+    /// Visits, newest first. <c>from</c>/<c>to</c> are club-local days (Tashkent), inclusive, like the reports;
+    /// <c>source</c> narrows to the desk scanner, the face terminal or manual entries.
+    /// </summary>
     [HttpGet("visits")]
-    public Task<PagedResult<VisitDto>> Visits([FromQuery] PageQuery paging, [FromQuery] Guid? clientId, CancellationToken ct)
+    public Task<PagedResult<VisitDto>> Visits([FromQuery] VisitListQuery query, CancellationToken ct)
     {
+        if (query is { From: { } f, To: { } t } && t < f)
+            throw ApiException.BadRequest("invalid_range", "The end date must not be before the start date.");
         var q = db.Visits.AsQueryable();
-        if (clientId is not null) q = q.Where(v => v.ClientProfileId == clientId);
-        return q.OrderByDescending(v => v.VisitedAt).ThenBy(v => v.Id).Select(Projections.VisitExpr).ToPagedAsync(paging, ct);
+        if (query.ClientId is not null) q = q.Where(v => v.ClientProfileId == query.ClientId);
+        if (query.From is { } from)
+        {
+            var start = clock.StartOfDayUtc(from);
+            q = q.Where(v => v.VisitedAt >= start);
+        }
+        if (query.To is { } to)
+        {
+            var end = clock.StartOfDayUtc(to.AddDays(1));
+            q = q.Where(v => v.VisitedAt < end);
+        }
+        if (query.Source is not null) q = q.Where(v => v.Source == query.Source);
+        return q.OrderByDescending(v => v.VisitedAt).ThenBy(v => v.Id).Select(Projections.VisitExpr).ToPagedAsync(query, ct);
     }
 
     /// <summary>
-    /// Records a visit entered by staff and links it to the membership valid on that day.
+    /// Records a visit entered by staff and links it to the membership valid on that day. Refused for a blocked or
+    /// deleted account, like the QR pass and the face terminal. Visits of one client are recorded one at a time, so a
+    /// double click or two desks at once cannot go past the visit limit.
     /// Passes through the face terminals are recorded automatically (Features/Access).
     /// </summary>
     [HttpPost("visits")]
@@ -80,7 +109,14 @@ public class AdminOperationsController(
         var visitedAt = (req.VisitedAt ?? clock.UtcNow).ToUniversalTime();
         if (visitedAt > clock.UtcNow.AddMinutes(5))
             throw ApiException.BadRequest("visit_in_future", "Visit time must not be in the future.");
-        if (!await db.ClientProfiles.AnyAsync(c => c.Id == req.ClientId, ct)) throw ApiException.NotFound("Client");
+
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var locked = await db.ClientProfiles.FromSql($"SELECT * FROM \"ClientProfiles\" WHERE \"Id\" = {req.ClientId} FOR UPDATE")
+            .AnyAsync(ct);
+        if (!locked) throw ApiException.NotFound("Client");
+        var status = await db.ClientProfiles.Where(c => c.Id == req.ClientId).Select(c => c.User.Status).SingleAsync(ct);
+        if (status == UserStatus.Deleted) throw ApiException.Conflict("client_deleted", "The client's account has been deleted.");
+        if (status != UserStatus.Active) throw ApiException.Conflict(CheckInDenials.ClientBlocked, "The client's account is blocked.");
 
         var day = clock.ToClubDate(visitedAt);
         var candidates = await db.Memberships
@@ -92,6 +128,7 @@ public class AdminOperationsController(
         var visit = new Visit { ClientProfileId = req.ClientId, MembershipId = membership.Id, VisitedAt = visitedAt, RecordedByUserId = currentUser.Id };
         db.Visits.Add(visit);
         await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         var dto = await db.Visits.Where(v => v.Id == visit.Id).Select(Projections.VisitExpr).SingleAsync(ct);
         return StatusCode(StatusCodes.Status201Created, dto);
     }

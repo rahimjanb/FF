@@ -20,7 +20,7 @@ export function DashboardPage() {
           <Stat label="Истекают в течение 7 дней" value={data.expiringSoon} to="/memberships?status=ExpiringSoon" accent={data.expiringSoon > 0} />
           <Stat label="Заявок на тренера ждут ответа" value={data.pendingTrainerRequests} to="/requests" accent={data.pendingTrainerRequests > 0} />
           <Stat label="Активных тренеров" value={data.activeTrainers} to="/trainers" />
-          <Stat label="Посещений сегодня" value={data.visitsToday} to="/visits" />
+          <Stat label="Посещений сегодня" value={data.visitsToday} to={`/visits?from=${data.today}&to=${data.today}`} />
           <Stat label="Тренировок сегодня" value={data.sessionsToday} />
         </div>
       )}

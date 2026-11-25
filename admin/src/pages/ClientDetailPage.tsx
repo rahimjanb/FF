@@ -20,16 +20,20 @@ export function ClientDetailPage() {
   const [resetting, setResetting] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [visitMsg, setVisitMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [recording, setRecording] = useState(false)
 
   const reloadAll = () => { client.reload(); memberships.reload(); visits.reload() }
 
+  // One request at a time: a double click must not record two visits.
   async function recordVisit() {
+    if (recording) return
+    setRecording(true)
     setVisitMsg(null)
     try {
       await api('/api/admin/visits', { method: 'POST', body: { clientId: id } })
       setVisitMsg({ ok: true, text: 'Посещение отмечено.' })
       reloadAll()
-    } catch (e) { setVisitMsg({ ok: false, text: errorMessage(e) }) }
+    } catch (e) { setVisitMsg({ ok: false, text: errorMessage(e) }) } finally { setRecording(false) }
   }
 
   if (client.error) return <ErrorBanner message={client.error} onRetry={client.reload} />
@@ -80,7 +84,7 @@ export function ClientDetailPage() {
               </div>
             ) : <p className="muted">Нет действующего абонемента.</p>}
             {!deleted && <div className="row">
-              <Button variant="secondary" onClick={recordVisit}>Отметить посещение</Button>
+              <Button variant="secondary" disabled={recording} onClick={recordVisit}>{recording ? 'Отмечаем…' : 'Отметить посещение'}</Button>
               {visitMsg && <span className={visitMsg.ok ? 'ok' : 'field-error'}>{visitMsg.text}</span>}
             </div>}
           </Card>
