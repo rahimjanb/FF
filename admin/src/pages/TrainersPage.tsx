@@ -125,6 +125,12 @@ function TrainerModal({ trainer, onClose, onSaved, onPhotoChanged }: {
             <Field label="Статус аккаунта"><select value={form.status} onChange={set('status')}>
               <option value="Active">Активен</option><option value="Blocked">Заблокирован</option>
             </select></Field>
+            {trainer.isActive && trainer.userStatus === 'Active' && (!form.isActive || form.status === 'Blocked') && (
+              <p className="field-hint" data-testid="trainer-unavailable-hint">
+                Тренер пропадёт из списка в приложении, а ожидающие заявки клиентов к нему будут отменены.
+                Закреплённые клиенты и назначенные тренировки останутся.
+              </p>
+            )}
           </>
         )}
         <div className="form-actions">

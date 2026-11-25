@@ -9,7 +9,8 @@ export default defineConfig({
   workers: 1, // specs share one database and compare report totals
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    // E2E_BASE_URL runs the specs against another panel (e.g. a parallel test stand); see also E2E_API_URL in the specs.
+    baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173',
     channel: 'chrome',
     headless: true,
     screenshot: 'only-on-failure',
@@ -17,7 +18,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:5173',
+    url: process.env.E2E_BASE_URL ?? 'http://localhost:5173',
     reuseExistingServer: true,
     timeout: 60_000,
   },

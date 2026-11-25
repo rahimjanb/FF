@@ -87,9 +87,33 @@ export function errorMessage(e: unknown): string {
   return 'Непредвиденная ошибка.'
 }
 
+/** Server validation messages (ASP.NET defaults and the API's own attributes) in Russian; unknown ones are kept. */
+const fieldMessages: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^The .+ field is required\.$/, () => 'Заполните поле.'],
+  [/^The field .+ must be a string(?: or array type)? with a minimum length of (\d+) and a maximum length of (\d+)\.$/,
+    m => m[1] === '1' ? `Не более ${m[2]} символов.` : `От ${m[1]} до ${m[2]} символов.`],
+  [/^The field .+ must be a string(?: or array type)? with a maximum length of (\d+)\.$/, m => `Не более ${m[1]} символов.`],
+  [/^The field .+ must be between (\S+) and (\S+)\.$/, m => `Допустимо от ${m[1]} до ${m[2]}.`],
+  [/^The .+ field is not a valid e-mail address\.$/, () => 'Неверный адрес e-mail.'],
+  [/^The value '.*' is not valid/, () => 'Неверное значение.'],
+  [/^Invalid phone number\.$/, () => 'Неверный номер телефона, например +998 90 123 45 67.'],
+  [/^Password must be 8-128 characters and contain letters and digits\.$/, () => 'Пароль: от 8 до 128 символов, буквы и цифры.'],
+  [/^Date must be in the past\.$/, () => 'Дата должна быть в прошлом.'],
+  [/^Visit limit is required for limited plans\.$/, () => 'Укажите лимит посещений.'],
+  [/^Unlimited plans must not have a visit limit\.$/, () => 'У безлимитного плана не бывает лимита посещений.'],
+]
+
+function fieldMessage(message: string): string {
+  for (const [pattern, text] of fieldMessages) {
+    const m = message.match(pattern)
+    if (m) return text(m)
+  }
+  return message
+}
+
 export function fieldErrors(e: unknown): Record<string, string> {
   if (!(e instanceof ApiError)) return {}
   const out: Record<string, string> = {}
-  for (const [k, v] of Object.entries(e.fields)) out[k.charAt(0).toLowerCase() + k.slice(1)] = v[0]
+  for (const [k, v] of Object.entries(e.fields)) out[k.charAt(0).toLowerCase() + k.slice(1)] = fieldMessage(v[0])
   return out
 }

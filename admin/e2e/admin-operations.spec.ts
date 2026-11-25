@@ -4,7 +4,8 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 // Test data is created with unique "E2E" names; nothing is deleted. Requires ADMIN_PHONE / ADMIN_PASSWORD.
 const adminPhone = process.env.ADMIN_PHONE
 const adminPassword = process.env.ADMIN_PASSWORD
-const api = 'http://localhost:5080'
+// E2E_API_URL points the specs at another stand (a parallel test instance); the panel follows E2E_BASE_URL.
+const api = process.env.E2E_API_URL ?? 'http://localhost:5080'
 
 test.skip(!adminPhone || !adminPassword, 'Set ADMIN_PHONE and ADMIN_PASSWORD')
 
@@ -156,6 +157,56 @@ test('requests: reject with a reason, status tabs, repeated processing is refuse
   expect(again.status()).toBe(409)
   expect((await again.json()).code).toBe('request_not_pending')
   expect((await client.api.json('/api/me/profile')).assignedTrainer).toBeNull()
+})
+
+test('trainer form: validation errors from the server are shown in Russian under the fields', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Тренеры' }).click()
+  await page.getByRole('button', { name: '+ Новый тренер' }).click()
+  const d = page.getByRole('dialog', { name: 'Новый тренер' })
+  // Spaces pass the browser's «required» check; the server refuses them.
+  await d.getByLabel('Имя').fill('   ')
+  await d.getByLabel('Фамилия').fill('E2E')
+  await d.getByLabel('Телефон (логин)').fill('12345')
+  await d.getByLabel('Временный пароль').fill('abcdefgh')
+  await d.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(d.getByText('Проверьте правильность заполнения полей.')).toBeVisible()
+  await expect(d.getByText('Заполните поле.')).toBeVisible()
+  await expect(d.getByText('Неверный номер телефона, например +998 90 123 45 67.')).toBeVisible()
+  await expect(d.getByText('Пароль: от 8 до 128 символов, буквы и цифры.')).toBeVisible()
+  await expect(d.getByText(/The .+ field is required|Invalid phone number|Password must be/)).toHaveCount(0)
+})
+
+test('deactivating a trainer in the panel withdraws pending requests and is explained in the form', async ({ page, request }) => {
+  const a = await admin(request)
+  const trainer = await newTrainer(a)
+  const other = await newTrainer(a)
+  const client = await newClient(request, a)
+  await client.api.created('/api/me/trainer-requests', { trainerId: trainer.id })
+  await client.api.created('/api/me/trainer-requests', { trainerId: other.id })
+
+  await signIn(page)
+  await page.getByRole('link', { name: 'Тренеры' }).click()
+  await page.getByPlaceholder('Имя или телефон').fill(trainer.phone)
+  await page.getByRole('button', { name: 'Найти' }).click()
+  await page.getByRole('row').filter({ hasText: trainer.name }).getByRole('button', { name: 'Изменить' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByTestId('trainer-unavailable-hint')).toHaveCount(0)
+  await dialog.getByLabel('Показывать в списке тренеров').uncheck()
+  await expect(dialog.getByTestId('trainer-unavailable-hint')).toContainText('ожидающие заявки клиентов к нему будут отменены')
+  await dialog.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(page.getByRole('row').filter({ hasText: trainer.name })).toContainText('Неактивен')
+
+  // The trainer left the directory: the request to them no longer hangs in the client's app; the other one stays.
+  const mine = await client.api.json('/api/me/trainer-requests')
+  expect(mine.find((r: { trainer: { id: string } }) => r.trainer.id === trainer.id).status).toBe('Cancelled')
+  expect((await client.api.json('/api/me/dashboard')).pendingTrainerRequest.trainer.id).toBe(other.id)
+
+  await page.getByRole('link', { name: 'Заявки' }).click()
+  await page.getByRole('button', { name: 'Отменена' }).click()
+  const row = page.getByRole('row').filter({ hasText: client.name }).filter({ hasText: trainer.name })
+  await expect(row).toContainText('Отменена')
+  await expect(row).not.toContainText('Ответ:')
 })
 
 test('reports: figures come from the API, change with new data and follow the date range', async ({ page, request }) => {
