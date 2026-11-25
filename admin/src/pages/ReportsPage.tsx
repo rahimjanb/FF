@@ -7,7 +7,8 @@ import { useAsync } from '../lib/useAsync'
 
 export function ReportsPage() {
   const today = todayInClub()
-  const [from, setFrom] = useState(today.slice(0, 8) + '01')
+  const monthStart = today.slice(0, 8) + '01'
+  const [from, setFrom] = useState(monthStart)
   const [to, setTo] = useState(today)
   const { data, error, loading, reload } = useAsync(() => api<Report>(`/api/admin/reports/summary${qs({ from, to })}`), [from, to])
   const maxDay = Math.max(1, ...(data?.visitsByDay.map(d => d.count) ?? [1]))
@@ -16,8 +17,8 @@ export function ReportsPage() {
     <>
       <PageHeader title="Отчёты" />
       <div className="filters">
-        <Field label="С"><input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} /></Field>
-        <Field label="По"><input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></Field>
+        <Field label="С"><input type="date" value={from} max={to} onChange={e => setFrom(e.target.value || monthStart)} /></Field>
+        <Field label="По"><input type="date" value={to} min={from} onChange={e => setTo(e.target.value || today)} /></Field>
       </div>
       <p className="muted small">Показатели рассчитываются только по данным, внесённым в систему. Платежи не учитываются (этап 2).</p>
       <ErrorBanner message={error} onRetry={reload} />
