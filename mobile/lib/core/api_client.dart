@@ -29,6 +29,9 @@ class UploadFile {
   final String contentType;
 }
 
+/// Outcome of a refresh: new tokens, the session is over, or the server could not be reached (the session stays).
+enum _Refresh { ok, rejected, unavailable }
+
 /// Thin HTTP wrapper: JSON in/out, bearer token, transparent refresh-token rotation.
 class ApiClient {
   ApiClient({required this.baseUrl, required this.tokens, http.Client? httpClient})
@@ -37,7 +40,7 @@ class ApiClient {
   final String baseUrl;
   final TokenStorage tokens;
   final http.Client _http;
-  Future<bool>? _refreshing;
+  Future<_Refresh>? _refreshing;
 
   /// Called when the session can no longer be refreshed (e.g. revoked or blocked account).
   void Function()? onSessionExpired;
@@ -137,17 +140,26 @@ class ApiClient {
             },
     );
     var res = await _request(build(uri), timeout ?? defaultTimeout);
-    if (res.statusCode == 401 && !path.startsWith('/api/auth/')) {
-      if (await refresh()) {
-        res = await _request(build(uri), timeout ?? defaultTimeout);
-      } else {
-        await tokens.clear();
-        onSessionExpired?.call();
+    if (res.statusCode == 401 && !_anonymousPaths.contains(path)) {
+      switch (await _refreshTokens()) {
+        case _Refresh.ok:
+          res = await _request(build(uri), timeout ?? defaultTimeout);
+        case _Refresh.unavailable:
+          // No connection or a busy server: the session is still valid, the user just retries later.
+          throw ApiException(0, 'network', 'Server unavailable');
+        case _Refresh.rejected:
+          await tokens.clear();
+          onSessionExpired?.call();
       }
     }
     if (res.statusCode >= 400) throw _parseError(res);
     return res;
   }
+
+  /// Anonymous auth endpoints: a 401 there is the answer itself (wrong password, dead refresh token), not an expired
+  /// access token. Every other call, including `/api/auth/me` (session restore at start-up) and change-password,
+  /// refreshes the access token on 401.
+  static const _anonymousPaths = {'/api/auth/login', '/api/auth/register', '/api/auth/refresh', '/api/auth/logout'};
 
   Future<http.Response> _request(http.BaseRequest request, Duration timeout) async {
     final access = await tokens.accessToken();
@@ -163,23 +175,31 @@ class ApiClient {
     }
   }
 
-  /// Rotates the refresh token. Concurrent callers share one refresh request.
-  Future<bool> refresh() {
+  /// Rotates the refresh token; true when new tokens were saved.
+  Future<bool> refresh() async => await _refreshTokens() == _Refresh.ok;
+
+  /// Rotates the refresh token. Concurrent callers share one refresh request. Only a definite rejection (400/401)
+  /// ends the session: a phone without connection or a busy server (429 — many phones share the club's Wi-Fi
+  /// address — or 5xx) used to sign the user out as well.
+  Future<_Refresh> _refreshTokens() {
     return _refreshing ??= () async {
       try {
         final refreshToken = await tokens.refreshToken();
-        if (refreshToken == null) return false;
-        final res = await _http.post(
-          Uri.parse('$baseUrl/api/auth/refresh'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'refreshToken': refreshToken}),
-        );
-        if (res.statusCode != 200) return false;
+        if (refreshToken == null) return _Refresh.rejected;
+        final res = await _http
+            .post(
+              Uri.parse('$baseUrl/api/auth/refresh'),
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({'refreshToken': refreshToken}),
+            )
+            .timeout(defaultTimeout);
+        if (res.statusCode == 400 || res.statusCode == 401) return _Refresh.rejected;
+        if (res.statusCode != 200) return _Refresh.unavailable;
         final json = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
         await tokens.save(json['accessToken'] as String, json['refreshToken'] as String);
-        return true;
+        return _Refresh.ok;
       } catch (_) {
-        return false;
+        return _Refresh.unavailable;
       } finally {
         _refreshing = null;
       }
