@@ -262,6 +262,13 @@ void main() {
       expect(find.textContaining('Дневной лимит ИИ-анализов исчерпан'), findsOneWidget);
     });
 
+    testWidgets('the server request limit (several photos in a minute) is explained, not a generic error', (tester) async {
+      // The API's rate limiter answers 429 too_many_requests (6 AI requests a minute); was: «Что-то пошло не так».
+      await pumpHub(tester, setup: (n) => n.analyzeError = problemResponse(429, 'too_many_requests'));
+      await scanPlov(tester);
+      expect(find.text('Слишком много запросов подряд. Подождите минуту.'), findsOneWidget);
+    });
+
     testWidgets('AI not connected in the club: no broken photo buttons, barcode and manual entry stay', (tester) async {
       await pumpHub(tester, ai: false);
       expect(find.byKey(const Key('hub-ai-off')), findsOneWidget);
