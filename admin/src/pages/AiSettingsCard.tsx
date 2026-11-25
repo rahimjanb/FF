@@ -139,7 +139,8 @@ function AiCard({ initial }: { initial: AiSettings }) {
         </div>
         <Field label="Лимит расходов в месяц, $"
           hint={`Пусто — как в настройках сервера ($${current.serverMonthlyBudgetUsd}); 0 — без лимита. При достижении лимита анализ ставится на паузу до следующего месяца.`}>
-          <input type="number" min={0} step={1} value={form.budget} placeholder={String(current.serverMonthlyBudgetUsd)}
+          <input type="number" min={0} step={0.01} value={form.budget} placeholder={String(current.serverMonthlyBudgetUsd)}
+            data-testid="ai-budget"
             onChange={e => setForm({ ...form, budget: e.target.value })} style={{ maxWidth: 200 }} />
         </Field>
         <p className="muted small" data-testid="ai-usage">
@@ -230,6 +231,9 @@ function stepProblem(s: AiCheckStep): string {
     case 404: return `Модель «${s.model}» не найдена или недоступна для этого ключа.`
     case 429: return 'Слишком много запросов. Повторите через минуту.'
     case 400: return 'Провайдер отклонил запрос: возможно, модель не поддерживает фото, функции или ответ по схеме.'
+  }
+  if (s.providerStatus !== null && s.providerStatus >= 500) {
+    return 'Сервис провайдера временно не работает (ошибка на его стороне). Повторите проверку через несколько минут.'
   }
   if (s.providerCode === 'timeout') return 'Провайдер не ответил вовремя. Повторите проверку.'
   if (s.providerCode === 'network') return 'Сервер клуба не может связаться с провайдером: проверьте доступ сервера в интернет.'
