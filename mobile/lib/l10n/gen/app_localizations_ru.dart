@@ -130,6 +130,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorAdminUseWeb => 'Администраторы работают в веб-панели';
 
   @override
+  String get errorTooManyRequests =>
+      'Слишком много запросов. Подождите минуту и попробуйте снова.';
+
+  @override
+  String get errorPlanInactive =>
+      'Этот тариф больше не продаётся. Выберите другой.';
+
+  @override
+  String get errorMembershipNotActive => 'Абонемент уже не активен';
+
+  @override
+  String get errorNotFrozen => 'Абонемент сейчас не заморожен';
+
+  @override
   String get retry => 'Повторить';
 
   @override
@@ -569,7 +583,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorPasswordChangeRequired => 'Сначала смените временный пароль';
 
   @override
-  String get sessionEnded => 'Прошла';
+  String get sessionEnded => 'Сеанс завершён. Войдите снова.';
 
   @override
   String get workoutsNoTrainerHint =>

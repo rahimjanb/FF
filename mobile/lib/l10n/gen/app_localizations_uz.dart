@@ -132,6 +132,20 @@ class AppLocalizationsUz extends AppLocalizations {
   String get errorAdminUseWeb => 'Administratorlar veb-panelda ishlaydi';
 
   @override
+  String get errorTooManyRequests =>
+      'So‘rovlar juda ko‘p. Bir daqiqa kutib, qaytadan urinib ko‘ring.';
+
+  @override
+  String get errorPlanInactive =>
+      'Bu tarif endi sotilmaydi. Boshqasini tanlang.';
+
+  @override
+  String get errorMembershipNotActive => 'Abonement endi faol emas';
+
+  @override
+  String get errorNotFrozen => 'Abonement hozir muzlatilmagan';
+
+  @override
   String get retry => 'Qaytadan';
 
   @override
@@ -561,7 +575,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'Avval vaqtinchalik parolni o‘zgartiring';
 
   @override
-  String get sessionEnded => 'O‘tdi';
+  String get sessionEnded => 'Seans tugadi. Qaytadan kiring.';
 
   @override
   String get workoutsNoTrainerHint =>

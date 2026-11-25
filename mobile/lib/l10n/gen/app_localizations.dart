@@ -332,6 +332,30 @@ abstract class AppLocalizations {
   /// **'Администраторы работают в веб-панели'**
   String get errorAdminUseWeb;
 
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много запросов. Подождите минуту и попробуйте снова.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @errorPlanInactive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот тариф больше не продаётся. Выберите другой.'**
+  String get errorPlanInactive;
+
+  /// No description provided for @errorMembershipNotActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Абонемент уже не активен'**
+  String get errorMembershipNotActive;
+
+  /// No description provided for @errorNotFrozen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Абонемент сейчас не заморожен'**
+  String get errorNotFrozen;
+
   /// No description provided for @retry.
   ///
   /// In ru, this message translates to:
@@ -1097,7 +1121,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionEnded.
   ///
   /// In ru, this message translates to:
-  /// **'Прошла'**
+  /// **'Сеанс завершён. Войдите снова.'**
   String get sessionEnded;
 
   /// No description provided for @workoutsNoTrainerHint.

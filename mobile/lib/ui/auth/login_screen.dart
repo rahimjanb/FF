@@ -53,6 +53,18 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       f.addListener(() => setState(() {}));
     }
     _restore();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !context.read<SessionController>().takeSessionEndedNotice()) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            key: const Key('session-ended'),
+            behavior: SnackBarBehavior.floating,
+            content: Text(AppLocalizations.of(context).sessionEnded),
+          ),
+        );
+    });
   }
 
   @override

@@ -45,6 +45,10 @@ class _AuthGate extends StatelessWidget {
     final session = context.watch<SessionController>();
     final Widget child = switch (session.status) {
       SessionStatus.unknown => const Scaffold(body: LoadingView()),
+      SessionStatus.offline => Scaffold(
+        key: const Key('session-offline'),
+        body: SafeArea(child: ErrorView(error: session.offlineError!, onRetry: session.restore)),
+      ),
       SessionStatus.signedOut => const LoginScreen(),
       SessionStatus.signedIn when session.user!.mustChangePassword => const ChangePasswordScreen(forced: true),
       SessionStatus.signedIn => session.user!.role == 'Trainer' ? const TrainerShell() : const ClientShell(),
