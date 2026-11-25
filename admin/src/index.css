@@ -61,6 +61,9 @@ a.stat:hover { border-color: var(--accent); }
 .table tr:last-child td { border-bottom: 0; }
 .table.compact td { padding: 7px 0; }
 .table .num { text-align: right; font-weight: 600; }
+/* An actions cell stays a table cell (display: flex would detach it from the row's height and border). */
+.table td.row-actions { display: table-cell; white-space: nowrap; }
+.table td.row-actions > * + * { margin-left: 8px; }
 
 .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: end; }
 .filters input, .filters select { width: auto; min-width: 200px; }
