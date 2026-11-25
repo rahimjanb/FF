@@ -1925,7 +1925,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrNotUsable.
   ///
   /// In ru, this message translates to:
-  /// **'Абонемент сейчас не действует — на ресепшене во входе откажут'**
+  /// **'Абонемент сейчас не действует — на ресепшене вас не пропустят'**
   String get qrNotUsable;
 
   /// No description provided for @freezeTitle.

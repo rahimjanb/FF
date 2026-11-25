@@ -22,7 +22,21 @@ class NotificationsScreen extends StatelessWidget {
         load: repo.list,
         builder: (context, page, reload) {
           if (page.items.isEmpty) {
-            return MessageView(icon: Icons.notifications_none_rounded, title: t.noNotifications);
+            // Still pull-to-refresh: a notification may arrive while the screen is open.
+            return RefreshIndicator(
+              onRefresh: reload,
+              child: LayoutBuilder(
+                builder: (context, box) => ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    SizedBox(
+                      height: box.maxHeight,
+                      child: MessageView(icon: Icons.notifications_none_rounded, title: t.noNotifications),
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
           return RefreshIndicator(
             onRefresh: reload,
@@ -33,8 +47,15 @@ class NotificationsScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
+                      key: const Key('mark-all-read'),
                       onPressed: () async {
-                        await repo.markAllRead();
+                        try {
+                          await repo.markAllRead();
+                        } catch (e) {
+                          // No connection: say so instead of failing silently.
+                          if (context.mounted) showSnack(context, errorText(t, e));
+                          return;
+                        }
                         await reload();
                       },
                       child: Text(t.markAllRead),

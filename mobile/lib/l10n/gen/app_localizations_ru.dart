@@ -1077,7 +1077,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get qrNotUsable =>
-      'Абонемент сейчас не действует — на ресепшене во входе откажут';
+      'Абонемент сейчас не действует — на ресепшене вас не пропустят';
 
   @override
   String get freezeTitle => 'Заморозка абонемента';
