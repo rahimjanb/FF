@@ -311,8 +311,16 @@ class _PlansView extends StatefulWidget {
 }
 
 class _PlansViewState extends State<_PlansView> {
-  late final List<int> _durations = widget.plans.map((p) => p.durationDays).toSet().toList()..sort();
-  int _durationIndex = 0;
+  // Derived from the current plans on every build: pull-to-refresh brings new plans into the same state.
+  List<int> get _durations => widget.plans.map((p) => p.durationDays).toSet().toList()..sort();
+
+  /// The chosen duration; the first one when nothing is chosen or the chosen one is no longer on sale.
+  int? _durationDays;
+  int get _durationIndex {
+    final i = _durationDays == null ? -1 : _durations.indexOf(_durationDays!);
+    return i < 0 ? 0 : i;
+  }
+
   String? _selectedId;
 
   List<MembershipPlan> get _visible =>
@@ -398,7 +406,7 @@ class _PlansViewState extends State<_PlansView> {
             const SizedBox(height: 16),
             GlassSegmentedControl(
               index: _durationIndex,
-              onChanged: (i) => setState(() => _durationIndex = i),
+              onChanged: (i) => setState(() => _durationDays = _durations[i]),
               segments: [for (final days in _durations) _periodShort(t, days)],
             ),
           ],

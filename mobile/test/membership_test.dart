@@ -98,6 +98,30 @@ void main() {
       expect(find.byKey(const Key('pending-membership-request')), findsNothing);
     });
 
+    testWidgets('pull-to-refresh shows the plans on sale now, not the durations of the first load', (tester) async {
+      // Regression: the duration tabs were computed once per screen, so a plan published (or withdrawn) while the
+      // screen was open did not appear after refreshing, and a withdrawn duration left an empty tab selected.
+      final b = backendWith(memberships: [], plans: plans);
+      await pumpScreen(tester, screen, backend: b);
+      await tester.tap(find.text('3 мес'));
+      await tester.pumpAndSettle();
+      expect(find.text('Безлимит 3'), findsOneWidget);
+
+      b.routes['/api/me/plans'] = (_) => [
+        plans[0],
+        plans[1],
+        FakeBackend.plan('p6', 'Полгода', days: 180, price: 1700000),
+      ];
+      await tester.fling(find.byType(ListView).first, const Offset(0, 500), 1000);
+      await settle(tester);
+      expect(find.text('6 мес'), findsOneWidget);
+      expect(find.text('3 мес'), findsNothing);
+      expect(find.text('Безлимит'), findsWidgets, reason: 'the withdrawn duration falls back to the first one');
+      await tester.tap(find.text('6 мес'));
+      await tester.pumpAndSettle();
+      expect(find.text('Полгода'), findsOneWidget);
+    });
+
     testWidgets('no plans on sale explains where to ask', (tester) async {
       await pumpScreen(
         tester,
