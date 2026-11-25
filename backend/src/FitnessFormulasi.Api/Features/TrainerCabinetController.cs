@@ -25,6 +25,8 @@ public class TrainerCabinetController(
     TrainerRequestService requests, TrainingSessionService sessions) : ControllerBase
 {
     public const int PastDays = 7;
+    /// <summary>How far ahead the schedule reaches; sessions are created only within it, so the trainer always sees them.</summary>
+    public const int FutureDays = 30;
 
     [HttpGet("profile")]
     public async Task<TrainerAdminDto> Profile(CancellationToken ct)
@@ -101,7 +103,7 @@ public class TrainerCabinetController(
     {
         var trainerId = await profiles.TrainerIdAsync(ct);
         var start = clock.StartOfDayUtc(from ?? clock.Today.AddDays(-PastDays));
-        var end = clock.StartOfDayUtc((to ?? clock.Today.AddDays(30)).AddDays(1));
+        var end = clock.StartOfDayUtc((to ?? clock.Today.AddDays(FutureDays)).AddDays(1));
         if (end <= start || (end - start).TotalDays > 120)
             throw ApiException.BadRequest("invalid_range", "Date range must be positive and at most 120 days.");
         return await db.TrainingSessions.Where(s => s.TrainerProfileId == trainerId && s.StartsAt >= start && s.StartsAt < end)

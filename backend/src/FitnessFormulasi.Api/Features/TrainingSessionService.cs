@@ -23,6 +23,10 @@ public sealed class TrainingSessionService(AppDbContext db, IClubClock clock, No
         var startsAt = req.StartsAt.ToUniversalTime();
         if (startsAt <= clock.UtcNow)
             throw ApiException.BadRequest("start_in_past", "The session must start in the future.");
+        // The trainer's schedule shows the next 30 days; a session further ahead would be created but not visible to them.
+        if (clock.ToClubDate(startsAt) > clock.Today.AddDays(TrainerCabinetController.FutureDays))
+            throw ApiException.BadRequest("start_too_far",
+                $"A session can be scheduled at most {TrainerCabinetController.FutureDays} days ahead.");
 
         var endsAt = startsAt.AddMinutes(req.DurationMinutes);
         var overlap = await db.TrainingSessions.AnyAsync(s => s.TrainerProfileId == trainerId && s.Status == TrainingSessionStatus.Scheduled

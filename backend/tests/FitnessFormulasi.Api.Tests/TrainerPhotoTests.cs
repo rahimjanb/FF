@@ -50,6 +50,46 @@ public class TrainerPhotoTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Photo_uploaded_after_removal_never_reuses_a_cached_url()
+    {
+        var admin = await factory.AdminAsync();
+        var (_, trainer) = await _s.CreateTrainerAsync(admin);
+
+        async Task<TrainerAdminDto> UploadAsync(byte[] data)
+        {
+            var res = await admin.PutAsync($"/api/admin/trainers/{trainer.Id}/photo", Form(data));
+            res.EnsureSuccessStatusCode();
+            return (await res.Content.ReadFromJsonAsync<TrainerAdminDto>(Json))!;
+        }
+
+        var first = await UploadAsync(Png);
+        var removed = (await (await admin.DeleteAsync($"/api/admin/trainers/{trainer.Id}/photo")).Content
+            .ReadFromJsonAsync<TrainerAdminDto>(Json))!;
+        Assert.Null(removed.PhotoUrl);
+        Assert.Equal(0, removed.PhotoVersion);
+        var (client, _) = await _s.RegisterClientAsync();
+        Assert.Null((await client.GetFromJsonAsync<TrainerPublicDto>($"/api/trainers/{trainer.Id}", Json))!.PhotoUrl);
+
+        // Photo URLs are served as immutable for a year: a different picture must get a URL never used before.
+        byte[] other = [.. Png, 9, 9, 9];
+        var second = await UploadAsync(other);
+        Assert.NotNull(second.PhotoUrl);
+        Assert.NotEqual(first.PhotoUrl, second.PhotoUrl);
+        Assert.Equal(second.PhotoUrl, (await client.GetFromJsonAsync<TrainerPublicDto>($"/api/trainers/{trainer.Id}", Json))!.PhotoUrl);
+        Assert.Equal(other, await factory.CreateClient().GetByteArrayAsync(second.PhotoUrl));
+    }
+
+    [Fact]
+    public async Task Empty_file_is_reported_as_wrong_format_not_as_too_large()
+    {
+        var admin = await factory.AdminAsync();
+        var (_, trainer) = await _s.CreateTrainerAsync(admin);
+        var res = await admin.PutAsync($"/api/admin/trainers/{trainer.Id}/photo", Form([]));
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal("photo_invalid_format", await Scenario.ErrorCodeAsync(res));
+    }
+
+    [Fact]
     public async Task Non_images_are_rejected_by_content_and_only_admin_can_upload()
     {
         var admin = await factory.AdminAsync();

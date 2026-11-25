@@ -23,7 +23,7 @@ public sealed class TrainerRequestService(AppDbContext db, ICurrentUser currentU
     public async Task<TrainerRequestDto> CreateAsync(Guid clientId, CreateTrainerRequest req, CancellationToken ct)
     {
         var trainer = await db.TrainerProfiles.Include(t => t.User).SingleOrDefaultAsync(t => t.Id == req.TrainerId, ct);
-        if (trainer is null || !trainer.IsActive || trainer.User.Status != UserStatus.Active)
+        if (trainer is null || !IsAvailable(trainer))
             throw ApiException.NotFound("Trainer");
         if (!trainer.IsAcceptingClients)
             throw ApiException.Conflict("trainer_not_accepting", "The trainer is not accepting new clients.");
@@ -78,6 +78,9 @@ public sealed class TrainerRequestService(AppDbContext db, ICurrentUser currentU
             .SingleOrDefaultAsync(r => r.Id == requestId && (trainerId == null || r.TrainerProfileId == trainerId), ct)
             ?? throw ApiException.NotFound("Trainer request");
         EnsurePending(request);
+        // A deactivated or blocked trainer is not in the directory and cannot take clients; rejecting is still allowed.
+        if (accept && !IsAvailable(request.TrainerProfile))
+            throw ApiException.Conflict("trainer_not_found", "Trainer not found or inactive.");
 
         var now = clock.UtcNow;
         request.Status = accept ? TrainerRequestStatus.Accepted : TrainerRequestStatus.Rejected;
@@ -89,14 +92,14 @@ public sealed class TrainerRequestService(AppDbContext db, ICurrentUser currentU
         {
             request.ClientProfile.AssignedTrainerId = request.TrainerProfileId;
             request.ClientProfile.WithoutTrainer = false;
-            // A client has one trainer: other pending requests of this client are closed automatically.
+            // A client has one trainer: other pending requests of this client are closed automatically. No comment is
+            // stored: it would be shown to the client as the trainer's words (and the apps translate the status).
             var others = await db.TrainerRequests.Where(r => r.ClientProfileId == request.ClientProfileId && r.Id != request.Id
                                                              && r.Status == TrainerRequestStatus.Pending).ToListAsync(ct);
             foreach (var other in others)
             {
                 other.Status = TrainerRequestStatus.Cancelled;
                 other.RespondedAt = now;
-                other.ResponseComment = "Closed automatically: another trainer was assigned.";
             }
         }
         notifications.Add(request.ClientProfile.UserId,
@@ -105,6 +108,26 @@ public sealed class TrainerRequestService(AppDbContext db, ICurrentUser currentU
         await db.SaveChangesAsync(ct);
         return await GetAsync(requestId, ct);
     }
+
+    /// <summary>
+    /// Withdraws the pending requests to a trainer who has just been deactivated or blocked: clients no longer see the
+    /// trainer and could not cancel them, and the trainer could not answer. Changes are saved by the caller.
+    /// </summary>
+    public async Task CloseRequestsToUnavailableTrainerAsync(Guid trainerId, CancellationToken ct)
+    {
+        var now = clock.UtcNow;
+        var pending = await db.TrainerRequests.Where(r => r.TrainerProfileId == trainerId && r.Status == TrainerRequestStatus.Pending)
+            .ToListAsync(ct);
+        foreach (var r in pending)
+        {
+            r.Status = TrainerRequestStatus.Cancelled;
+            r.RespondedAt = now;
+            r.RespondedByUserId = currentUser.Id;
+        }
+    }
+
+    /// <summary>Shown in the directory and able to take clients.</summary>
+    public static bool IsAvailable(TrainerProfile t) => t.IsActive && t.User.Status == UserStatus.Active;
 
     public async Task<TrainerRequestDto> GetAsync(Guid id, CancellationToken ct) =>
         await db.TrainerRequests.Where(r => r.Id == id).Select(Projections.Request).SingleOrDefaultAsync(ct)

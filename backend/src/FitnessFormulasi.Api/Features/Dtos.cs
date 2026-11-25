@@ -29,6 +29,9 @@ public record TrainerPublicDto(
     Guid Id, string FirstName, string LastName, string? Specialization, string? Bio, int? ExperienceYears,
     bool IsAcceptingClients, int PhotoVersion, string? Telegram = null, string? Instagram = null)
 {
+    /// <summary>Photo version; 0 when there is no photo.</summary>
+    public int PhotoVersion { get; init; } = Math.Max(PhotoVersion, 0);
+
     /// <summary>Relative URL of the photo, or null when there is none.</summary>
     public string? PhotoUrl => TrainerPhotoUrl.For(Id, PhotoVersion);
 }
@@ -38,6 +41,9 @@ public record TrainerAdminDto(
     int? ExperienceYears, bool IsAcceptingClients, bool IsActive, UserStatus UserStatus, int ClientsCount,
     DateTimeOffset CreatedAt, int PhotoVersion, string? Telegram = null, string? Instagram = null)
 {
+    /// <summary>Photo version; 0 when there is no photo.</summary>
+    public int PhotoVersion { get; init; } = Math.Max(PhotoVersion, 0);
+
     public string? PhotoUrl => TrainerPhotoUrl.For(Id, PhotoVersion);
 }
 
@@ -45,7 +51,7 @@ public static class TrainerPhotoUrl
 {
     /// <summary>The version in the query makes the URL change with the photo, so it can be cached for long.</summary>
     public static string? For(Guid trainerId, int version) =>
-        version == 0 ? null : $"/api/trainers/{trainerId}/photo?v={version}";
+        version <= 0 ? null : $"/api/trainers/{trainerId}/photo?v={version}";
 }
 
 public record ClientAdminDto(
