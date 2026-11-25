@@ -48,6 +48,10 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
   FlashMode _flash = FlashMode.off;
   double _minZoom = 1, _maxZoom = 1, _zoom = 1, _zoomAtPinch = 1;
   bool _busy = false;
+
+  /// A start is under way. The first start shows the iOS permission prompt, which makes the app inactive and then
+  /// resumed: that return must not open a second camera next to the one still starting.
+  bool _starting = false;
   Offset? _focusAt;
   Timer? _focusTimer;
   late final _shutterFlash = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
@@ -76,12 +80,14 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
       _controller = null;
       controller.dispose();
       if (mounted) setState(() => _state = _CameraState.starting);
-    } else if (state == AppLifecycleState.resumed && _controller == null && _state != _CameraState.noCamera) {
+    } else if (state == AppLifecycleState.resumed && _controller == null && !_starting && _state != _CameraState.noCamera) {
       _start();
     }
   }
 
   Future<void> _start() async {
+    if (_starting) return;
+    _starting = true;
     setState(() => _state = _CameraState.starting);
     try {
       final all = _camera == null ? await widget.cameras() : [_camera!];
@@ -118,6 +124,8 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
       setState(() => _state = denied ? _CameraState.noAccess : _CameraState.failed);
     } catch (_) {
       if (mounted) setState(() => _state = _CameraState.failed);
+    } finally {
+      _starting = false;
     }
   }
 
@@ -143,10 +151,16 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
         return;
       }
       Navigator.of(context).pop(jpeg);
-    } on CameraException catch (_) {
+    } catch (e) {
+      // The shot failed (camera error) or could not be read or prepared: the live preview comes back, the shutter
+      // works again. A paused preview with a spinning shutter would leave only the close button.
+      if (!mounted) return;
+      try {
+        if (controller.value.isPreviewPaused) await controller.resumePreview();
+      } on CameraException catch (_) {}
       if (!mounted) return;
       setState(() => _busy = false);
-      _snack(t.cameraFailedTitle);
+      _snack(e is CameraException ? t.cameraFailedTitle : t.foodPhotoUnreadable);
     }
   }
 

@@ -1,6 +1,7 @@
 // The app's own camera screen for food photos. The camera itself needs a device; here: that a camera shot opens
 // this screen (never the system camera app), and its states without a camera or without access, with the gallery
 // as the way out.
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
@@ -121,6 +122,43 @@ void main() {
     await tester.tap(find.byKey(const Key('camera-gallery-fallback')));
     await tester.pumpAndSettle();
     expect(find.byType(FoodCameraScreen), findsOneWidget);
+  });
+
+  testWidgets('the return from the iOS permission prompt does not start a second camera', (tester) async {
+    // The first start asks for camera access: iOS makes the app inactive, then resumed, while the start still waits.
+    var starts = 0;
+    final cameras = Completer<List<CameraDescription>>();
+    await pumpScreen(
+      tester,
+      _Asker(
+        ask: (context) => Navigator.of(context).push<Uint8List>(
+          MaterialPageRoute(
+            builder: (_) => FoodCameraScreen(
+              cameras: () {
+                starts++;
+                return cameras.future;
+              },
+              gallery: () async => null,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('ask')));
+    // The start keeps its spinner while it waits: no pumpAndSettle until it is answered.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(FoodCameraScreen), findsOneWidget);
+    expect(starts, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(starts, 1);
+
+    cameras.complete([]);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('camera-noCamera')), findsOneWidget);
+    expect(starts, 1);
   });
 
   testWidgets('a camera that fails to start can be retried', (tester) async {
