@@ -409,8 +409,24 @@ public sealed partial class FoodRecognitionService(AiGateway ai, FoodCatalog cat
     /// <summary>No control characters or markup from the model reaches the app; long text is cut.</summary>
     private static string Clean(string s, int max)
     {
-        var cleaned = new string(s.Where(ch => !char.IsControl(ch) || ch == ' ').ToArray()).Replace("<", "").Replace(">", "").Trim();
-        return cleaned.Length <= max ? cleaned : cleaned[..max];
+        var cleaned = OneLine(s.Replace("<", "").Replace(">", ""));
+        return cleaned.Length <= max ? cleaned : cleaned[..max].TrimEnd();
+    }
+
+    /// <summary>
+    /// Control characters (line breaks, tabs) become spaces, so the words they separated stay apart; runs of spaces
+    /// become one.
+    /// </summary>
+    public static string OneLine(string s)
+    {
+        var text = new System.Text.StringBuilder(s.Length);
+        foreach (var ch in s)
+        {
+            var space = char.IsControl(ch) || char.IsWhiteSpace(ch);
+            if (!space) text.Append(ch);
+            else if (text.Length > 0 && text[^1] != ' ') text.Append(' ');
+        }
+        return text.ToString().TrimEnd();
     }
 
     private static decimal? R(decimal? v) => v is null ? null : Math.Round(v.Value, 2);

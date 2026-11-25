@@ -238,7 +238,16 @@ public sealed class FoodDatabaseService(
         recipe.SearchText = SearchText(recipe.Name, null, null, null, []);
         var order = 0;
         foreach (var i in req.Ingredients)
-            recipe.Ingredients.Add(new FoodRecipeIngredient { FoodProductId = i.ProductId, Grams = i.Grams, Role = i.Role, SortOrder = order++ });
+        {
+            var ingredient = new FoodRecipeIngredient
+            {
+                FoodRecipeId = recipe.Id, FoodProductId = i.ProductId, Grams = i.Grams, Role = i.Role, SortOrder = order++,
+            };
+            recipe.Ingredients.Add(ingredient);
+            // Added explicitly: its key is set on construction, so on an edit of a saved recipe it would otherwise be
+            // taken for an existing row (an UPDATE of nothing, a 409 on save).
+            db.FoodRecipeIngredients.Add(ingredient);
+        }
         ApplyPer100(recipe, req.Ingredients.Select(i => new FoodAmount(i.Grams, NutritionMath.Nullable(products[i.ProductId]), 0)));
         await db.SaveChangesAsync(ct);
         return await RecipeAsync(clientId, recipe.Id, ct);
@@ -311,9 +320,13 @@ public sealed class FoodDatabaseService(
         return product;
     }
 
-    /// <summary>Lower case, «ё» as «е», single spaces: the form names and queries are compared in.</summary>
+    /// <summary>
+    /// Lower case, «ё» as «е», single spaces: the form names and queries are compared in. Every apostrophe of Uzbek
+    /// Latin (o‘, gʻ) is the plain one: the iPhone keyboard types ’ (smart punctuation), others ʼ or `.
+    /// </summary>
     public static string Normalize(string? s) =>
-        string.Join(' ', (s ?? "").ToLowerInvariant().Replace('ё', 'е').Replace('‘', '\'').Replace('ʻ', '\'').Replace('`', '\'')
+        string.Join(' ', (s ?? "").ToLowerInvariant().Replace('ё', 'е').Replace('‘', '\'').Replace('’', '\'').Replace('ʻ', '\'')
+            .Replace('ʼ', '\'').Replace('`', '\'').Replace('´', '\'')
             .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 
     public static string SearchText(string name, string? brand, string? nameEn, string? nameUz, IEnumerable<string> aliases)

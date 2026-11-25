@@ -32,6 +32,11 @@ public static class NutritionMath
     /// <summary>A portion of a recipe whose composition is typical, not measured (traditional dishes).</summary>
     public const decimal RecipeUncertainty = 0.20m;
 
+    /// <summary>The longest name of a diary item or a dish ingredient (product names may be longer: labels, Open Food Facts).</summary>
+    public const int MaxItemName = 120;
+
+    public static string ItemName(string name) => name.Length <= MaxItemName ? name : name[..MaxItemName].TrimEnd();
+
     public static NutrientsDto For(IPer100 per100, decimal grams) => For(Nullable(per100), grams)!;
 
     /// <summary>Values for <paramref name="grams"/> (rounded for display), or null when the per-100 values are unknown.</summary>
