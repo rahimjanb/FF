@@ -25,11 +25,16 @@ public class AuthController(AuthService auth, TokenService tokens, ICurrentUser 
     [AllowAnonymous, EnableRateLimiting(RateLimits.Auth)]
     public Task<AuthResponse> Refresh(RefreshRequest req, CancellationToken ct) => auth.RefreshAsync(req.RefreshToken, ct);
 
+    /// <summary>
+    /// Ends the session of the given refresh token. Anonymous like <c>refresh</c>: the refresh token itself proves the
+    /// session, so signing out works after the 15-minute access token has expired (an idle panel or app). Without
+    /// that the call answered 401 and the session stayed valid on the server for the rest of its 30 days.
+    /// </summary>
     [HttpPost("logout")]
-    [Authorize, AllowWithPendingPasswordChange]
+    [AllowAnonymous, AllowWithPendingPasswordChange]
     public async Task<IActionResult> Logout(RefreshRequest req, CancellationToken ct)
     {
-        await tokens.RevokeAsync(req.RefreshToken, currentUser.Id, ct);
+        await tokens.RevokeAsync(req.RefreshToken, ct);
         return NoContent();
     }
 

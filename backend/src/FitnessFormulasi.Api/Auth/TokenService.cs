@@ -58,11 +58,12 @@ public sealed class TokenService(AppDbContext db, IOptions<JwtOptions> options, 
         return (token.User, pair);
     }
 
-    public async Task RevokeAsync(string rawToken, Guid userId, CancellationToken ct)
+    /// <summary>Revokes one session. Whoever holds the refresh token may end it (they could use it just as well).</summary>
+    public async Task RevokeAsync(string rawToken, CancellationToken ct)
     {
         var hash = Hash(rawToken);
         var now = time.GetUtcNow();
-        await db.RefreshTokens.Where(t => t.TokenHash == hash && t.UserId == userId && t.RevokedAt == null)
+        await db.RefreshTokens.Where(t => t.TokenHash == hash && t.RevokedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
     }
 

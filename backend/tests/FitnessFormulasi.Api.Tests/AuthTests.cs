@@ -131,6 +131,46 @@ public class AuthTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Logout_works_without_a_valid_access_token()
+    {
+        // An idle admin panel or app signs out after the 15-minute access token has expired: the refresh token alone
+        // must end the session, otherwise it stayed valid on the server for 30 days.
+        var (_, reg) = await _s.RegisterClientAsync();
+        var other = await factory.CreateClient().PostAsJsonAsync("/api/auth/login",
+            new { phone = reg.User.Phone, password = Scenario.Password }, Json);
+        var otherSession = (await other.Content.ReadFromJsonAsync<AuthResponse>(Json))!;
+
+        var anonymous = factory.CreateClient();
+        anonymous.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "expired.or.garbage");
+        var res = await anonymous.PostAsJsonAsync("/api/auth/logout", new { refreshToken = reg.RefreshToken }, Json);
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+
+        var refresh = await factory.CreateClient().PostAsJsonAsync("/api/auth/refresh", new { refreshToken = reg.RefreshToken }, Json);
+        Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
+        // Only that session ends; the user's other device stays signed in.
+        var otherRefresh = await factory.CreateClient().PostAsJsonAsync("/api/auth/refresh", new { refreshToken = otherSession.RefreshToken }, Json);
+        Assert.Equal(HttpStatusCode.OK, otherRefresh.StatusCode);
+
+        // Unknown or already revoked tokens are accepted silently (nothing to reveal), empty ones are a validation error.
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await factory.CreateClient().PostAsJsonAsync("/api/auth/logout", new { refreshToken = reg.RefreshToken }, Json)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await factory.CreateClient().PostAsJsonAsync("/api/auth/logout", new { refreshToken = "" }, Json)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("+998٩٠ 123 45 67")] // Arabic-Indic digits used to be stored as a separate "phone"
+    [InlineData("+998 90 abc 123 45 67")]
+    public async Task Register_rejects_phone_with_letters_or_non_ascii_digits(string phone)
+    {
+        var res = await factory.CreateClient().PostAsJsonAsync("/api/auth/register",
+            new { phone, password = Scenario.Password, firstName = "A", lastName = "B" }, Json);
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        var body = await res.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(Json);
+        Assert.True(body.GetProperty("errors").TryGetProperty("Phone", out _));
+    }
+
+    [Fact]
     public async Task Blocked_user_loses_access_immediately()
     {
         var (client, _) = await _s.RegisterClientAsync();

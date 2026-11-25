@@ -7,12 +7,15 @@ public static partial class PhoneNumber
 {
     /// <summary>
     /// Normalizes to E.164. Accepts "+998 90 123-45-67", "998901234567" or a 9-digit local Uzbek number.
-    /// Returns null if the input is not a valid phone number.
+    /// Only ASCII digits and the usual separators (spaces, dashes, dots, brackets, a leading +) are allowed:
+    /// letters or other scripts' digits (e.g. Arabic-Indic) would otherwise be dropped or stored as a different
+    /// "number" for the same phone. Returns null if the input is not a valid phone number.
     /// </summary>
     public static string? Normalize(string? input)
     {
         if (string.IsNullOrWhiteSpace(input)) return null;
         var trimmed = input.Trim();
+        if (!AllowedChars().IsMatch(trimmed)) return null;
         var hasPlus = trimmed.StartsWith('+');
         var digits = NonDigits().Replace(trimmed, "");
         if (!hasPlus)
@@ -24,8 +27,11 @@ public static partial class PhoneNumber
         return digits.Length is >= 10 and <= 15 ? "+" + digits : null;
     }
 
-    [GeneratedRegex(@"\D")]
+    [GeneratedRegex(@"[^0-9]")]
     private static partial Regex NonDigits();
+
+    [GeneratedRegex(@"^\+?[0-9 \-(). ]+$")]
+    private static partial Regex AllowedChars();
 }
 
 [AttributeUsage(AttributeTargets.Property)]
