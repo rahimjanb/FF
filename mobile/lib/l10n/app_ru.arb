@@ -133,7 +133,6 @@
   "nextMembership": "Следующий абонемент",
   "membershipHistory": "История абонементов",
   "period": "Срок действия",
-  "type": "Тип",
   "nextWorkout": "Ближайшая тренировка",
   "noUpcomingWorkouts": "Запланированных тренировок нет",
   "noUpcomingWorkoutsHint": "Тренер назначит тренировку, и она появится здесь",
@@ -328,7 +327,6 @@
       }
     }
   },
-  "membershipPlansSubtitle": "Выберите подходящий тариф",
   "membershipManageSubtitle": "Управление и история",
   "plansInfo": "О тарифах",
   "plansInfoText": "Тарифы и цены устанавливает клуб. Сейчас абонемент оформляется на ресепшене, онлайн-оплата появится позже.",
@@ -413,23 +411,13 @@
   "noPlansTitle": "Тарифы пока не опубликованы",
   "noPlansHint": "Уточните стоимость на ресепшене клуба",
   "statusExpiring": "Скоро истекает",
-  "ofTotal": "из {total}",
-  "@ofTotal": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "validTillLabel": "Действует до",
   "ownerLabel": "Владелец",
-  "numberLabel": "Номер",
   "showQrPass": "Показать QR-пропуск",
   "actionFreeze": "Заморозить",
   "actionRenew": "Продлить",
   "actionGuest": "Гость",
   "actionChangePlan": "Сменить",
-  "includedTitle": "Включено в абонемент",
   "startLabel": "Начало",
   "usedOfLimit": "{used} из {limit}",
   "@usedOfLimit": {
@@ -1205,5 +1193,26 @@
   "@membershipRequestRejectedTitle": {"placeholders": {"name": {"type": "String"}}},
   "membershipRequestRejectedReason": "Причина: {text}",
   "@membershipRequestRejectedReason": {"placeholders": {"text": {"type": "String"}}},
-  "membershipRequestRejectedHint": "Подробности можно уточнить на ресепшене клуба"
+  "membershipRequestRejectedHint": "Подробности можно уточнить на ресепшене клуба",
+  "membershipPlansOverline": "Выберите тариф",
+  "membershipIncluded": "Включено",
+  "membershipIncludedVisits": "Посещения",
+  "membershipRingOfDays": "из {total} дн.",
+  "@membershipRingOfDays": {"placeholders": {"total": {"type": "int"}}},
+  "membershipFeatureFreeze": "{count, plural, one{Заморозка {count} раз по {days}} few{Заморозка {count} раза по {days}} many{Заморозка {count} раз по {days}} other{Заморозка {count} раза по {days}}}",
+  "@membershipFeatureFreeze": {"placeholders": {"count": {"type": "int"}, "days": {"type": "String"}}},
+  "membershipSavings": "Экономия {amount}",
+  "@membershipSavings": {"placeholders": {"amount": {"type": "String"}}},
+  "membershipFreezesLeftValue": "осталось {left} из {total}",
+  "@membershipFreezesLeftValue": {"placeholders": {"left": {"type": "int"}, "total": {"type": "int"}}},
+  "membershipFreezeUnavailableValue": "Недоступна",
+  "membershipFrozenUntilValue": "до {date}",
+  "@membershipFrozenUntilValue": {"placeholders": {"date": {"type": "String"}}},
+  "membershipChangeTitle": "Смена тарифа",
+  "membershipChangeHint": "Выберите новый тариф и оплатите его на ресепшене. Администратор оформит его с сегодняшнего дня или после окончания текущего — как договоритесь.",
+  "membershipGuestSoon": "Гостевые визиты скоро будут доступны",
+  "membershipAutoRenew": "Автопродление",
+  "membershipAutoRenewHint": "Появится вместе с онлайн-оплатой",
+  "membershipAutoRenewSoon": "Автопродление скоро будет доступно",
+  "membershipIncludedFreeze": "Заморозка"
 }
