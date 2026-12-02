@@ -52,7 +52,7 @@ export function RequestsPage() {
                     <td>{fmtDateTime(r.createdAt)}</td>
                     <td><Link to={`/clients/${r.client.id}`}>{fullName(r.client)}</Link></td>
                     <td>{fullName(r.trainer)}</td>
-                    <td>{r.message ?? '—'}{hasAnswer(r) && <div className="muted small">Ответ: {r.responseComment}</div>}</td>
+                    <td className="wrap">{r.message ?? '—'}{hasAnswer(r) && <div className="muted small">Ответ: {r.responseComment}</div>}</td>
                     <td><Badge tone={requestStatusTone[r.status]}>{requestStatusLabel[r.status]}</Badge></td>
                     <td className="row-actions">{r.status === 'Pending' && <>
                       <Button variant="ghost" onClick={() => respond(r, 'accept')}>Принять</Button>

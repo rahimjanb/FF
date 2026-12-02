@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { api } from '../api/client'
-import type { CheckInResult } from '../api/types'
+import { api, qs } from '../api/client'
+import type { CheckInResult, Paged, Visit } from '../api/types'
+import { Icon } from '../components/icons'
 import { Badge, Button, Card, PageHeader } from '../components/ui'
 import {
   checkInReasonLabel, displayPhone, fmtDate, fmtDateTime, fullName, membershipStatusLabel, membershipStatusTone, planTypeLabel,
+  todayInClub, visitSourceLabel,
 } from '../lib/format'
-import { errorMessage } from '../lib/useAsync'
+import { errorMessage, useAsync } from '../lib/useAsync'
 
 const SOUND_KEY = 'ff.admin.checkin.sound'
 
@@ -47,6 +49,10 @@ export function CheckInPage() {
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [scans, setScans] = useState<Scan[]>([])
+  // Everyone who came in today (QR at the desk, the turnstile, or marked by hand), newest first.
+  const today = todayInClub()
+  const { data: todayVisits, reload: reloadToday } = useAsync(
+    () => api<Paged<Visit>>(`/api/admin/visits${qs({ from: today, to: today, page: 1, pageSize: 15 })}`), [today])
   const [focused, setFocused] = useState(() => document.hasFocus())
   const [sound, setSound] = useState(() => {
     try { return localStorage.getItem(SOUND_KEY) !== 'off' } catch { return true }
@@ -67,6 +73,7 @@ export function CheckInPage() {
     try {
       const result = await api<CheckInResult>('/api/admin/check-in', { method: 'POST', body: { code } })
       setScans(s => [{ at: new Date().toISOString(), result, undone: false }, ...s].slice(0, 15))
+      reloadToday()
       if (soundRef.current) beep(result.allowed)
     } catch (e) {
       setError(errorMessage(e))
@@ -76,7 +83,8 @@ export function CheckInPage() {
       setChecking(false)
       setCode('')
     }
-  }, [])
+    // reloadToday is stable (useAsync's reload), so the scanner handler is not re-created.
+  }, [reloadToday])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -132,6 +140,7 @@ export function CheckInPage() {
       await api(`/api/admin/visits/${visit.id}`, { method: 'DELETE' })
       // A repeated scan returns the same visit, so every scan of it in the list is undone together.
       setScans(s => s.map(x => (x.result.visit?.id === visit.id ? { ...x, undone: true } : x)))
+      reloadToday()
     } catch (e) { window.alert(errorMessage(e)) }
   }
 
@@ -142,7 +151,7 @@ export function CheckInPage() {
         <Button variant="secondary" onClick={toggleSound}>{sound ? 'Звук: вкл' : 'Звук: выкл'}</Button>
       } />
       <div className={`scan-panel ${focused ? '' : 'scan-panel-idle'}`} data-testid="scan-panel">
-        <div className="scan-icon" aria-hidden>▣</div>
+        <div className="scan-icon" aria-hidden><Icon name="scan" size={40} /></div>
         <div className="scan-text">
           <b>{checking ? 'Проверяем…' : focused ? 'Готово к сканированию' : 'Окно не активно — щёлкните здесь, чтобы сканер работал'}</b>
           <span className="muted small">
@@ -170,6 +179,22 @@ export function CheckInPage() {
           </table>
         </Card>
       )}
+      <Card title={`Сегодня в клубе${todayVisits ? ` · ${todayVisits.totalCount}` : ''}`}
+        actions={<Link className="card-link" to={`/visits?from=${today}&to=${today}`}>Все посещения<Icon name="chevron" size={15} /></Link>}>
+        {!todayVisits ? null : todayVisits.items.length === 0
+          ? <p className="card-empty">Сегодня посещений ещё не было.</p>
+          : (
+            <ul className="feed">
+              {todayVisits.items.map(v => (
+                <li key={v.id}>
+                  <span className="feed-time">{fmtDateTime(v.visitedAt).slice(-5)}</span>
+                  <span className="feed-main"><Link to={`/clients/${v.clientId}`}>{v.clientName}</Link></span>
+                  <Badge tone={v.source === 'Manual' ? 'gray' : 'blue'}>{visitSourceLabel[v.source] ?? v.source}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+      </Card>
     </>
   )
 }

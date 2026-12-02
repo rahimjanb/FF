@@ -16,7 +16,8 @@ export function ClientsPage() {
   const page = Math.max(1, Number(params.get('page')) || 1)
   const [search, setSearch] = useState(query)
   useEffect(() => setSearch(query), [query])
-  const [creating, setCreating] = useState(false)
+  // «Новый клиент» on the overview opens the form straight away (?new=1).
+  const [creating, setCreating] = useState(params.get('new') === '1')
   const update = (next: Record<string, string>) => setParams(prev => {
     const p = new URLSearchParams(prev)
     for (const [k, v] of Object.entries(next)) if (v) p.set(k, v); else p.delete(k)
@@ -69,7 +70,7 @@ export function ClientsPage() {
           </>
         )}
       </DataState>
-      {creating && <CreateClientModal onClose={() => setCreating(false)} />}
+      {creating && <CreateClientModal onClose={() => { setCreating(false); update({ new: '' }) }} />}
     </>
   )
 }

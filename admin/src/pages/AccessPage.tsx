@@ -223,7 +223,7 @@ function Issues({ deviceId, version }: { deviceId: string; version: string }) {
                 <td>{i.state === 'PhotoRejected'
                   ? <Badge tone="red">Фото не подошло</Badge>
                   : <><Badge tone="orange">Ошибка</Badge>{i.retryAt && <div className="muted small">повтор {fmtDateTime(i.retryAt)}</div>}</>}</td>
-                <td className="muted small">{i.lastError ? terminalErrorText(i.lastError) : '—'}</td>
+                <td className="muted small wrap">{i.lastError ? terminalErrorText(i.lastError) : '—'}</td>
                 <td>{i.failedAttempts || '—'}</td>
               </tr>
             ))}

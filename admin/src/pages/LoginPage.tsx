@@ -36,9 +36,13 @@ export function LoginPage() {
 
   return (
     <div className="login">
-      <form className="login-card" onSubmit={submit}>
-        <div className="brand brand-lg">Fitness <b>Formulasi</b></div>
-        <p className="muted">Вход для администраторов клуба</p>
+      <div className="login-inner">
+        <img src="/ff-logo-white.png" alt="Fitness Formula" className="login-logo" />
+        <form className="login-card" onSubmit={submit}>
+        <div>
+          <h1>Вход в панель</h1>
+          <p className="muted" style={{ margin: '4px 0 0' }}>Для администраторов клуба</p>
+        </div>
         <ErrorBanner message={error} />
         <Field label="Номер телефона" error={phoneError}>
           <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+998 90 123 45 67" autoComplete="username" required />
@@ -47,7 +51,8 @@ export function LoginPage() {
           <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required />
         </Field>
         <Button type="submit" disabled={busy}>{busy ? 'Вход…' : 'Войти'}</Button>
-      </form>
+        </form>
+      </div>
     </div>
   )
 }
