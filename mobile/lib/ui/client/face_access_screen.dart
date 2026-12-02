@@ -227,9 +227,8 @@ class FaceAccessTile extends StatelessWidget {
                 height: 26,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
+                  color: AF.tint(color),
                   shape: BoxShape.circle,
-                  border: Border.all(color: color.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   badge,
@@ -237,7 +236,7 @@ class FaceAccessTile extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, color: AF.textSecondary),
+            Icon(Icons.chevron_right_rounded, color: AF.textTertiary),
           ],
         ),
       ),
@@ -280,7 +279,7 @@ class FaceHomePrompt extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded, color: AF.textSecondary),
+          Icon(Icons.chevron_right_rounded, color: AF.textTertiary),
         ],
       ),
     );
@@ -649,7 +648,7 @@ class _PhotoFrame extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: 3 / 4,
           child: DecoratedBox(
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.05)),
+            decoration: const BoxDecoration(color: AF.card2),
             child: Image.memory(
               bytes,
               fit: BoxFit.cover,

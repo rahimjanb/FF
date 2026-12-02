@@ -273,9 +273,8 @@ class NutrientGrid extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: AF.card2,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,9 +324,8 @@ class SourceChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: AF.tint(color, 0.15),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         sourceLabel(AppLocalizations.of(context), source),
@@ -348,9 +346,8 @@ class SoftTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.1),
+      color: AF.tint(color, 0.15),
       borderRadius: BorderRadius.circular(99),
-      border: Border.all(color: color.withValues(alpha: 0.25)),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -492,15 +489,15 @@ class MealTypeSelector extends StatelessWidget {
             key: Key('meal-${m.name}'),
             selected: m == value,
             showCheckmark: false,
-            avatar: Icon(mealTypeIcon(m), size: 16, color: m == value ? Colors.white : AF.textSecondary),
+            avatar: Icon(mealTypeIcon(m), size: 16, color: m == value ? Colors.black : AF.textSecondary),
             label: Text(mealTypeLabel(t, m)),
             labelStyle: TextStyle(
-              color: m == value ? Colors.white : AF.textSecondary,
+              color: m == value ? Colors.black : AF.text,
               fontWeight: FontWeight.w600,
             ),
-            backgroundColor: Colors.white.withValues(alpha: 0.06),
-            selectedColor: AF.exercise.withValues(alpha: 0.35),
-            side: BorderSide(color: m == value ? AF.exercise.withValues(alpha: 0.6) : AF.sep),
+            backgroundColor: AF.card2,
+            selectedColor: Colors.white,
+            side: BorderSide.none,
             shape: const StadiumBorder(),
             onSelected: (_) {
               HapticFeedback.selectionClick();
@@ -583,8 +580,8 @@ class _GramsSheetState extends State<_GramsSheet> {
                   ActionChip(
                     label: Text(label),
                     labelStyle: const TextStyle(color: AF.text, fontWeight: FontWeight.w600),
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
-                    side: BorderSide(color: AF.sep),
+                    backgroundColor: AF.card2,
+                    side: BorderSide.none,
                     shape: const StadiumBorder(),
                     onPressed: () => setState(() {
                       _controller.text = grams.round().toString();

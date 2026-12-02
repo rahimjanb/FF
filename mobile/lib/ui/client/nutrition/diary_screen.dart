@@ -861,7 +861,7 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
                     style: const TextStyle(color: AF.text, fontSize: 15),
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: AF.textSecondary),
+                Icon(Icons.chevron_right_rounded, color: AF.textTertiary),
               ],
             ),
           ),

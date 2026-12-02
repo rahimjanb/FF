@@ -155,8 +155,8 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
                               key: Key('suggestion-$i'),
                               label: Text(suggestions[i]),
                               labelStyle: const TextStyle(color: AF.text, fontSize: 13),
-                              backgroundColor: Colors.white.withValues(alpha: 0.06),
-                              side: BorderSide(color: AF.sep),
+                              backgroundColor: AF.card,
+                              side: BorderSide.none,
                               shape: const StadiumBorder(),
                               onPressed: () => _send(suggestions[i]),
                             ),
@@ -263,7 +263,7 @@ class _Bubble extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    child: Text(message.text, style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.35)),
+                    child: Text(message.text, style: const TextStyle(color: AF.onAccent, fontSize: 15, height: 1.35)),
                   ),
                 )
               else
