@@ -40,4 +40,8 @@ abstract final class Upcoming {
 
   /// Rescheduling or cancelling a session from the client app (the trainer manages sessions).
   static const sessionActionsEnabled = false;
+
+  /// Booking a session from the client app: with a membership and a trainer, sessions appear once the trainer
+  /// schedules one, so the button only says so.
+  static void booking(BuildContext context) => show(context, AppLocalizations.of(context).workoutsByTrainerHint);
 }

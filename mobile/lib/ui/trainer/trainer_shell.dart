@@ -36,6 +36,8 @@ class _TrainerShellState extends State<TrainerShell> {
       },
       child: Scaffold(
         backgroundColor: AF.bg,
+        extendBody: true,
+        // Every tab scrolls under the floating tab bar and pads itself.
         body: IndexedStack(
           index: _index,
           children: [

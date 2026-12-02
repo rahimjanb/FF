@@ -114,8 +114,6 @@
   "upcoming": "Kelgusi",
   "history": "Tarix",
   "minutes": "{count} daqiqa",
-  "withTrainer": "Murabbiy: {name}",
-  "withClient": "Mijoz: {name}",
   "sessionScheduled": "Rejalashtirilgan",
   "sessionCompleted": "O‘tkazildi",
   "sessionCancelled": "Bekor qilindi",
@@ -249,11 +247,9 @@
   "changePhoto": "Rasmni almashtirish",
   "photoSoon": "Rasmni almashtirish tez orada qo‘shiladi",
   "languageName": "O‘zbekcha",
-  "workoutsSubtitle": "Mashg‘ulotlar jadvali va tarixi",
   "openCalendar": "Kalendar",
   "calendarSoon": "To‘liq kalendar tez orada qo‘shiladi",
   "noActiveMembership": "Amaldagi abonement yo‘q",
-  "renewAtReception": "Qabulxonada uzaytiring",
   "getMembership": "Rasmiylashtirish",
   "chatWithTrainer": "Murabbiyga yozish",
   "chatSoon": "Murabbiy bilan chat tez orada qo‘shiladi",
@@ -794,5 +790,11 @@
   "errorNotFrozen": "Abonement endi muzlatilmagan",
   "membershipRequestRejectedTitle": "«{name}» abonementi uchun ariza rad etildi",
   "membershipRequestRejectedReason": "Sabab: {text}",
-  "membershipRequestRejectedHint": "Tafsilotlarni klub qabulxonasida aniqlashingiz mumkin"
+  "membershipRequestRejectedHint": "Tafsilotlarni klub qabulxonasida aniqlashingiz mumkin",
+  "workoutsRenewHint": "Onlayn yoki qabulxonada uzaytiring",
+  "workoutsShowAll": "Barchasi",
+  "trainerCabinetClientsOverline": "{count} ta mijoz",
+  "trainerCabinetPendingOverline": "{count} ta yangi ariza",
+  "trainerCabinetPublicProfile": "Mijozlar uchun anketa",
+  "trainerCabinetPublicProfileHint": "Mutaxassislik va o‘zingiz haqingizdagi ma’lumotni mijozlar murabbiylar ro‘yxatida ko‘radi"
 }
