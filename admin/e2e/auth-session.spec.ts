@@ -50,6 +50,18 @@ test('change password after the access token expired refreshes the session inste
   await expect(page).toHaveURL(/\/password$/)
 })
 
+test('server validation messages under the fields are in Russian', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Сменить пароль' }).click()
+  // Long enough for the browser, rejected by the server (no digits); validation runs before the password check.
+  await page.getByLabel('Текущий пароль').fill('anything')
+  await page.getByLabel(/^Новый пароль/).fill('onlyletters')
+  await page.getByLabel('Повторите новый пароль').fill('onlyletters')
+  await page.getByRole('button', { name: 'Сохранить пароль' }).click()
+  await expect(page.locator('.field-error')).toHaveText('Не менее 8 символов, буквы и цифры.')
+  await expect(page.getByText(/Password must be/)).toHaveCount(0)
+})
+
 test('sign-out ends the session on the server even with an expired access token', async ({ page }) => {
   await signIn(page)
   const token = await refreshToken(page)

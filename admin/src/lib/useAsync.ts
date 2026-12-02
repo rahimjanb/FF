@@ -97,9 +97,29 @@ export function errorMessage(e: unknown): string {
   return 'Непредвиденная ошибка.'
 }
 
+/** The server's validation messages (English, from DataAnnotations) shown under the fields in Russian. */
+const fieldMessages: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^Password must be 8-128 characters/, () => 'Не менее 8 символов, буквы и цифры.'],
+  [/^Invalid phone number/, () => 'Неверный номер телефона. Пример: +998 90 123 45 67.'],
+  [/ field is required/, () => 'Обязательное поле.'],
+  [/maximum length of '?(\d+)'?/, m => `Не длиннее ${m[1]} символов.`],
+  [/is not a valid e-mail address/, () => 'Неверный адрес e-mail.'],
+  [/^Date must be in the past/, () => 'Дата должна быть в прошлом.'],
+  [/must be between (\S+) and (\S+?)\.?$/, m => `Допустимо от ${m[1]} до ${m[2]}.`],
+  [/could not be converted|is an invalid/, () => 'Значение в неверном формате.'],
+]
+
+function translateField(message: string): string {
+  for (const [re, text] of fieldMessages) {
+    const m = message.match(re)
+    if (m) return text(m)
+  }
+  return message
+}
+
 export function fieldErrors(e: unknown): Record<string, string> {
   if (!(e instanceof ApiError)) return {}
   const out: Record<string, string> = {}
-  for (const [k, v] of Object.entries(e.fields)) out[k.charAt(0).toLowerCase() + k.slice(1)] = v[0]
+  for (const [k, v] of Object.entries(e.fields)) out[k.charAt(0).toLowerCase() + k.slice(1)] = translateField(v[0])
   return out
 }
