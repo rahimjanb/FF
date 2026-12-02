@@ -4931,7 +4931,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipIncludedVisits.
   ///
   /// In ru, this message translates to:
-  /// **'Посещения клуба'**
+  /// **'Посещения'**
   String get membershipIncludedVisits;
 
   /// No description provided for @membershipRingOfDays.

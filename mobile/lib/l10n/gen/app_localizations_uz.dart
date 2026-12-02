@@ -2714,7 +2714,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get membershipIncluded => 'Nimalar kiradi';
 
   @override
-  String get membershipIncludedVisits => 'Klubga tashriflar';
+  String get membershipIncludedVisits => 'Tashriflar';
 
   @override
   String membershipRingOfDays(int total) {

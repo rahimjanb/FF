@@ -1170,7 +1170,7 @@
   "loginHaveAccount": "Уже есть аккаунт?",
   "membershipPlansOverline": "Выберите тариф",
   "membershipIncluded": "Включено",
-  "membershipIncludedVisits": "Посещения клуба",
+  "membershipIncludedVisits": "Посещения",
   "membershipRingOfDays": "из {total} дн.",
   "@membershipRingOfDays": {"placeholders": {"total": {"type": "int"}}},
   "membershipFeatureFreeze": "{count, plural, one{Заморозка {count} раз по {days}} few{Заморозка {count} раза по {days}} many{Заморозка {count} раз по {days}} other{Заморозка {count} раза по {days}}}",

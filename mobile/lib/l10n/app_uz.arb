@@ -805,7 +805,7 @@
   "loginHaveAccount": "Hisobingiz bormi?",
   "membershipPlansOverline": "Tarifni tanlang",
   "membershipIncluded": "Nimalar kiradi",
-  "membershipIncludedVisits": "Klubga tashriflar",
+  "membershipIncludedVisits": "Tashriflar",
   "membershipRingOfDays": "{total} kundan",
   "membershipFeatureFreeze": "{count, plural, other{{count} marta muzlatish, har biri {days}}}",
   "membershipSavings": "Tejov {amount}",

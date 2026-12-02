@@ -2792,7 +2792,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get membershipIncluded => 'Включено';
 
   @override
-  String get membershipIncludedVisits => 'Посещения клуба';
+  String get membershipIncludedVisits => 'Посещения';
 
   @override
   String membershipRingOfDays(int total) {
