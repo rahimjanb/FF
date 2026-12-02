@@ -31,6 +31,9 @@ class AuthRepository {
 
   Future<AuthUser> me() async => AuthUser.fromJson(await _api.get('/api/auth/me') as Map<String, dynamic>);
 
+  /// Whether this device keeps a session from an earlier sign-in (it may still turn out to be expired).
+  Future<bool> hasSavedSession() async => await _api.tokens.refreshToken() != null;
+
   Future<void> logout() async {
     final refresh = await _api.tokens.refreshToken();
     if (refresh != null) {

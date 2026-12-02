@@ -39,6 +39,7 @@ class _QrPassSheetState extends State<QrPassSheet> {
   bool _entered = false;
   DateTime? _baseline;
   bool _baselineSet = false;
+  bool _loading = false;
   DateTime _refreshAt = DateTime.now();
   Timer? _poll, _tick;
 
@@ -60,7 +61,10 @@ class _QrPassSheetState extends State<QrPassSheet> {
   }
 
   Future<void> _load() async {
-    if (_entered) return;
+    // On a slow connection a request can outlive the 3-second poll: one at a time, so answers never pile up or
+    // arrive out of order (an older code replacing a newer one).
+    if (_entered || _loading) return;
+    _loading = true;
     try {
       final pass = await context.read<ClientRepository>().pass();
       if (!mounted) return;
@@ -78,6 +82,8 @@ class _QrPassSheetState extends State<QrPassSheet> {
       });
     } catch (_) {
       if (mounted) setState(() => _failed = true);
+    } finally {
+      _loading = false;
     }
   }
 

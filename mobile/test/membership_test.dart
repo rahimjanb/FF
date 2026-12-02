@@ -226,7 +226,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('show-qr-pass')));
       await settle(tester);
-      expect(find.text('Абонемент сейчас не действует — на ресепшене во входе откажут'), findsOneWidget);
+      expect(find.text('Абонемент сейчас не действует — на ресепшене вас не пропустят'), findsOneWidget);
       await tester.tap(find.text('Закрыть'));
       await settle(tester);
     });
