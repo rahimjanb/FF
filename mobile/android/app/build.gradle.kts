@@ -36,6 +36,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Plain HTTP stays off in store builds (the API is HTTPS); see buildTypes below.
+        manifestPlaceholders["cleartext"] = "false"
     }
 
     signingConfigs {
@@ -54,6 +56,13 @@ android {
             // Without key.properties the release build is signed with the debug key: fine for
             // `flutter run --release` on a phone, but Google Play rejects such a bundle.
             signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
+            // ORG_GRADLE_PROJECT_allowCleartext=true builds a release APK for a phone that talks to a development
+            // API over plain HTTP in the local network. Never set it for Google Play builds.
+            if (project.findProperty("allowCleartext") == "true") manifestPlaceholders["cleartext"] = "true"
+        }
+        getByName("debug") {
+            // The local development API (10.0.2.2 on the emulator, the Mac's address on a phone) is plain HTTP.
+            manifestPlaceholders["cleartext"] = "true"
         }
     }
 }
