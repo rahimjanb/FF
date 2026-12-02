@@ -4,6 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- DEBUG ONLY: allows plain HTTP to the local development API (10.0.2.2). Release builds require HTTPS. -->
-    <application android:usesCleartextTraffic="true"/>
+    <!-- Plain HTTP to the local development API is allowed in debug builds by the "cleartext" manifest placeholder
+         (app/build.gradle.kts). Release builds require HTTPS. -->
 </manifest>

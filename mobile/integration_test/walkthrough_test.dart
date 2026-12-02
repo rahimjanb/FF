@@ -15,6 +15,8 @@ import 'package:integration_test/integration_test.dart';
 
 const clientLogin = String.fromEnvironment('WALK_CLIENT', defaultValue: '3');
 const trainerLogin = String.fromEnvironment('WALK_TRAINER', defaultValue: '2');
+// A client with a real phone number signs in with its own password (the short dev logins use the login itself).
+const clientPassword = String.fromEnvironment('WALK_CLIENT_PASSWORD', defaultValue: clientLogin);
 const deletePhone = String.fromEnvironment('WALK_DELETE_PHONE');
 const deletePassword = String.fromEnvironment('WALK_DELETE_PASSWORD');
 const only = String.fromEnvironment('WALK_ONLY'); // e.g. "client", "trainer", "uz", "delete"
@@ -133,7 +135,7 @@ void main() {
 
     // ---------------- Client ----------------
     if (wanted('client') || wanted('uz')) {
-      await signIn(clientLogin, clientLogin);
+      await signIn(clientLogin, clientPassword);
       expect(await waitFor(tester, find.byKey(const Key('home-qr-pass'))), isTrue, reason: 'client home');
       await settle(tester, 4);
     }
