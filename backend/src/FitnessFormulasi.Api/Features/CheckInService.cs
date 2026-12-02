@@ -133,6 +133,15 @@ public sealed class CheckInService(
         if (await db.ClientProfiles.AnyAsync(c => c.Id == clientId && c.User.Status != UserStatus.Active, ct))
             return (null, CheckInDenials.ClientBlocked);
 
+        // Checked before the membership: the second event of a pass that used the last visit on the plan is that
+        // visit, not a refusal for "no visits left".
+        var since = at - RepeatWindow;
+        var recent = await db.Visits
+            .Where(v => v.ClientProfileId == clientId && (v.Source == VisitSource.QrScan || v.Source == VisitSource.FaceTerminal)
+                        && v.VisitedAt >= since && v.VisitedAt <= at + RepeatWindow)
+            .Select(v => (Guid?)v.Id).FirstOrDefaultAsync(ct);
+        if (recent is not null) return (recent, null);
+
         var day = clock.ToClubDate(at);
         var rows = await db.Memberships
             .Where(m => m.ClientProfileId == clientId && m.Status != MembershipStatus.Cancelled && m.StartDate <= day && m.EndDate >= day)
@@ -146,13 +155,6 @@ public sealed class CheckInService(
                 : CheckInDenials.NoMembership;
             return (null, reason);
         }
-
-        var since = at - RepeatWindow;
-        var recent = await db.Visits
-            .Where(v => v.ClientProfileId == clientId && (v.Source == VisitSource.QrScan || v.Source == VisitSource.FaceTerminal)
-                        && v.VisitedAt >= since && v.VisitedAt <= at + RepeatWindow)
-            .Select(v => (Guid?)v.Id).FirstOrDefaultAsync(ct);
-        if (recent is not null) return (recent, null);
 
         var visit = new Visit { ClientProfileId = clientId, MembershipId = current.Id, VisitedAt = at, Source = VisitSource.FaceTerminal };
         db.Visits.Add(visit);

@@ -288,6 +288,27 @@ public class DeskTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Terminal_pass_right_after_the_last_visit_is_that_visit_not_a_refusal()
+    {
+        var (admin, client, clientId, _) = await ClientWithMembershipAsync(visitLimit: 1);
+        var qr = await ScanAsync(admin, await PassAsync(client));
+        Assert.True(qr.Allowed);
+
+        async Task<(Guid? Visit, string? Denial)> TerminalPassAsync(DateTimeOffset at)
+        {
+            using var scope = factory.Services.CreateScope();
+            return await scope.ServiceProvider.GetRequiredService<CheckInService>().RecordTerminalPassAsync(clientId, at, CancellationToken.None);
+        }
+
+        var same = await TerminalPassAsync(factory.Clock.Now.AddSeconds(20));
+        Assert.Null(same.Denial);
+        Assert.Equal(qr.Visit!.Id, same.Visit);
+        var later = await TerminalPassAsync(factory.Clock.Now + CheckInService.RepeatWindow + TimeSpan.FromMinutes(1));
+        Assert.Null(later.Visit);
+        Assert.Equal(CheckInDenials.VisitLimitReached, later.Denial);
+    }
+
+    [Fact]
     public async Task Manual_visits_keep_to_the_limit_under_double_clicks_and_are_refused_for_a_blocked_client()
     {
         var (admin, _, clientId, m) = await ClientWithMembershipAsync(visitLimit: 2);
