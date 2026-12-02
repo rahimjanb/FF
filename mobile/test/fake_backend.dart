@@ -8,6 +8,10 @@ class FakeBackend {
   final requests = <http.Request>[];
   String accessToken = 'access-1';
   bool expireNextAccess = false;
+
+  /// Makes `POST /api/auth/refresh` fail: an HTTP status (e.g. 429, 503) or, with [refreshUnreachable], no answer.
+  int? refreshStatus;
+  bool refreshUnreachable = false;
   bool loggedIn = false;
   bool mustChangePassword = false;
   String password = 'Secret123';
@@ -98,6 +102,8 @@ class FakeBackend {
           'user': user(role, mustChange: mustChangePassword),
         });
       case '/api/auth/refresh':
+        if (refreshUnreachable) throw http.ClientException('Connection refused');
+        if (refreshStatus != null) return problem(refreshStatus!, 'error');
         if (jsonDecode(req.body)['refreshToken'] != 'refresh-1') return problem(401, 'invalid_refresh_token');
         accessToken = 'access-2';
         return json({

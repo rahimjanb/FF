@@ -13,6 +13,12 @@ void main() {
       expect(Validators.normalizePhone('12345'), isNull);
       expect(Validators.normalizePhone('+99890123456'), isNull);
     });
+    test('rejects letters and other scripts\' digits like the backend', () {
+      expect(Validators.normalizePhone('+998abc901234567'), isNull);
+      expect(Validators.normalizePhone('+998 \u0669\u0660 123 45 67'), isNull);
+      expect(Validators.normalizePhone('998+901234567'), isNull);
+      expect(Validators.normalizePhone(' +998 (90) 123.45.67 '), '+998901234567');
+    });
   });
 
   test('password policy requires 8+ chars with letters and digits', () {

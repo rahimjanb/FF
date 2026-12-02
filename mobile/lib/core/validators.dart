@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 
 /// Client-side checks mirror the backend rules for fast feedback; the backend remains authoritative.
 class Validators {
-  /// Same normalization as the backend: +998XXXXXXXXX, 998XXXXXXXXX or a 9-digit local number.
+  /// Same normalization as the backend: +998XXXXXXXXX, 998XXXXXXXXX or a 9-digit local number. Like the backend,
+  /// only ASCII digits and the usual separators are accepted (letters are not silently dropped).
   static String? normalizePhone(String input) {
     final trimmed = input.trim();
+    if (!RegExp(r'^\+?[0-9 \-().\u00A0]+$').hasMatch(trimmed)) return null;
     final hasPlus = trimmed.startsWith('+');
-    var digits = trimmed.replaceAll(RegExp(r'\D'), '');
+    var digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
     if (!hasPlus) {
       if (digits.length == 9) {
         digits = '998$digits';
