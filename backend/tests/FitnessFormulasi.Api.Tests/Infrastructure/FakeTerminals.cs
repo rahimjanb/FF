@@ -95,7 +95,7 @@ public sealed class FakeTerminal
                 return Status(1, "ok");
             }
             case ("PUT", "/ISAPI/Intelligent/FDLib/FDSetUp"):
-                return LegacyFaceApi ? new HttpResponseMessage(HttpStatusCode.NotFound) : await SetFaceAsync(request, replace: true, ct);
+                return LegacyFaceApi ? Status(4, "notSupport") : await SetFaceAsync(request, replace: true, ct);
             case ("POST", "/ISAPI/Intelligent/FDLib/FaceDataRecord"):
                 return await SetFaceAsync(request, replace: false, ct);
             case ("PUT", "/ISAPI/Intelligent/FDLib/FDSearch/Delete"):
@@ -113,7 +113,7 @@ public sealed class FakeTerminal
     private async Task<HttpResponseMessage> SetFaceAsync(HttpRequestMessage request, bool replace, CancellationToken ct)
     {
         var contentType = request.Content!.Headers.ContentType!.ToString();
-        if (!contentType.StartsWith("multipart/form-data; boundary=") || contentType.Contains('"')) return Status(4, "badParameters");
+        if (!contentType.StartsWith("multipart/form-data; boundary=") || contentType.Contains('"')) return Status(6, "badParameters");
         var boundary = HeaderUtilities.RemoveQuotes(MediaTypeHeaderValue.Parse(contentType).Boundary).Value!;
         var reader = new MultipartReader(boundary, await request.Content.ReadAsStreamAsync(ct));
         string? fpid = null;
@@ -126,7 +126,7 @@ public sealed class FakeTerminal
             if (disposition.Contains("name=\"FaceDataRecord\""))
             {
                 var record = JsonNode.Parse(buffer.ToArray())!;
-                if (record["faceLibType"]!.GetValue<string>() != "blackFD" || record["FDID"]!.GetValue<string>() != "1") return Status(4, "badParameters");
+                if (record["faceLibType"]!.GetValue<string>() != "blackFD" || record["FDID"]!.GetValue<string>() != "1") return Status(6, "badParameters");
                 fpid = record["FPID"]!.GetValue<string>();
             }
             else if (disposition.Contains("name=\"img\""))
@@ -134,7 +134,7 @@ public sealed class FakeTerminal
                 image = buffer.ToArray();
             }
         }
-        if (fpid is null || image is null) return Status(4, "badParameters");
+        if (fpid is null || image is null) return Status(6, "badParameters");
         if (!Users.ContainsKey(fpid)) return Status(6, "employeeNoNotExist");
         if (!replace && Faces.ContainsKey(fpid)) return Status(6, "deviceUserAlreadyExistFace");
         if (Encoding.ASCII.GetString(image).Contains(FaceRejectMarker)) return Status(6, "faceDataModelingFailed");
@@ -145,11 +145,14 @@ public sealed class FakeTerminal
     private static async Task<JsonNode?> JsonAsync(HttpRequestMessage request, CancellationToken ct) =>
         JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct));
 
-    private static HttpResponseMessage Status(int code, string sub) => new(code == 1 ? HttpStatusCode.OK : HttpStatusCode.BadRequest)
+    /// <summary>ISAPI ResponseStatus with the HTTP status the devices use: 403 for "Invalid Operation" (4), e.g. notSupport.</summary>
+    private static HttpResponseMessage Status(int code, string sub) =>
+        new(code switch { 1 => HttpStatusCode.OK, 4 => HttpStatusCode.Forbidden, _ => HttpStatusCode.BadRequest })
     {
         Content = new StringContent(new JsonObject
         {
-            ["statusCode"] = code, ["statusString"] = code == 1 ? "OK" : "Device Error", ["subStatusCode"] = sub,
+            ["statusCode"] = code, ["statusString"] = code switch { 1 => "OK", 4 => "Invalid Operation", _ => "Invalid Content" },
+            ["subStatusCode"] = sub,
             ["errorCode"] = code == 1 ? 0 : 1610637344, ["errorMsg"] = code == 1 ? "ok" : sub,
         }.ToJsonString(), Encoding.UTF8, "application/json"),
     };
