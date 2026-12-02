@@ -365,9 +365,9 @@ void main() {
 
       expect(find.byKey(const Key('home-face-prompt')), findsOneWidget);
       expect(find.text('Вход в клуб по лицу'), findsOneWidget);
-      // Under the greeting, above the membership card.
+      // Under the large title, above the membership card.
       final prompt = tester.getTopLeft(find.byKey(const Key('home-face-prompt'))).dy;
-      expect(prompt, greaterThan(tester.getTopLeft(find.textContaining('Aziz')).dy));
+      expect(prompt, greaterThan(tester.getTopLeft(find.text('Сводка')).dy));
       expect(prompt, lessThan(tester.getTopLeft(find.text('Мой абонемент')).dy));
 
       await tapKey(tester, 'home-face-prompt');
@@ -391,7 +391,8 @@ void main() {
 
     testWidgets('home still loads when the face state fails', (tester) async {
       await pumpHome(tester, FakeBackend()); // /api/me/face answers 404
-      expect(find.textContaining('Aziz'), findsOneWidget);
+      expect(find.text('Сводка'), findsOneWidget);
+      expect(find.byKey(const Key('home-membership')), findsOneWidget);
       expect(find.byKey(const Key('home-face-prompt')), findsNothing);
     });
   });

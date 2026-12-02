@@ -452,24 +452,6 @@ abstract class AppLocalizations {
   /// **'Расписание'**
   String get tabSchedule;
 
-  /// No description provided for @greetingMorning.
-  ///
-  /// In ru, this message translates to:
-  /// **'Доброе утро, {name}'**
-  String greetingMorning(String name);
-
-  /// No description provided for @greetingDay.
-  ///
-  /// In ru, this message translates to:
-  /// **'Добрый день, {name}'**
-  String greetingDay(String name);
-
-  /// No description provided for @greetingEvening.
-  ///
-  /// In ru, this message translates to:
-  /// **'Добрый вечер, {name}'**
-  String greetingEvening(String name);
-
   /// No description provided for @membership.
   ///
   /// In ru, this message translates to:
@@ -631,12 +613,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Посещения'**
   String get visits;
-
-  /// No description provided for @visitsThisMonth.
-  ///
-  /// In ru, this message translates to:
-  /// **'В этом месяце'**
-  String get visitsThisMonth;
 
   /// No description provided for @visitsTotal.
   ///
@@ -4867,6 +4843,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Подробности можно уточнить на ресепшене клуба'**
   String get membershipRequestRejectedHint;
+
+  /// No description provided for @summaryActivity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активность'**
+  String get summaryActivity;
+
+  /// No description provided for @summaryRingVisits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещения'**
+  String get summaryRingVisits;
+
+  /// No description provided for @summaryRingSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренировки'**
+  String get summaryRingSessions;
+
+  /// No description provided for @summaryRingDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дни в клубе'**
+  String get summaryRingDays;
+
+  /// No description provided for @summaryUnitTimes.
+  ///
+  /// In ru, this message translates to:
+  /// **'раз'**
+  String get summaryUnitTimes;
+
+  /// No description provided for @summaryUnitSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'зан.'**
+  String get summaryUnitSessions;
+
+  /// No description provided for @summaryUnitDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'дн.'**
+  String get summaryUnitDays;
+
+  /// No description provided for @summaryNoMembershipHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите тариф онлайн или оформите на ресепшене клуба'**
+  String get summaryNoMembershipHint;
+
+  /// No description provided for @summaryChoosePlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать тариф'**
+  String get summaryChoosePlan;
+
+  /// No description provided for @summaryTrends.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренды'**
+  String get summaryTrends;
+
+  /// No description provided for @summaryWeekVisits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещения за неделю'**
+  String get summaryWeekVisits;
 }
 
 class _AppLocalizationsDelegate
