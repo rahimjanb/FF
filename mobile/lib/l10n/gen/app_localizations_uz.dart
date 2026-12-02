@@ -281,9 +281,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get period => 'Amal qilish muddati';
 
   @override
-  String get type => 'Turi';
-
-  @override
   String get nextWorkout => 'Eng yaqin mashg‘ulot';
 
   @override
@@ -649,9 +646,6 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get membershipPlansSubtitle => 'Mos tarifni tanlang';
-
-  @override
   String get membershipManageSubtitle => 'Boshqaruv va tarix';
 
   @override
@@ -736,18 +730,10 @@ class AppLocalizationsUz extends AppLocalizations {
   String get statusExpiring => 'Tez orada tugaydi';
 
   @override
-  String ofTotal(int total) {
-    return '$total dan';
-  }
-
-  @override
   String get validTillLabel => 'Amal qiladi';
 
   @override
   String get ownerLabel => 'Egasi';
-
-  @override
-  String get numberLabel => 'Raqami';
 
   @override
   String get showQrPass => 'QR-ruxsatnoma';
@@ -763,9 +749,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get actionChangePlan => 'Almashtirish';
-
-  @override
-  String get includedTitle => 'Abonement tarkibi';
 
   @override
   String get startLabel => 'Boshlanishi';
@@ -2684,4 +2667,70 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get membershipRequestRejectedHint =>
       'Tafsilotlarni klub qabulxonasida aniqlashingiz mumkin';
+
+  @override
+  String get membershipPlansOverline => 'Tarifni tanlang';
+
+  @override
+  String get membershipIncluded => 'Nimalar kiradi';
+
+  @override
+  String get membershipIncludedVisits => 'Klubga tashriflar';
+
+  @override
+  String membershipRingOfDays(int total) {
+    return '$total kundan';
+  }
+
+  @override
+  String membershipFeatureFreeze(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marta muzlatish, har biri $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membershipSavings(String amount) {
+    return 'Tejov $amount';
+  }
+
+  @override
+  String membershipFreezesLeftValue(int left, int total) {
+    return '$left / $total qoldi';
+  }
+
+  @override
+  String get membershipFreezeUnavailableValue => 'Mavjud emas';
+
+  @override
+  String membershipFrozenUntilValue(String date) {
+    return '$date gacha';
+  }
+
+  @override
+  String get membershipChangeTitle => 'Tarifni almashtirish';
+
+  @override
+  String get membershipChangeHint =>
+      'Yangi tarifni tanlang va uni resepshnda to‘lang. Administrator uni bugundan yoki joriy abonement tugagandan keyin rasmiylashtiradi — kelishuvga ko‘ra.';
+
+  @override
+  String get membershipGuestSoon =>
+      'Mehmon tashriflari tez orada mavjud bo‘ladi';
+
+  @override
+  String get membershipAutoRenew => 'Avtomatik uzaytirish';
+
+  @override
+  String get membershipAutoRenewHint => 'Onlayn to‘lov bilan birga qo‘shiladi';
+
+  @override
+  String get membershipAutoRenewSoon =>
+      'Avtomatik uzaytirish tez orada mavjud bo‘ladi';
+
+  @override
+  String get membershipIncludedFreeze => 'Muzlatish';
 }

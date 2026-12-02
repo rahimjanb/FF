@@ -40,4 +40,10 @@ abstract final class Upcoming {
 
   /// Rescheduling or cancelling a session from the client app (the trainer manages sessions).
   static const sessionActionsEnabled = false;
+
+  /// Guest visits on a membership: the API has no guests yet.
+  static void guestVisits(BuildContext context) => show(context, AppLocalizations.of(context).membershipGuestSoon);
+
+  /// Automatic renewal of a membership: needs online payment, which the API does not take yet.
+  static void autoRenewal(BuildContext context) => show(context, AppLocalizations.of(context).membershipAutoRenewSoon);
 }

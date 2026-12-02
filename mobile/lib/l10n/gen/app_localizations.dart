@@ -584,12 +584,6 @@ abstract class AppLocalizations {
   /// **'Срок действия'**
   String get period;
 
-  /// No description provided for @type.
-  ///
-  /// In ru, this message translates to:
-  /// **'Тип'**
-  String get type;
-
   /// No description provided for @nextWorkout.
   ///
   /// In ru, this message translates to:
@@ -1250,12 +1244,6 @@ abstract class AppLocalizations {
   /// **'С тренером {name}'**
   String withTrainerShort(String name);
 
-  /// No description provided for @membershipPlansSubtitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Выберите подходящий тариф'**
-  String get membershipPlansSubtitle;
-
   /// No description provided for @membershipManageSubtitle.
   ///
   /// In ru, this message translates to:
@@ -1382,12 +1370,6 @@ abstract class AppLocalizations {
   /// **'Скоро истекает'**
   String get statusExpiring;
 
-  /// No description provided for @ofTotal.
-  ///
-  /// In ru, this message translates to:
-  /// **'из {total}'**
-  String ofTotal(int total);
-
   /// No description provided for @validTillLabel.
   ///
   /// In ru, this message translates to:
@@ -1399,12 +1381,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Владелец'**
   String get ownerLabel;
-
-  /// No description provided for @numberLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Номер'**
-  String get numberLabel;
 
   /// No description provided for @showQrPass.
   ///
@@ -1435,12 +1411,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сменить'**
   String get actionChangePlan;
-
-  /// No description provided for @includedTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Включено в абонемент'**
-  String get includedTitle;
 
   /// No description provided for @startLabel.
   ///
@@ -4867,6 +4837,102 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Подробности можно уточнить на ресепшене клуба'**
   String get membershipRequestRejectedHint;
+
+  /// No description provided for @membershipPlansOverline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите тариф'**
+  String get membershipPlansOverline;
+
+  /// No description provided for @membershipIncluded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включено'**
+  String get membershipIncluded;
+
+  /// No description provided for @membershipIncludedVisits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещения клуба'**
+  String get membershipIncludedVisits;
+
+  /// No description provided for @membershipRingOfDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'из {total} дн.'**
+  String membershipRingOfDays(int total);
+
+  /// No description provided for @membershipFeatureFreeze.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Заморозка {count} раз по {days}} few{Заморозка {count} раза по {days}} many{Заморозка {count} раз по {days}} other{Заморозка {count} раза по {days}}}'**
+  String membershipFeatureFreeze(int count, String days);
+
+  /// No description provided for @membershipSavings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экономия {amount}'**
+  String membershipSavings(String amount);
+
+  /// No description provided for @membershipFreezesLeftValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {left} из {total}'**
+  String membershipFreezesLeftValue(int left, int total);
+
+  /// No description provided for @membershipFreezeUnavailableValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступна'**
+  String get membershipFreezeUnavailableValue;
+
+  /// No description provided for @membershipFrozenUntilValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'до {date}'**
+  String membershipFrozenUntilValue(String date);
+
+  /// No description provided for @membershipChangeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена тарифа'**
+  String get membershipChangeTitle;
+
+  /// No description provided for @membershipChangeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите новый тариф и оплатите его на ресепшене. Администратор оформит его с сегодняшнего дня или после окончания текущего — как договоритесь.'**
+  String get membershipChangeHint;
+
+  /// No description provided for @membershipGuestSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гостевые визиты скоро будут доступны'**
+  String get membershipGuestSoon;
+
+  /// No description provided for @membershipAutoRenew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автопродление'**
+  String get membershipAutoRenew;
+
+  /// No description provided for @membershipAutoRenewHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Появится вместе с онлайн-оплатой'**
+  String get membershipAutoRenewHint;
+
+  /// No description provided for @membershipAutoRenewSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автопродление скоро будет доступно'**
+  String get membershipAutoRenewSoon;
+
+  /// No description provided for @membershipIncludedFreeze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заморозка'**
+  String get membershipIncludedFreeze;
 }
 
 class _AppLocalizationsDelegate

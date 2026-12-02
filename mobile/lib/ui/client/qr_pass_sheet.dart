@@ -11,14 +11,16 @@ import '../../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/af.dart';
 
-/// Opens the QR pass for the club desk. [membership] (when known) warns that a scan will be refused.
+/// Opens the QR pass for the club desk over the whole screen. [membership] (when known) names the plan and warns
+/// that a scan will be refused.
 Future<void> showQrPass(BuildContext context, {Membership? membership}) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
-  backgroundColor: const Color(0xFF111116),
+  useSafeArea: true,
+  backgroundColor: AF.bg,
   showDragHandle: true,
   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AF.radiusHero))),
-  builder: (_) => QrPassSheet(membership: membership),
+  builder: (_) => SizedBox.expand(child: QrPassSheet(membership: membership)),
 );
 
 /// Signed code that changes every 30 seconds. The pass is polled while open: a new visit after opening means the
@@ -28,6 +30,9 @@ class QrPassSheet extends StatefulWidget {
   final Membership? membership;
 
   static const pollEvery = Duration(seconds: 3);
+
+  /// How long one code lives (the API rotates it every 30 seconds).
+  static const codeLifetime = 30;
 
   @override
   State<QrPassSheet> createState() => _QrPassSheetState();
@@ -92,131 +97,179 @@ class _QrPassSheetState extends State<QrPassSheet> {
     final t = AppLocalizations.of(context);
     final m = widget.membership;
     final warn = m != null && !m.isUsable;
-    final seconds = _refreshAt.difference(DateTime.now()).inSeconds.clamp(0, 30) + 1;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AF.side, 0, AF.side, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _entered ? t.qrEntryRecorded : t.qrPassTitle,
-              style: const TextStyle(color: AF.text, fontSize: 22, fontWeight: FontWeight.w700),
+    final seconds = _refreshAt.difference(DateTime.now()).inSeconds.clamp(0, QrPassSheet.codeLifetime - 1) + 1;
+
+    final top = Column(
+      children: [
+        if (m != null) ...[
+          Text(
+            m.planName.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AF.overline,
+          ),
+          const SizedBox(height: 4),
+        ],
+        Text(
+          _entered ? t.qrEntryRecorded : t.qrPassTitle,
+          textAlign: TextAlign.center,
+          style: AF.largeTitle.copyWith(fontSize: 30),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _entered ? t.qrEntryRecordedHint : t.qrPassHint,
+          textAlign: TextAlign.center,
+          style: AF.rowValue.copyWith(fontSize: 16),
+        ),
+      ],
+    );
+
+    final code = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: _entered
+          ? const _EnteredMark(key: ValueKey('entered'))
+          : _pass == null
+          ? SizedBox(
+              key: const ValueKey('loading'),
+              width: 280,
+              height: 280,
+              child: Center(
+                child: _failed ? _Offline(onRetry: _load) : const CircularProgressIndicator(color: AF.exercise),
+              ),
+            )
+          : Container(
+              key: const ValueKey('qr'),
+              width: 280,
+              height: 280,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28)),
+              child: Semantics(
+                label: t.qrPassTitle,
+                image: true,
+                child: QrImageView(
+                  key: const Key('qr-pass'),
+                  data: _pass!.code,
+                  errorCorrectionLevel: QrErrorCorrectLevel.M,
+                  padding: EdgeInsets.zero,
+                  eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Colors.black),
+                  dataModuleStyle: const QrDataModuleStyle(
+                    dataModuleShape: QrDataModuleShape.square,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 6),
+    );
+
+    final status = Column(
+      children: [
+        if (!_entered && _pass != null) ...[
+          if (_failed)
             Text(
-              _entered ? t.qrEntryRecordedHint : t.qrPassHint,
+              t.qrOffline,
               textAlign: TextAlign.center,
-              style: TextStyle(color: AF.textSecondary, fontSize: 15),
-            ),
-            const SizedBox(height: 20),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: _entered
-                  ? const _EnteredMark(key: ValueKey('entered'))
-                  : _pass == null
-                  ? SizedBox(
-                      key: const ValueKey('loading'),
-                      height: 260,
-                      child: Center(
-                        child: _failed
-                            ? _Offline(onRetry: _load)
-                            : const CircularProgressIndicator(color: AF.exercise),
-                      ),
-                    )
-                  : Container(
-                      key: const ValueKey('qr'),
-                      width: 260,
-                      height: 260,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Semantics(
-                        label: t.qrPassTitle,
-                        image: true,
-                        child: QrImageView(
-                          key: const Key('qr-pass'),
-                          data: _pass!.code,
-                          errorCorrectionLevel: QrErrorCorrectLevel.M,
-                          padding: EdgeInsets.zero,
-                          eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF0B1024)),
-                          dataModuleStyle: const QrDataModuleStyle(
-                            dataModuleShape: QrDataModuleShape.square,
-                            color: Color(0xFF0B1024),
-                          ),
-                        ),
-                      ),
+              style: const TextStyle(color: AF.danger, fontSize: 14),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
+              decoration: BoxDecoration(color: AF.card, borderRadius: BorderRadius.circular(99)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ActivityRing(
+                    progress: seconds / QrPassSheet.codeLifetime,
+                    size: 20,
+                    thickness: 3.5,
+                    trackAlpha: 0.25,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      t.qrRefreshIn(seconds),
+                      style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w500),
                     ),
-            ),
-            const SizedBox(height: 18),
-            if (!_entered && _pass != null) ...[
-              if (_failed)
-                Text(
-                  t.qrOffline,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AF.danger, fontSize: 13),
-                )
-              else
-                Text(t.qrRefreshIn(seconds), style: const TextStyle(color: AF.text, fontSize: 14)),
-              const SizedBox(height: 4),
-              Text(
-                t.qrScreenshotNote,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AF.textTertiary, fontSize: 12),
-              ),
-            ],
-            if (warn && !_entered) ...[
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AF.warning.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AF.warning.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.warning_amber_rounded, color: AF.warning, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(t.qrNotUsable, style: const TextStyle(color: AF.warning, fontSize: 13)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: SecondaryButton(
-                label: t.close,
-                icon: Icons.close_rounded,
-                height: 50,
-                onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
               ),
             ),
-          ],
+          const SizedBox(height: 10),
+          Text(t.qrScreenshotNote, textAlign: TextAlign.center, style: AF.caption),
+        ],
+        if (warn && !_entered) ...[
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AF.tint(AF.warning, 0.1),
+              borderRadius: BorderRadius.circular(AF.radiusList),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded, color: AF.warning, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    t.qrNotUsable,
+                    style: const TextStyle(color: AF.warning, fontSize: 14, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+
+    return SafeArea(
+      top: false,
+      child: LayoutBuilder(
+        builder: (context, c) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(AF.side, 4, AF.side, 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: c.maxHeight.isFinite ? c.maxHeight - 20 : 0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                top,
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Column(children: [code, const SizedBox(height: 22), status]),
+                ),
+                SecondaryButton(
+                  label: t.close,
+                  icon: Icons.close_rounded,
+                  color: AF.card,
+                  height: 50,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
+/// The desk accepted the scan: a full ring with a check.
 class _EnteredMark extends StatelessWidget {
   const _EnteredMark({super.key});
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 260,
-    height: 260,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: AF.green.withValues(alpha: 0.15),
-      border: Border.all(color: AF.green.withValues(alpha: 0.4), width: 2),
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 280,
+    child: Center(
+      child: ActivityRing(
+        progress: 1,
+        color: AF.green,
+        size: 220,
+        thickness: 18,
+        child: Icon(Icons.check_rounded, color: AF.green, size: 110),
+      ),
     ),
-    child: const Icon(Icons.check_rounded, color: AF.green, size: 120),
   );
 }
 
@@ -230,15 +283,19 @@ class _Offline extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.wifi_off_rounded, color: AF.textTertiary, size: 40),
-        const SizedBox(height: 12),
-        Text(
-          t.qrOffline,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AF.textSecondary, fontSize: 14),
+        const IconBadge(icon: Icons.wifi_off_rounded, color: AF.gray, size: 56, circle: true),
+        const SizedBox(height: 14),
+        Text(t.qrOffline, textAlign: TextAlign.center, style: AF.rowValue),
+        const SizedBox(height: 14),
+        SecondaryButton(
+          label: t.retry,
+          icon: Icons.refresh_rounded,
+          height: 44,
+          fontSize: 15,
+          expand: false,
+          color: AF.card,
+          onPressed: onRetry,
         ),
-        const SizedBox(height: 12),
-        SecondaryButton(label: t.retry, icon: Icons.refresh_rounded, height: 44, onPressed: onRetry),
       ],
     );
   }
