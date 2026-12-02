@@ -32,6 +32,20 @@ export function todayInClub(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: CLUB_TZ }).format(new Date())
 }
 
+/** Adds days to a club-local date (yyyy-mm-dd), calendar-wise. */
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/** Freeze rules the API applies to a membership of this length (MembershipService: 6+ months, 3 per started year, 30 days). */
+export const MAX_FREEZE_DAYS = 30
+export function freezeRuleLabel(durationDays: number): string {
+  if (durationDays < 180) return 'нет'
+  return `${3 * Math.ceil(durationDays / 365)} × до ${MAX_FREEZE_DAYS} дн.`
+}
+
 export const membershipStatusLabel: Record<MembershipEffectiveStatus, string> = {
   Active: 'Активен', Upcoming: 'Ещё не начался', Expired: 'Истёк', Exhausted: 'Посещения исчерпаны',
   Frozen: 'Заморожен', Cancelled: 'Отменён',

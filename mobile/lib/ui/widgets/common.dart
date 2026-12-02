@@ -150,6 +150,10 @@ String errorText(AppLocalizations t, Object error) {
     'freeze_exists' => t.errorFreezeExists,
     'freeze_in_past' => t.errorFreezeInPast,
     'freeze_outside_membership' => t.errorFreezeOutside,
+    // The screen was open while staff changed the plan or the membership.
+    'plan_inactive' => t.errorPlanInactive,
+    'membership_not_active' || 'membership_expired' => t.errorMembershipNotActive,
+    'not_frozen' => t.errorNotFrozen,
     'trainer_assigned' => t.errorTrainerAssigned,
     'face_consent_required' => t.faceConsentRequired,
     'face_invalid_format' => t.errorFaceFormat,

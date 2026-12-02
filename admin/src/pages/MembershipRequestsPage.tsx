@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, NavLink } from 'react-router'
 import { api, qs } from '../api/client'
-import type { MembershipRequestAdmin, MembershipRequestStatus, Paged } from '../api/types'
+import type { Membership, MembershipRequestAdmin, MembershipRequestStatus, Paged } from '../api/types'
 import { Badge, Button, DataState, Field, Modal, PageHeader, Pagination } from '../components/ui'
 import {
   fmtDate, fmtDateTime, fmtMoney, fullName, membershipRequestKindLabel, membershipRequestStatusLabel,
@@ -70,7 +70,7 @@ export function MembershipRequestsPage() {
                       <td>{fmtMoney(r.plan.price)}</td>
                       <td>{item.currentMembership
                         ? <>{item.currentMembership.planName}<div className="muted small">
-                            {membershipStatusLabel[item.currentMembership.effectiveStatus]} до {fmtDate(item.currentMembership.endDate)}</div></>
+                            {currentTerms(item.currentMembership)}</div></>
                         : r.status === 'Pending' ? <span className="muted">нет</span> : '—'}</td>
                       <td>
                         <Badge tone={membershipRequestStatusTone[r.status]}>{membershipRequestStatusLabel[r.status]}</Badge>
@@ -93,6 +93,12 @@ export function MembershipRequestsPage() {
         onDone={() => { setCompleting(null); reload() }} />}
     </>
   )
+}
+
+/** "Заморожен по 25.12.2026 · окончание 05.12.2027": the end date is the membership's, not the freeze's. */
+function currentTerms(m: Membership): string {
+  const frozenTill = m.effectiveStatus === 'Frozen' && m.freezeEndDate ? ` по ${fmtDate(m.freezeEndDate)}` : ''
+  return `${membershipStatusLabel[m.effectiveStatus]}${frozenTill} · окончание ${fmtDate(m.endDate)}`
 }
 
 function CompleteModal({ item, onClose, onDone }: { item: MembershipRequestAdmin; onClose(): void; onDone(): void }) {
@@ -125,7 +131,7 @@ function CompleteModal({ item, onClose, onDone }: { item: MembershipRequestAdmin
         <div className="kv">
           <div><span>План</span><b>{r.plan.name}</b></div>
           <div><span>К оплате</span><b>{fmtMoney(r.plan.price)}</b></div>
-          <div><span>Текущий абонемент</span><b>{current ? `${current.planName} до ${fmtDate(current.endDate)}` : 'нет'}</b></div>
+          <div><span>Текущий абонемент</span><b>{current ? `${current.planName}, ${currentTerms(current)}` : 'нет'}</b></div>
         </div>
         {canStartNow && (
           <div className="stack">

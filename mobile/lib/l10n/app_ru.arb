@@ -1194,5 +1194,13 @@
   "cameraFailedTitle": "Камера не запустилась",
   "cameraFailedBody": "Попробуйте ещё раз или выберите фото из галереи.",
   "cameraTapToFocus": "Нажмите на экран, чтобы сфокусироваться",
-  "@cameraZoom": {"placeholders": {"zoom": {"type": "String"}}}
+  "@cameraZoom": {"placeholders": {"zoom": {"type": "String"}}},
+  "errorPlanInactive": "Этот план больше не продаётся. Выберите другой",
+  "errorMembershipNotActive": "Абонемент сейчас не действует, заморозить его нельзя",
+  "errorNotFrozen": "Абонемент уже не заморожен",
+  "membershipRequestRejectedTitle": "Заявка на «{name}» отклонена",
+  "@membershipRequestRejectedTitle": {"placeholders": {"name": {"type": "String"}}},
+  "membershipRequestRejectedReason": "Причина: {text}",
+  "@membershipRequestRejectedReason": {"placeholders": {"text": {"type": "String"}}},
+  "membershipRequestRejectedHint": "Подробности можно уточнить на ресепшене клуба"
 }

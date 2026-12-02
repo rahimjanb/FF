@@ -44,6 +44,13 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
     public static int FreezesAllowed(int planDurationDays) =>
         planDurationDays < MinFreezePlanDays ? 0 : FreezesPerYear * ((planDurationDays + 364) / 365);
 
+    /// <summary>
+    /// Length the membership was issued for: its period without the days added by freezes. Unlike the plan's current
+    /// duration it does not change when staff later edit the plan, so issued memberships keep their freeze rules.
+    /// </summary>
+    public static int PurchasedDays(DateOnly startDate, DateOnly endDate, int frozenDays) =>
+        endDate.DayNumber - startDate.DayNumber + 1 - frozenDays;
+
     public IQueryable<Membership> Filter(IQueryable<Membership> q, MembershipFilter? filter)
     {
         var today = clock.Today;
@@ -105,8 +112,9 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
     {
         var today = clock.Today;
         var start = req.StartDate ?? today;
+        // Staff may enter a membership that started in the past, so this is not "invalid_start_date" (today or later).
         if (Math.Abs(start.DayNumber - today.DayNumber) > 366)
-            throw ApiException.BadRequest("invalid_start_date", "Start date must be within one year from today.");
+            throw ApiException.BadRequest("start_date_out_of_range", "Start date must be within one year from today.");
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var client = await LockClientAsync(req.ClientId, ct);
@@ -160,7 +168,7 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
             throw ApiException.BadRequest("freeze_too_long", $"A freeze may last at most {MaxFreezeDays} days.");
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var membership = await db.Memberships.Include(m => m.Plan)
+        var membership = await db.Memberships.Include(m => m.Freezes)
                              .SingleOrDefaultAsync(m => m.Id == id && (clientId == null || m.ClientProfileId == clientId), ct)
                          ?? throw ApiException.NotFound("Membership");
         var client = await LockClientAsync(membership.ClientProfileId, ct);
@@ -168,7 +176,11 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
             throw ApiException.Conflict("membership_not_active", "Only an active membership can be frozen.");
         if (membership.EndDate < today)
             throw ApiException.Conflict("membership_expired", "The membership has already ended.");
-        var allowed = FreezesAllowed(membership.Plan.DurationDays);
+        // Every visit is used up: a freeze would only push the client's next membership back.
+        if (membership.VisitLimit is { } limit && await db.Visits.CountAsync(v => v.MembershipId == id, ct) >= limit)
+            throw ApiException.Conflict("membership_not_active", "All visits of this membership have been used.");
+        var frozenDays = membership.Freezes.Sum(f => f.EndDate.DayNumber - f.StartDate.DayNumber + 1);
+        var allowed = FreezesAllowed(PurchasedDays(membership.StartDate, membership.EndDate, frozenDays));
         if (allowed == 0)
             throw ApiException.Conflict("freeze_not_available", "Freezing is available for memberships of six months or longer.");
         if (req.StartDate > membership.EndDate || req.StartDate < membership.StartDate)
@@ -223,16 +235,25 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
         return await GetAsync(id, ct);
     }
 
-    /// <summary>Memberships the client already has after this one move together with its end date.</summary>
+    /// <summary>
+    /// Memberships the client already has after this one move together with its end date, and so do the freezes
+    /// planned on them: they start after <paramref name="oldEnd"/>, which is today or later, so all their days are ahead.
+    /// </summary>
     private async Task ShiftLaterMembershipsAsync(Membership membership, DateOnly oldEnd, int days, CancellationToken ct)
     {
-        var later = await db.Memberships.Where(m => m.ClientProfileId == membership.ClientProfileId && m.Id != membership.Id
-                                                    && m.Status != MembershipStatus.Cancelled && m.StartDate > oldEnd)
+        var later = await db.Memberships.Include(m => m.Freezes)
+            .Where(m => m.ClientProfileId == membership.ClientProfileId && m.Id != membership.Id
+                        && m.Status != MembershipStatus.Cancelled && m.StartDate > oldEnd)
             .ToListAsync(ct);
         foreach (var m in later)
         {
             m.StartDate = m.StartDate.AddDays(days);
             m.EndDate = m.EndDate.AddDays(days);
+            foreach (var f in m.Freezes)
+            {
+                f.StartDate = f.StartDate.AddDays(days);
+                f.EndDate = f.EndDate.AddDays(days);
+            }
         }
     }
 

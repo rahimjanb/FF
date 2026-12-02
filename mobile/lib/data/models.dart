@@ -65,6 +65,7 @@ class Membership {
     this.freezeEnd,
     this.freezesAllowed = 0,
     this.freezesUsed = 0,
+    this.durationDays = 0,
   });
   factory Membership.fromJson(Map<String, dynamic> j) => Membership(
     id: j['id'] as String,
@@ -82,6 +83,7 @@ class Membership {
     freezeEnd: _date(j['freezeEndDate']),
     freezesAllowed: j['freezesAllowed'] as int? ?? 0,
     freezesUsed: j['freezesUsed'] as int? ?? 0,
+    durationDays: j['durationDays'] as int? ?? 0,
   );
   final String id, clientName, planId, planName, planType;
 
@@ -93,6 +95,12 @@ class Membership {
 
   /// Longest single freeze, enforced by the API (MembershipService.MaxFreezeDays).
   static const maxFreezeDays = 30;
+
+  /// Days the membership was issued for (its term without the days added by freezes); 0 from an older API.
+  final int durationDays;
+
+  /// The term to show: a 12-month plan frozen for 30 days is still a 12-month plan, its end date just moved.
+  int get termDays => durationDays > 0 ? durationDays : totalDays;
 
   int get freezesLeft => (freezesAllowed - freezesUsed).clamp(0, freezesAllowed);
   bool get hasFreeze => freezeStart != null && freezeEnd != null;
@@ -158,6 +166,7 @@ class MembershipRequest {
     required this.plan,
     required this.createdAt,
     this.responseComment,
+    this.respondedAt,
   });
   factory MembershipRequest.fromJson(Map<String, dynamic> j) => MembershipRequest(
     id: j['id'] as String,
@@ -166,6 +175,7 @@ class MembershipRequest {
     plan: MembershipPlan.fromJson(j['plan'] as Map<String, dynamic>),
     createdAt: _dt(j['createdAt'])!,
     responseComment: j['responseComment'] as String?,
+    respondedAt: _dt(j['respondedAt']),
   );
   final String id;
   final MembershipRequestKind kind;
@@ -173,6 +183,9 @@ class MembershipRequest {
   final MembershipPlan plan;
   final DateTime createdAt;
   final String? responseComment;
+
+  /// When the club completed or rejected the request.
+  final DateTime? respondedAt;
 }
 
 /// Short-lived QR pass. [refreshIn] is relative to the response, so the countdown does not rely on the phone clock.

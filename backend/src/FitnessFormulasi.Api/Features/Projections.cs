@@ -11,10 +11,12 @@ public static class Projections
         Guid Id, Guid ClientId, string ClientFirstName, string ClientLastName, Guid PlanId, string PlanName,
         MembershipPlanType PlanType, DateOnly StartDate, DateOnly EndDate, MembershipStatus Status,
         int? VisitLimit, int VisitsUsed, DateTimeOffset CreatedAt, DateOnly? FreezeStart, DateOnly? FreezeEnd,
-        int PlanDurationDays, int FreezesUsed)
+        int FrozenDays, int FreezesUsed)
     {
         public MembershipDto ToDto(DateOnly today)
         {
+            // Freeze rules follow the length the membership was issued for, not the plan as staff may have edited it since.
+            var durationDays = MembershipService.PurchasedDays(StartDate, EndDate, FrozenDays);
             var frozenToday = FreezeStart <= today && today <= FreezeEnd;
             var effective = MembershipStatusCalculator.Compute(Status, StartDate, EndDate, today, VisitLimit, VisitsUsed, frozenToday);
             var daysLeft = effective is MembershipEffectiveStatus.Active or MembershipEffectiveStatus.Frozen or MembershipEffectiveStatus.Upcoming
@@ -25,7 +27,7 @@ public static class Projections
             return new MembershipDto(Id, ClientId, $"{ClientFirstName} {ClientLastName}".Trim(), PlanId, PlanName, PlanType,
                 StartDate, EndDate, Status, effective, VisitLimit, VisitsUsed, daysLeft, CreatedAt,
                 showFreeze ? FreezeStart : null, showFreeze ? FreezeEnd : null,
-                MembershipService.FreezesAllowed(PlanDurationDays), FreezesUsed);
+                MembershipService.FreezesAllowed(durationDays), FreezesUsed, durationDays);
         }
     }
 
@@ -34,7 +36,7 @@ public static class Projections
         m.Plan.Name, m.Plan.Type, m.StartDate, m.EndDate, m.Status, m.VisitLimit, m.Visits.Count(), m.CreatedAt,
         m.Freezes.OrderByDescending(f => f.StartDate).Select(f => (DateOnly?)f.StartDate).FirstOrDefault(),
         m.Freezes.OrderByDescending(f => f.StartDate).Select(f => (DateOnly?)f.EndDate).FirstOrDefault(),
-        m.Plan.DurationDays, m.Freezes.Count());
+        m.Freezes.Sum(f => f.EndDate.DayNumber - f.StartDate.DayNumber + 1), m.Freezes.Count());
 
     public static readonly Expression<Func<MembershipRequest, MembershipRequestDto>> MembershipRequestExpr = r => new MembershipRequestDto(
         r.Id, r.Kind, r.Status, r.ResponseComment, r.CreatedAt, r.RespondedAt, r.MembershipId,
