@@ -169,22 +169,6 @@
       }
     }
   },
-  "withTrainer": "Тренер: {name}",
-  "@withTrainer": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "withClient": "Клиент: {name}",
-  "@withClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "sessionScheduled": "Запланирована",
   "sessionCompleted": "Проведена",
   "sessionCancelled": "Отменена",
@@ -455,11 +439,9 @@
   "changePhoto": "Сменить фото",
   "photoSoon": "Смена фото скоро будет доступна",
   "languageName": "Русский",
-  "workoutsSubtitle": "Расписание и история занятий",
   "openCalendar": "Календарь",
   "calendarSoon": "Полный календарь скоро будет доступен",
   "noActiveMembership": "Нет действующего абонемента",
-  "renewAtReception": "Продлите на ресепшене",
   "getMembership": "Оформить",
   "chatWithTrainer": "Написать тренеру",
   "chatSoon": "Чат с тренером скоро будет доступен",
@@ -1195,5 +1177,13 @@
   "profileSupportSoon": "Связь с поддержкой клуба скоро появится в приложении",
   "profileRulesSoon": "Правила клуба скоро появятся в приложении",
   "profileNotificationsEmptyHint": "Здесь появятся ответы тренеров, новые тренировки и новости абонемента",
-  "profileUnread": "Не прочитано"
+  "profileUnread": "Не прочитано",
+  "workoutsRenewHint": "Продлите онлайн или на ресепшене",
+  "workoutsShowAll": "Все",
+  "trainerCabinetClientsOverline": "{count, plural, one{{count} клиент} few{{count} клиента} many{{count} клиентов} other{{count} клиента}}",
+  "@trainerCabinetClientsOverline": {"placeholders": {"count": {"type": "int"}}},
+  "trainerCabinetPendingOverline": "{count, plural, one{{count} новая заявка} few{{count} новые заявки} many{{count} новых заявок} other{{count} новой заявки}}",
+  "@trainerCabinetPendingOverline": {"placeholders": {"count": {"type": "int"}}},
+  "trainerCabinetPublicProfile": "Анкета для клиентов",
+  "trainerCabinetPublicProfileHint": "Специализацию и рассказ о себе клиенты видят в списке тренеров"
 }

@@ -371,16 +371,6 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String withTrainer(String name) {
-    return 'Murabbiy: $name';
-  }
-
-  @override
-  String withClient(String name) {
-    return 'Mijoz: $name';
-  }
-
-  @override
   String get sessionScheduled => 'Rejalashtirilgan';
 
   @override
@@ -826,9 +816,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get languageName => 'O‘zbekcha';
 
   @override
-  String get workoutsSubtitle => 'Mashg‘ulotlar jadvali va tarixi';
-
-  @override
   String get openCalendar => 'Kalendar';
 
   @override
@@ -836,9 +823,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get noActiveMembership => 'Amaldagi abonement yo‘q';
-
-  @override
-  String get renewAtReception => 'Qabulxonada uzaytiring';
 
   @override
   String get getMembership => 'Rasmiylashtirish';
@@ -2715,4 +2699,27 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get profileUnread => 'O‘qilmagan';
+
+  @override
+  String get workoutsRenewHint => 'Onlayn yoki qabulxonada uzaytiring';
+
+  @override
+  String get workoutsShowAll => 'Barchasi';
+
+  @override
+  String trainerCabinetClientsOverline(int count) {
+    return '$count ta mijoz';
+  }
+
+  @override
+  String trainerCabinetPendingOverline(int count) {
+    return '$count ta yangi ariza';
+  }
+
+  @override
+  String get trainerCabinetPublicProfile => 'Mijozlar uchun anketa';
+
+  @override
+  String get trainerCabinetPublicProfileHint =>
+      'Mutaxassislik va o‘zingiz haqingizdagi ma’lumotni mijozlar murabbiylar ro‘yxatida ko‘radi';
 }

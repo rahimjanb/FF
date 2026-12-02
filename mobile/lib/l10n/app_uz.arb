@@ -110,8 +110,6 @@
   "upcoming": "Kelgusi",
   "history": "Tarix",
   "minutes": "{count} daqiqa",
-  "withTrainer": "Murabbiy: {name}",
-  "withClient": "Mijoz: {name}",
   "sessionScheduled": "Rejalashtirilgan",
   "sessionCompleted": "O‘tkazildi",
   "sessionCancelled": "Bekor qilindi",
@@ -243,11 +241,9 @@
   "changePhoto": "Rasmni almashtirish",
   "photoSoon": "Rasmni almashtirish tez orada qo‘shiladi",
   "languageName": "O‘zbekcha",
-  "workoutsSubtitle": "Mashg‘ulotlar jadvali va tarixi",
   "openCalendar": "Kalendar",
   "calendarSoon": "To‘liq kalendar tez orada qo‘shiladi",
   "noActiveMembership": "Amaldagi abonement yo‘q",
-  "renewAtReception": "Qabulxonada uzaytiring",
   "getMembership": "Rasmiylashtirish",
   "chatWithTrainer": "Murabbiyga yozish",
   "chatSoon": "Murabbiy bilan chat tez orada qo‘shiladi",
@@ -805,5 +801,11 @@
   "profileSupportSoon": "Klub yordam xizmati bilan aloqa tez orada ilovada paydo bo‘ladi",
   "profileRulesSoon": "Klub qoidalari tez orada ilovada paydo bo‘ladi",
   "profileNotificationsEmptyHint": "Bu yerda murabbiylar javoblari, yangi mashg‘ulotlar va abonement yangiliklari paydo bo‘ladi",
-  "profileUnread": "O‘qilmagan"
+  "profileUnread": "O‘qilmagan",
+  "workoutsRenewHint": "Onlayn yoki qabulxonada uzaytiring",
+  "workoutsShowAll": "Barchasi",
+  "trainerCabinetClientsOverline": "{count} ta mijoz",
+  "trainerCabinetPendingOverline": "{count} ta yangi ariza",
+  "trainerCabinetPublicProfile": "Mijozlar uchun anketa",
+  "trainerCabinetPublicProfileHint": "Mutaxassislik va o‘zingiz haqingizdagi ma’lumotni mijozlar murabbiylar ro‘yxatida ko‘radi"
 }

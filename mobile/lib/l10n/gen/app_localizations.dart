@@ -758,18 +758,6 @@ abstract class AppLocalizations {
   /// **'{count} мин'**
   String minutes(int count);
 
-  /// No description provided for @withTrainer.
-  ///
-  /// In ru, this message translates to:
-  /// **'Тренер: {name}'**
-  String withTrainer(String name);
-
-  /// No description provided for @withClient.
-  ///
-  /// In ru, this message translates to:
-  /// **'Клиент: {name}'**
-  String withClient(String name);
-
   /// No description provided for @sessionScheduled.
   ///
   /// In ru, this message translates to:
@@ -1556,12 +1544,6 @@ abstract class AppLocalizations {
   /// **'Русский'**
   String get languageName;
 
-  /// No description provided for @workoutsSubtitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Расписание и история занятий'**
-  String get workoutsSubtitle;
-
   /// No description provided for @openCalendar.
   ///
   /// In ru, this message translates to:
@@ -1579,12 +1561,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нет действующего абонемента'**
   String get noActiveMembership;
-
-  /// No description provided for @renewAtReception.
-  ///
-  /// In ru, this message translates to:
-  /// **'Продлите на ресепшене'**
-  String get renewAtReception;
 
   /// No description provided for @getMembership.
   ///
@@ -4933,6 +4909,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не прочитано'**
   String get profileUnread;
+
+  /// No description provided for @workoutsRenewHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продлите онлайн или на ресепшене'**
+  String get workoutsRenewHint;
+
+  /// No description provided for @workoutsShowAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get workoutsShowAll;
+
+  /// No description provided for @trainerCabinetClientsOverline.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} клиент} few{{count} клиента} many{{count} клиентов} other{{count} клиента}}'**
+  String trainerCabinetClientsOverline(int count);
+
+  /// No description provided for @trainerCabinetPendingOverline.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} новая заявка} few{{count} новые заявки} many{{count} новых заявок} other{{count} новой заявки}}'**
+  String trainerCabinetPendingOverline(int count);
+
+  /// No description provided for @trainerCabinetPublicProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета для клиентов'**
+  String get trainerCabinetPublicProfile;
+
+  /// No description provided for @trainerCabinetPublicProfileHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Специализацию и рассказ о себе клиенты видят в списке тренеров'**
+  String get trainerCabinetPublicProfileHint;
 }
 
 class _AppLocalizationsDelegate

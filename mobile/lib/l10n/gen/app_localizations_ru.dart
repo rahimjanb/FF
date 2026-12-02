@@ -380,16 +380,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String withTrainer(String name) {
-    return 'Тренер: $name';
-  }
-
-  @override
-  String withClient(String name) {
-    return 'Клиент: $name';
-  }
-
-  @override
   String get sessionScheduled => 'Запланирована';
 
   @override
@@ -857,9 +847,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageName => 'Русский';
 
   @override
-  String get workoutsSubtitle => 'Расписание и история занятий';
-
-  @override
   String get openCalendar => 'Календарь';
 
   @override
@@ -867,9 +854,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noActiveMembership => 'Нет действующего абонемента';
-
-  @override
-  String get renewAtReception => 'Продлите на ресепшене';
 
   @override
   String get getMembership => 'Оформить';
@@ -2777,4 +2761,43 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileUnread => 'Не прочитано';
+
+  @override
+  String get workoutsRenewHint => 'Продлите онлайн или на ресепшене';
+
+  @override
+  String get workoutsShowAll => 'Все';
+
+  @override
+  String trainerCabinetClientsOverline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count клиента',
+      many: '$count клиентов',
+      few: '$count клиента',
+      one: '$count клиент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trainerCabinetPendingOverline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count новой заявки',
+      many: '$count новых заявок',
+      few: '$count новые заявки',
+      one: '$count новая заявка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainerCabinetPublicProfile => 'Анкета для клиентов';
+
+  @override
+  String get trainerCabinetPublicProfileHint =>
+      'Специализацию и рассказ о себе клиенты видят в списке тренеров';
 }

@@ -46,4 +46,8 @@ abstract final class Upcoming {
 
   /// The club rules as a page: the API publishes only the privacy policy so far.
   static void clubRules(BuildContext context) => show(context, AppLocalizations.of(context).profileRulesSoon);
+
+  /// Booking a session from the client app: with a membership and a trainer, sessions appear once the trainer
+  /// schedules one, so the button only says so.
+  static void booking(BuildContext context) => show(context, AppLocalizations.of(context).workoutsByTrainerHint);
 }
