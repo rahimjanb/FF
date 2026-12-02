@@ -448,7 +448,6 @@
   "menuRules": "Правила клуба",
   "menuSupport": "Поддержка",
   "perMonth": "/ мес",
-  "editProfile": "Редактировать профиль",
   "phoneStatusConfirmed": "Подтверждён",
   "phoneStatusNotConfirmed": "Не подтверждён",
   "phoneChangeHintShort": "Номер меняется через администратора клуба",
@@ -465,7 +464,6 @@
       }
     }
   },
-  "addEmail": "Добавить email",
   "settings": "Настройки",
   "faceIdLogin": "Вход по Face ID",
   "logoutAccount": "Выйти из аккаунта",
@@ -1205,5 +1203,11 @@
   "@membershipRequestRejectedTitle": {"placeholders": {"name": {"type": "String"}}},
   "membershipRequestRejectedReason": "Причина: {text}",
   "@membershipRequestRejectedReason": {"placeholders": {"text": {"type": "String"}}},
-  "membershipRequestRejectedHint": "Подробности можно уточнить на ресепшене клуба"
+  "membershipRequestRejectedHint": "Подробности можно уточнить на ресепшене клуба",
+  "profileAdd": "Добавить",
+  "profileEdit": "Редактировать",
+  "profileSupportSoon": "Связь с поддержкой клуба скоро появится в приложении",
+  "profileRulesSoon": "Правила клуба скоро появятся в приложении",
+  "profileNotificationsEmptyHint": "Здесь появятся ответы тренеров, новые тренировки и новости абонемента",
+  "profileUnread": "Не прочитано"
 }

@@ -379,7 +379,7 @@ void main() {
         await tester.enterText(fields.at(2), 'NewPassw0rd1');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await settle(tester, 1);
-        await tester.tap(find.byType(FilledButton).last);
+        await tester.tap(find.byKey(const Key('change-password-submit')));
         await settle(tester, 4);
         await shot('change-password-wrong-current');
         await back();

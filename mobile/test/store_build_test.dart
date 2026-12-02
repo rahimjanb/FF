@@ -96,10 +96,12 @@ void main() {
       await pumpScreen(tester, const Scaffold(body: ProfileScreen()), backend: client());
       await tester.scrollUntilVisible(find.byKey(const Key('profile-logout')), 300);
 
-      for (final stub in ['Уведомления', 'Вход по Face ID', 'Поддержка', 'Правила клуба', 'скоро']) {
+      for (final stub in ['Вход по Face ID', 'Поддержка', 'Правила клуба', 'скоро']) {
         expect(find.text(stub), findsNothing, reason: stub);
       }
       expect(find.byTooltip('Сменить фото'), findsNothing);
+      // The notifications row opens the real inbox, so it stays.
+      expect(find.byKey(const Key('open-notifications')), findsOneWidget);
       expect(find.byKey(const Key('open-change-password')), findsOneWidget);
       expect(find.byKey(const Key('open-privacy-policy')), findsOneWidget);
     });

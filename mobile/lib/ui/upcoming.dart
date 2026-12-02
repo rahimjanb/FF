@@ -40,4 +40,10 @@ abstract final class Upcoming {
 
   /// Rescheduling or cancelling a session from the client app (the trainer manages sessions).
   static const sessionActionsEnabled = false;
+
+  /// Contacting club support from the app: the API publishes no support contact yet.
+  static void support(BuildContext context) => show(context, AppLocalizations.of(context).profileSupportSoon);
+
+  /// The club rules as a page: the API publishes only the privacy policy so far.
+  static void clubRules(BuildContext context) => show(context, AppLocalizations.of(context).profileRulesSoon);
 }
