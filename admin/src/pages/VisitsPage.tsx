@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { api, qs } from '../api/client'
 import type { Paged, Visit, VisitSource } from '../api/types'
-import { Button, DataState, Field, PageHeader, Pagination } from '../components/ui'
+import { Button, DataState, Field, PageHeader, Pagination, Table } from '../components/ui'
 import { fmtDateTime, todayInClub, visitSourceLabel } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
@@ -57,7 +57,7 @@ export function VisitsPage() {
         {data && (data.items.length === 0
           ? <p className="muted">{filtered ? 'Нет посещений по выбранным условиям.' : 'Посещений пока нет.'}</p>
           : <>
-            <table className="table">
+            <Table>
               <thead><tr><th>Время</th><th>Клиент</th><th>Источник</th></tr></thead>
               <tbody>
                 {data.items.map(v => (
@@ -68,7 +68,7 @@ export function VisitsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
             <Pagination page={data.page} totalPages={data.totalPages} totalCount={data.totalCount} onChange={setPage} />
           </>)}
       </DataState>

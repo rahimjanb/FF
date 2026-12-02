@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api, apiUrl, qs } from '../api/client'
 import type { Paged, Trainer, UserStatus } from '../api/types'
-import { Badge, Button, DataState, ErrorBanner, Field, Modal, PageHeader, Pagination } from '../components/ui'
+import { Badge, Button, DataState, ErrorBanner, Field, Modal, PageHeader, Pagination, Table } from '../components/ui'
 import { fullName } from '../lib/format'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 import { ResetPasswordModal } from './ClientDetailPage'
@@ -25,7 +25,7 @@ export function TrainersPage() {
       <DataState loading={loading} error={error} empty={!!data && data.items.length === 0} onRetry={reload}>
         {data && (
           <>
-            <table className="table">
+            <Table>
               <thead><tr><th>Тренер</th><th>Телефон</th><th>Специализация</th><th>Клиентов</th><th>Набор</th><th>Статус</th><th /></tr></thead>
               <tbody>
                 {data.items.map(t => (
@@ -43,7 +43,7 @@ export function TrainersPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
             <Pagination page={data.page} totalPages={data.totalPages} totalCount={data.totalCount} onChange={setPage} />
           </>
         )}

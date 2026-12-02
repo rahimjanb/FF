@@ -4,6 +4,7 @@ import type { AccessSyncState, FaceAccessAdmin, FaceAccessStatus } from '../api/
 import { Badge, Button, Card, ErrorBanner, Spinner } from '../components/ui'
 import { fmtDate, fmtDateTime, type Tone } from '../lib/format'
 import { prepareFacePhoto } from '../lib/facePhoto'
+import { terminalErrorText } from '../lib/terminalErrors'
 import { errorMessage, useAsync } from '../lib/useAsync'
 
 const statusView: Record<FaceAccessStatus, { label: string; tone: Tone }> = {
@@ -118,7 +119,7 @@ export function ClientFaceCard({ clientId }: { clientId: string }) {
                 {f.devices.map(d => (
                   <li key={d.deviceId}>
                     {d.deviceName} <Badge tone={deviceStateView[d.state].tone}>{deviceStateView[d.state].label}</Badge>
-                    {d.lastError && <div className="muted small">{d.lastError}</div>}
+                    {d.lastError && <div className="muted small">{terminalErrorText(d.lastError)}</div>}
                   </li>
                 ))}
               </ul>

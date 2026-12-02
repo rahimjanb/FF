@@ -7,7 +7,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 // Requires ADMIN_PHONE / ADMIN_PASSWORD of an existing administrator.
 const adminPhone = process.env.ADMIN_PHONE
 const adminPassword = process.env.ADMIN_PASSWORD
-const api = 'http://localhost:5080'
+const api = process.env.API_URL ?? 'http://localhost:5080'
 
 test.skip(!adminPhone || !adminPassword, 'Set ADMIN_PHONE and ADMIN_PASSWORD')
 

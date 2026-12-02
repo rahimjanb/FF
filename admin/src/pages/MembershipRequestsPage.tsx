@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, NavLink } from 'react-router'
 import { api, qs } from '../api/client'
 import type { Membership, MembershipRequestAdmin, MembershipRequestStatus, Paged } from '../api/types'
-import { Badge, Button, DataState, Field, Modal, PageHeader, Pagination } from '../components/ui'
+import { Badge, Button, DataState, Field, Modal, PageHeader, Pagination, Table } from '../components/ui'
 import {
   fmtDate, fmtDateTime, fmtMoney, fullName, membershipRequestKindLabel, membershipRequestStatusLabel,
   membershipRequestStatusTone, membershipStatusLabel, planTypeLabel, todayInClub,
@@ -56,7 +56,7 @@ export function MembershipRequestsPage() {
       <DataState loading={loading} error={error} empty={!!data && data.items.length === 0} onRetry={reload}>
         {data && (
           <>
-            <table className="table">
+            <Table>
               <thead><tr><th>Создана</th><th>Клиент</th><th>Заявка</th><th>План</th><th>Цена</th><th>Текущий абонемент</th><th>Статус</th><th /></tr></thead>
               <tbody>
                 {data.items.map(item => {
@@ -84,7 +84,7 @@ export function MembershipRequestsPage() {
                   )
                 })}
               </tbody>
-            </table>
+            </Table>
             <Pagination page={data.page} totalPages={data.totalPages} totalCount={data.totalCount} onChange={setPage} />
           </>
         )}

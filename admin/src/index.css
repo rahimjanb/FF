@@ -44,10 +44,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
 .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; align-items: start; }
+.detail-grid > * { min-width: 0; }
 .stack { display: flex; flex-direction: column; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 12px; margin-bottom: 20px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-decoration: none; display: block; }
 a.stat:hover { border-color: var(--accent); }
 .stat-value { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
@@ -55,6 +56,8 @@ a.stat:hover { border-color: var(--accent); }
 .stat-label { color: var(--muted); margin-top: 4px; }
 
 .table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+/* On a narrow screen a wide table scrolls inside this box; the page itself never scrolls sideways. */
+.table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius); }
 .card .table { border: 0; }
 .table th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 14px; border-bottom: 1px solid var(--border); background: #fafbfc; }
 .table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }

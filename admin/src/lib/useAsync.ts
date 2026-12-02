@@ -71,16 +71,12 @@ const codeMessages: Record<string, string> = {
   invalid_dates: 'Дата окончания раньше даты начала.',
   invalid_start_date: 'Дата начала должна быть не раньше сегодняшней и не дальше года.',
   start_date_out_of_range: 'Дата начала должна быть в пределах года от сегодняшнего дня.',
-  client_deleted: 'Аккаунт клиента удалён: назначить абонемент нельзя.',
   not_found: 'Запись не найдена: возможно, её удалили. Обновите страницу.',
-  conflict: 'Такая запись уже есть. Обновите страницу.',
   membership_request_not_pending: 'Заявка уже обработана.',
   visit_undo_expired: 'Отменить можно только вход, отмеченный не более 15 минут назад.',
   visit_in_future: 'Время посещения не может быть в будущем.',
   client_blocked: 'Аккаунт клиента заблокирован: посещение не отмечается. Сначала разблокируйте клиента.',
-  client_deleted: 'Аккаунт клиента удалён.',
   invalid_range: 'Дата «по» должна быть не раньше даты «с», период — не больше 366 дней.',
-  not_found: 'Запись не найдена: возможно, её уже удалили. Обновите страницу.',
   unknown_id: 'Список изменился: обновите страницу и повторите.',
   concurrency_conflict: 'Настройки изменил кто-то другой. Обновите страницу и повторите.',
   face_consent_required: 'Отметьте согласие клиента на обработку фото лица.',
@@ -94,20 +90,46 @@ const codeMessages: Record<string, string> = {
   unauthorized: 'Сессия истекла. Войдите снова.',
   invalid_refresh_token: 'Сессия истекла. Войдите снова.',
   forbidden: 'Недостаточно прав для этого действия.',
-  not_found: 'Запись не найдена. Возможно, её удалили — обновите страницу.',
   conflict: 'Запись конфликтует с существующей. Обновите страницу и повторите.',
   bad_request: 'Некорректный запрос. Обновите страницу и повторите.',
   internal_error: 'Ошибка на сервере. Повторите попытку позже.',
-  client_deleted: 'Аккаунт клиента удалён: изменить его нельзя.',
   invalid_status: 'Удалить клиента можно только кнопкой «Удалить аккаунт».',
+  client_deleted: 'Аккаунт клиента удалён — изменить его нельзя. Обновите страницу.',
+  trainer_not_accepting: 'Тренер сейчас не принимает новых клиентов.',
+  already_assigned: 'Этот тренер уже закреплён за клиентом.',
+  trainer_assigned: 'За клиентом уже закреплён тренер.',
+  invalid_code: 'Код не распознан. Это не QR-пропуск клуба или он повреждён.',
 }
 
+/**
+ * The API describes errors in English for developers (`title`); the panel shows a Russian text by the stable `code`,
+ * or, for a code it does not know, by the HTTP status — never the English text.
+ */
+const statusMessages: Record<number, string> = {
+  400: 'Проверьте правильность заполнения полей.',
+  401: 'Сессия истекла. Войдите снова.',
+  403: 'Недостаточно прав для этого действия.',
+  404: 'Не найдено: запись могла быть удалена. Обновите страницу.',
+  409: 'Данные изменились или конфликтуют с уже существующими. Обновите страницу и повторите.',
+  413: 'Файл слишком большой.',
+  429: 'Слишком много запросов. Подождите минуту.',
+}
+
+const hasCyrillic = (s: string) => /[А-Яа-яЁё]/.test(s)
+
 export function errorMessage(e: unknown): string {
-  if (e instanceof ApiError) return codeMessages[e.code] ?? e.message
+  if (e instanceof ApiError) {
+    const known = codeMessages[e.code]
+    if (known) return known
+    // Errors composed by the panel itself (network failure, "only for administrators") are already in Russian.
+    if (hasCyrillic(e.message)) return e.message
+    if (e.status >= 500) return 'Ошибка на сервере. Повторите попытку позже.'
+    return statusMessages[e.status] ?? `Ошибка ${e.status}. Повторите попытку.`
+  }
   return 'Непредвиденная ошибка.'
 }
 
-/** Server validation messages (ASP.NET defaults and the API's own attributes) in Russian; unknown ones are kept. */
+/** Server validation messages (ASP.NET defaults and the API's own attributes, always in English) in Russian. */
 const fieldMessages: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^The .+ field is required\.$/, () => 'Заполните поле.'],
   [/^The field .+ must be a string(?: or array type)? with a minimum length of (\d+) and a maximum length of (\d+)\.$/,
@@ -123,20 +145,27 @@ const fieldMessages: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Unlimited plans must not have a visit limit\.$/, () => 'У безлимитного плана не бывает лимита посещений.'],
   // Fallbacks for wordings not matched above.
   [/maximum length of '?(\d+)'?/, m => `Не более ${m[1]} символов.`],
+  [/minimum length of '?(\d+)'?/, m => `Не короче ${m[1]} символов.`],
   [/could not be converted|is an invalid/, () => 'Значение в неверном формате.'],
 ]
 
-function fieldMessage(message: string): string {
+/** Russian text for a field message of the API's model validation; English never reaches the screen. */
+export function fieldMessage(message: string): string {
+  if (hasCyrillic(message)) return message
   for (const [pattern, text] of fieldMessages) {
     const m = message.match(pattern)
     if (m) return text(m)
   }
-  return message
+  return 'Значение в неверном формате.'
 }
 
+/** Per-field messages keyed by the camelCase field name (JSON paths like `$.experienceYears` are reduced to the name). */
 export function fieldErrors(e: unknown): Record<string, string> {
   if (!(e instanceof ApiError)) return {}
   const out: Record<string, string> = {}
-  for (const [k, v] of Object.entries(e.fields)) out[k.charAt(0).toLowerCase() + k.slice(1)] = fieldMessage(v[0])
+  for (const [k, v] of Object.entries(e.fields)) {
+    const name = k.replace(/^\$\./, '').split('.').pop() ?? k
+    out[name.charAt(0).toLowerCase() + name.slice(1)] = fieldMessage(v[0] ?? '')
+  }
   return out
 }

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../api/client'
 import type { MembershipPlan, MembershipPlanType } from '../api/types'
-import { Badge, Button, DataState, ErrorBanner, Field, Modal, PageHeader } from '../components/ui'
+import { Badge, Button, DataState, ErrorBanner, Field, Modal, PageHeader, Table } from '../components/ui'
 import { fmtMoney, freezeRuleLabel, planTypeLabel } from '../lib/format'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 
@@ -13,7 +13,7 @@ export function PlansPage() {
     <>
       <PageHeader title="Планы абонементов" actions={<Button onClick={() => setEditing('new')}>+ Новый план</Button>} />
       <DataState loading={loading} error={error} empty={!!data && data.length === 0} onRetry={reload}>
-        <table className="table">
+        <Table>
           <thead><tr><th>Название</th><th>Тип</th><th>Срок</th><th>Посещений</th><th title="Сколько раз и на сколько дней клиент может заморозить абонемент">Заморозка</th><th>Цена</th><th>Статус</th><th /></tr></thead>
           <tbody>
             {data?.map(p => (
@@ -29,7 +29,7 @@ export function PlansPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </DataState>
       {editing && <PlanModal plan={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload() }} />}
     </>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, qs } from '../api/client'
 import type { Paged, TrainerRequest, TrainerRequestStatus } from '../api/types'
-import { Badge, Button, DataState, PageHeader, Pagination } from '../components/ui'
+import { Badge, Button, DataState, PageHeader, Pagination, Table } from '../components/ui'
 import { fmtDateTime, fullName, requestStatusLabel, requestStatusTone } from '../lib/format'
 import { errorMessage, useAsync } from '../lib/useAsync'
 import { RequestsTabs } from './MembershipRequestsPage'
@@ -44,7 +44,7 @@ export function RequestsPage() {
       <DataState loading={loading} error={error} empty={!!data && data.items.length === 0} onRetry={reload}>
         {data && (
           <>
-            <table className="table">
+            <Table>
               <thead><tr><th>Создана</th><th>Клиент</th><th>Тренер</th><th>Сообщение</th><th>Статус</th><th /></tr></thead>
               <tbody>
                 {data.items.map(r => (
@@ -61,7 +61,7 @@ export function RequestsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
             <Pagination page={data.page} totalPages={data.totalPages} totalCount={data.totalCount} onChange={setPage} />
           </>
         )}

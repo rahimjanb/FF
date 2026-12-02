@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../api/client'
 import type { Client, Gender, Membership, MembershipPlan, Paged, Trainer, UserStatus, Visit } from '../api/types'
-import { Badge, Button, Card, DataState, ErrorBanner, Field, Modal, PageHeader, Spinner } from '../components/ui'
+import { Badge, Button, Card, DataState, ErrorBanner, Field, Modal, PageHeader, Spinner, Table } from '../components/ui'
 import {
   addDays, displayPhone, fmtDate, fmtDateTime, fullName, membershipStatusLabel, membershipStatusTone, planTypeLabel, todayInClub,
   userStatusLabel, userStatusTone, visitSourceLabel,
@@ -21,22 +21,32 @@ export function ClientDetailPage() {
   const [deleting, setDeleting] = useState(false)
   const [visitMsg, setVisitMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [recording, setRecording] = useState(false)
+  const recordingRef = useRef(false)
 
   const reloadAll = () => { client.reload(); memberships.reload(); visits.reload() }
 
   // One request at a time: a double click must not record two visits.
   async function recordVisit() {
-    if (recording) return
+    // A double click must not record two visits (each one counts against a limited membership).
+    if (recordingRef.current) return
+    recordingRef.current = true
     setRecording(true)
     setVisitMsg(null)
     try {
       await api('/api/admin/visits', { method: 'POST', body: { clientId: id } })
       setVisitMsg({ ok: true, text: 'Посещение отмечено.' })
       reloadAll()
-    } catch (e) { setVisitMsg({ ok: false, text: errorMessage(e) }) } finally { setRecording(false) }
+    } catch (e) { setVisitMsg({ ok: false, text: errorMessage(e) }) } finally { recordingRef.current = false; setRecording(false) }
   }
 
-  if (client.error) return <ErrorBanner message={client.error} onRetry={client.reload} />
+  if (client.error) {
+    return (
+      <>
+        <PageHeader title="Клиент" actions={<Link to="/clients" className="btn btn-ghost">← К списку</Link>} />
+        <ErrorBanner message={client.error} onRetry={client.reload} />
+      </>
+    )
+  }
   if (!client.data) return <Spinner />
   const c = client.data
   // A deleted account keeps only its history (memberships, visits) for the club's accounting; nothing can be changed.
@@ -99,7 +109,7 @@ export function ClientDetailPage() {
       </div>
       <Card title="История абонементов">
         <DataState loading={memberships.loading} error={memberships.error} empty={!!memberships.data && memberships.data.length === 0} onRetry={memberships.reload}>
-          <table className="table">
+          <Table>
             <thead><tr><th>План</th><th>Начало</th><th>Окончание</th><th>Посещения</th><th>Статус</th>{!deleted && <th />}</tr></thead>
             <tbody>
               {memberships.data?.map(m => (
@@ -113,7 +123,7 @@ export function ClientDetailPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         </DataState>
       </Card>
       {!deleted && (
@@ -285,12 +295,18 @@ function AssignMembershipModal({ clientId, onClose, onDone }: { clientId: string
 export function ResetPasswordModal({ url, onClose }: { url: string; onClose(): void }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [fieldError, setFieldError] = useState<string | undefined>()
   const [done, setDone] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setError(null)
-    try { await api(url, { method: 'POST', body: { newPassword: password } }); setDone(true) } catch (err) { setError(errorMessage(err)) }
+    setBusy(true); setError(null); setFieldError(undefined)
+    try { await api(url, { method: 'POST', body: { newPassword: password } }); setDone(true) } catch (err) {
+      const field = fieldErrors(err).newPassword
+      if (field) setFieldError(field)
+      else setError(errorMessage(err))
+    } finally { setBusy(false) }
   }
 
   return (
@@ -301,12 +317,12 @@ export function ResetPasswordModal({ url, onClose }: { url: string; onClose(): v
       ) : (
         <form className="form" onSubmit={submit}>
           <ErrorBanner message={error} />
-          <Field label="Временный пароль" hint="Не менее 8 символов, буквы и цифры. При следующем входе пользователь задаст свой пароль.">
+          <Field label="Временный пароль" error={fieldError} hint="Не менее 8 символов, буквы и цифры. При следующем входе пользователь задаст свой пароль.">
             <input value={password} onChange={e => setPassword(e.target.value)} minLength={8} required autoComplete="new-password" />
           </Field>
           <div className="form-actions">
             <Button type="button" variant="secondary" onClick={onClose}>Отмена</Button>
-            <Button type="submit">Сохранить</Button>
+            <Button type="submit" disabled={busy}>Сохранить</Button>
           </div>
         </form>
       )}

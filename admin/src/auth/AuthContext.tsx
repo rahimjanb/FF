@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api, ApiError, refreshSession, session } from '../api/client'
+import { api, ApiError, refreshSession, revokeSession, session } from '../api/client'
 import type { AuthResponse, AuthUser } from '../api/types'
 
 interface AuthState {
@@ -18,22 +18,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     session.onEnd(() => setUser(null))
-    // Restore the session after a page reload using the refresh token.
+    // Restore the session after a page reload using the refresh token. Only an administrator's session is kept:
+    // a stored session of another role (e.g. a reload in the middle of a trainer's sign-in) is signed out.
     refreshSession()
-      .then(async ok => { if (ok) setUser(await api<AuthUser>('/api/auth/me')) })
+      .then(async ok => {
+        if (!ok) return
+        const me = await api<AuthUser>('/api/auth/me')
+        if (me.role === 'Admin') { setUser(me); return }
+        const token = session.refreshToken()
+        if (token) await api('/api/auth/logout', { method: 'POST', body: { refreshToken: token } }).catch(() => {})
+        session.clear()
+      })
       .catch(() => session.clear())
       .finally(() => setLoading(false))
   }, [])
 
   const login = useCallback(async (phone: string, password: string) => {
     const auth = await api<AuthResponse>('/api/auth/login', { method: 'POST', body: { phone, password } })
-    session.set(auth)
     if (auth.user.role !== 'Admin') {
-      // The backend enforces roles anyway; this only avoids a confusing empty panel.
-      await api('/api/auth/logout', { method: 'POST', body: { refreshToken: auth.refreshToken } }).catch(() => {})
-      session.clear()
+      // The backend enforces roles anyway; this only avoids a confusing empty panel. The session is never stored,
+      // so a page reload during sign-in cannot open the panel with it.
+      await revokeSession(auth)
       throw new ApiError(403, 'not_admin', 'Доступ только для администраторов.')
     }
+    session.set(auth)
     setUser(auth.user)
   }, [])
 

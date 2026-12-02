@@ -1,18 +1,28 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api, qs } from '../api/client'
 import type { Client, Paged, UserStatus } from '../api/types'
-import { Badge, Button, DataState, Field, Modal, PageHeader, Pagination, ErrorBanner } from '../components/ui'
+import { Badge, Button, DataState, Field, Modal, PageHeader, Pagination, ErrorBanner, Table } from '../components/ui'
 import { displayPhone, fmtDate, fullName, membershipStatusLabel, membershipStatusTone, userStatusLabel, userStatusTone } from '../lib/format'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 
 export function ClientsPage() {
-  const [search, setSearch] = useState('')
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<UserStatus | ''>('')
-  const [hasActive, setHasActive] = useState<'' | 'true' | 'false'>('')
-  const [page, setPage] = useState(1)
+  // Search, filters and page live in the address, so «Назад» from a client card, a refresh or a shared link
+  // return to the same list.
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const status = (params.get('status') ?? '') as UserStatus | ''
+  const hasActive = (params.get('active') ?? '') as '' | 'true' | 'false'
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  const [search, setSearch] = useState(query)
+  useEffect(() => setSearch(query), [query])
   const [creating, setCreating] = useState(false)
+  const update = (next: Record<string, string>) => setParams(prev => {
+    const p = new URLSearchParams(prev)
+    for (const [k, v] of Object.entries(next)) if (v) p.set(k, v); else p.delete(k)
+    return p
+  })
+  const setPage = (n: number) => update({ page: n > 1 ? String(n) : '' })
   const { data, error, loading, reload } = useAsync(
     () => api<Paged<Client>>(`/api/admin/clients${qs({ search: query, status, hasActiveMembership: hasActive, page, pageSize: 20 })}`),
     [query, status, hasActive, page])
@@ -20,15 +30,15 @@ export function ClientsPage() {
   return (
     <>
       <PageHeader title="Клиенты" actions={<Button onClick={() => setCreating(true)}>+ Новый клиент</Button>} />
-      <form className="filters" onSubmit={e => { e.preventDefault(); setPage(1); setQuery(search.trim()) }}>
+      <form className="filters" onSubmit={e => { e.preventDefault(); update({ q: search.trim(), page: '' }) }}>
         <input placeholder="Имя, фамилия или телефон" value={search} onChange={e => setSearch(e.target.value)} />
-        <select value={status} onChange={e => { setPage(1); setStatus(e.target.value as UserStatus | '') }}>
+        <select value={status} onChange={e => update({ status: e.target.value, page: '' })}>
           <option value="">Все, кроме удалённых</option>
           <option value="Active">Активные</option>
           <option value="Blocked">Заблокированные</option>
           <option value="Deleted">Удалённые</option>
         </select>
-        <select value={hasActive} onChange={e => { setPage(1); setHasActive(e.target.value as '' | 'true' | 'false') }}>
+        <select value={hasActive} onChange={e => update({ active: e.target.value, page: '' })}>
           <option value="">Все абонементы</option>
           <option value="true">С действующим абонементом</option>
           <option value="false">Без действующего абонемента</option>
@@ -38,7 +48,7 @@ export function ClientsPage() {
       <DataState loading={loading} error={error} empty={!!data && data.items.length === 0} onRetry={reload}>
         {data && (
           <>
-            <table className="table">
+            <Table>
               <thead><tr><th>Клиент</th><th>Телефон</th><th>Абонемент</th><th>Тренер</th><th>Статус</th><th>Создан</th></tr></thead>
               <tbody>
                 {data.items.map(c => (
@@ -54,7 +64,7 @@ export function ClientsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
             <Pagination page={data.page} totalPages={data.totalPages} totalCount={data.totalCount} onChange={setPage} />
           </>
         )}

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api, apiUrl } from '../api/client'
 import type { Banner, BannerMedia } from '../api/types'
-import { Badge, Button, DataState, ErrorBanner, Field, Modal, PageHeader } from '../components/ui'
+import { Badge, Button, DataState, ErrorBanner, Field, Modal, PageHeader, Table } from '../components/ui'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -48,7 +48,7 @@ export function BannersPage() {
       <ErrorBanner message={actionError} />
       <DataState loading={loading} error={error} empty={!!data && data.length === 0} onRetry={reload}>
         {data && (
-          <table className="table">
+          <Table>
             <thead><tr><th>Обложка</th><th>Баннер</th><th>Медиа</th><th>Статус</th><th>Порядок</th><th /></tr></thead>
             <tbody>
               {data.map((b, i) => (
@@ -73,7 +73,7 @@ export function BannersPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         )}
       </DataState>
       {editing && <BannerModal banner={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onChanged={reload} />}
