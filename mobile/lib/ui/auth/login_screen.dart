@@ -189,6 +189,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     return AutofillGroup(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        // The fields keep their identity through a key: when the keyboard opens the logo and the spacers go away,
+        // the fields move up in this column, and without the key Flutter rebuilt them from scratch — they lost focus
+        // and Android closed the keyboard right away.
         children: [
           if (!keyboard) ...[
             const Spacer(flex: 3),
@@ -211,6 +214,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           SizedBox(height: keyboard ? 24 : 36),
           if (!keyboard) const Spacer(flex: 2),
           AnimatedBuilder(
+            key: const ValueKey('login-fields-shake'),
             animation: _shake,
             builder: (context, child) => Transform.translate(
               offset: Offset(math.sin(_shake.value * math.pi * 6) * 10 * (1 - _shake.value), 0),
