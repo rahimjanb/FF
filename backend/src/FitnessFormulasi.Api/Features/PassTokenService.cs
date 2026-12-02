@@ -24,6 +24,9 @@ public sealed class PassTokenService(IOptions<JwtOptions> jwt)
     private const int SignatureBytes = 10;
     private const int ClockSkewSeconds = 5;
     private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    private const int PayloadBytes = 16 + 4 + SignatureBytes;
+    /// <summary>Base32 length of the payload: exactly this many characters follow the prefix.</summary>
+    private const int EncodedLength = (PayloadBytes * 8 + 4) / 5;
 
     private readonly byte[] _key = HMACSHA256.HashData(Encoding.UTF8.GetBytes(jwt.Value.SigningKey), "ff-qr-pass-v1"u8);
 
@@ -32,7 +35,7 @@ public sealed class PassTokenService(IOptions<JwtOptions> jwt)
     {
         var window = now.ToUnixTimeSeconds() / WindowSeconds * WindowSeconds;
         var expires = window + LifetimeSeconds;
-        var data = new byte[16 + 4 + SignatureBytes];
+        var data = new byte[PayloadBytes];
         clientId.TryWriteBytes(data.AsSpan(0, 16));
         BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(16, 4), (uint)expires);
         Sign(data.AsSpan(0, 20)).CopyTo(data.AsSpan(20));
@@ -43,7 +46,9 @@ public sealed class PassTokenService(IOptions<JwtOptions> jwt)
     public (PassTokenError Error, Guid ClientId) Validate(string? code, DateTimeOffset now)
     {
         var normalized = new string((code ?? "").Where(c => !char.IsWhiteSpace(c)).ToArray()).ToUpperInvariant();
-        if (!normalized.StartsWith(Prefix, StringComparison.Ordinal) || FromBase32(normalized[Prefix.Length..]) is not { Length: 30 } data)
+        // Exact length: a code with characters appended (a scanner adding a suffix, two codes typed together) is not a pass.
+        if (!normalized.StartsWith(Prefix, StringComparison.Ordinal) || normalized.Length != Prefix.Length + EncodedLength
+            || FromBase32(normalized[Prefix.Length..]) is not { Length: PayloadBytes } data)
             return (PassTokenError.Invalid, Guid.Empty);
         if (!CryptographicOperations.FixedTimeEquals(Sign(data.AsSpan(0, 20)), data.AsSpan(20)))
             return (PassTokenError.Invalid, Guid.Empty);

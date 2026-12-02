@@ -4,6 +4,7 @@ using FitnessFormulasi.Api.Common;
 using FitnessFormulasi.Api.Domain;
 using FitnessFormulasi.Api.Features;
 using FitnessFormulasi.Api.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FitnessFormulasi.Api.Tests;
 
@@ -255,6 +256,8 @@ public class DeskTests(ApiFactory factory)
         var code = await PassAsync(okClient);
         var forged = code[..^1] + (code[^1] == 'A' ? 'B' : 'A');
         Assert.Equal(CheckInDenials.InvalidCode, (await ScanAsync(admin, forged)).Reason);
+        // Characters appended to a valid code (scanner suffix, two codes run together) make it invalid too.
+        Assert.Equal(CheckInDenials.InvalidCode, (await ScanAsync(admin, code + "A")).Reason);
 
         // A screenshot is useless a minute later.
         var saved = factory.Clock.Now;
@@ -262,6 +265,138 @@ public class DeskTests(ApiFactory factory)
         {
             factory.Clock.Now = saved.AddSeconds(PassTokenService.LifetimeSeconds + 40);
             Assert.Equal(CheckInDenials.ExpiredCode, (await ScanAsync(admin, code)).Reason);
+        }
+        finally { factory.Clock.Now = saved; }
+    }
+
+    [Fact]
+    public async Task Rescan_after_the_last_visit_on_the_plan_returns_that_visit_instead_of_a_refusal()
+    {
+        var (admin, client, _, _) = await ClientWithMembershipAsync(visitLimit: 1);
+        var code = await PassAsync(client);
+        var first = await ScanAsync(admin, code);
+        Assert.True(first.Allowed);
+        Assert.Equal(MembershipEffectiveStatus.Exhausted, first.Membership!.EffectiveStatus);
+
+        // The scanner reads the code twice, or the client shows the pass again: the same entry, not "no visits left".
+        var again = await ScanAsync(admin, code);
+        Assert.True(again.Allowed);
+        Assert.True(again.Repeated);
+        Assert.Null(again.Reason);
+        Assert.Equal(first.Visit!.Id, again.Visit!.Id);
+        Assert.Equal(1, again.Membership!.VisitsUsed);
+
+        // A real second visit later is refused: nothing is left on the plan.
+        var saved = factory.Clock.Now;
+        try
+        {
+            factory.Clock.Now = saved + CheckInService.RepeatWindow + TimeSpan.FromSeconds(30);
+            var later = await ScanAsync(admin, await PassAsync(client));
+            Assert.False(later.Allowed);
+            Assert.Equal(CheckInDenials.VisitLimitReached, later.Reason);
+        }
+        finally { factory.Clock.Now = saved; }
+    }
+
+    [Fact]
+    public async Task Scan_right_after_a_face_terminal_pass_is_the_same_entry()
+    {
+        var (admin, client, clientId, _) = await ClientWithMembershipAsync(visitLimit: 5);
+        Guid? terminalVisit;
+        using (var scope = factory.Services.CreateScope())
+            (terminalVisit, _) = await scope.ServiceProvider.GetRequiredService<CheckInService>()
+                .RecordTerminalPassAsync(clientId, factory.Clock.Now.AddSeconds(-30), CancellationToken.None);
+        Assert.NotNull(terminalVisit);
+
+        var scan = await ScanAsync(admin, await PassAsync(client));
+        Assert.True(scan.Allowed);
+        Assert.True(scan.Repeated);
+        Assert.Equal(terminalVisit, scan.Visit!.Id);
+        Assert.Equal(VisitSource.FaceTerminal, scan.Visit.Source);
+        Assert.Equal(1, scan.Membership!.VisitsUsed);
+    }
+
+    [Fact]
+    public async Task Terminal_pass_right_after_the_last_visit_is_that_visit_not_a_refusal()
+    {
+        var (admin, client, clientId, _) = await ClientWithMembershipAsync(visitLimit: 1);
+        var qr = await ScanAsync(admin, await PassAsync(client));
+        Assert.True(qr.Allowed);
+
+        async Task<(Guid? Visit, string? Denial)> TerminalPassAsync(DateTimeOffset at)
+        {
+            using var scope = factory.Services.CreateScope();
+            return await scope.ServiceProvider.GetRequiredService<CheckInService>().RecordTerminalPassAsync(clientId, at, CancellationToken.None);
+        }
+
+        var same = await TerminalPassAsync(factory.Clock.Now.AddSeconds(20));
+        Assert.Null(same.Denial);
+        Assert.Equal(qr.Visit!.Id, same.Visit);
+        var later = await TerminalPassAsync(factory.Clock.Now + CheckInService.RepeatWindow + TimeSpan.FromMinutes(1));
+        Assert.Null(later.Visit);
+        Assert.Equal(CheckInDenials.VisitLimitReached, later.Denial);
+    }
+
+    [Fact]
+    public async Task Manual_visits_keep_to_the_limit_under_double_clicks_and_are_refused_for_a_blocked_client()
+    {
+        var (admin, _, clientId, m) = await ClientWithMembershipAsync(visitLimit: 2);
+        var results = await Task.WhenAll(Enumerable.Range(0, 5)
+            .Select(_ => admin.PostAsJsonAsync("/api/admin/visits", new { clientId }, Json)));
+        Assert.Equal(2, results.Count(r => r.StatusCode == HttpStatusCode.Created));
+        Assert.Equal(3, results.Count(r => r.StatusCode == HttpStatusCode.Conflict));
+        Assert.Equal(2, (await admin.GetFromJsonAsync<MembershipDto>($"/api/admin/memberships/{m.Id}", Json))!.VisitsUsed);
+
+        // A blocked client is not let in by hand either, the same as with the QR pass and the face terminal.
+        var (_, _, blockedId, _) = await ClientWithMembershipAsync();
+        var c = (await admin.GetFromJsonAsync<ClientAdminDto>($"/api/admin/clients/{blockedId}", Json))!;
+        (await admin.PutAsJsonAsync($"/api/admin/clients/{blockedId}",
+            new { c.Phone, c.FirstName, c.LastName, status = UserStatus.Blocked }, Json)).EnsureSuccessStatusCode();
+        var refused = await admin.PostAsJsonAsync("/api/admin/visits", new { clientId = blockedId }, Json);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal(CheckInDenials.ClientBlocked, await Scenario.ErrorCodeAsync(refused));
+    }
+
+    [Fact]
+    public async Task Visits_list_filters_by_club_day_and_source()
+    {
+        var today = Scenario.Today(factory);
+        var (admin, client, clientId, _) = await ClientWithMembershipAsync(start: today.AddDays(-1));
+        DateTimeOffset StartOfClubDay(DateOnly d)
+        {
+            using var scope = factory.Services.CreateScope();
+            return scope.ServiceProvider.GetRequiredService<IClubClock>().StartOfDayUtc(d);
+        }
+
+        var saved = factory.Clock.Now;
+        try
+        {
+            // At least 01:00 in Tashkent, so 00:30 today is in the past. Club midnight is 19:00 UTC of the day before:
+            // 23:30 yesterday and 00:30 today are on the same UTC date but on different club days.
+            var oneAm = StartOfClubDay(today).AddHours(1);
+            if (factory.Clock.Now < oneAm) factory.Clock.Now = oneAm;
+            var lateYesterday = StartOfClubDay(today).AddMinutes(-30);
+            var earlyToday = StartOfClubDay(today).AddMinutes(30);
+            foreach (var at in new[] { lateYesterday, earlyToday })
+                (await admin.PostAsJsonAsync("/api/admin/visits", new { clientId, visitedAt = at }, Json)).EnsureSuccessStatusCode();
+            Assert.True((await ScanAsync(admin, await PassAsync(client))).Allowed);
+
+            async Task<List<VisitDto>> ListAsync(string filter) =>
+                (await admin.GetFromJsonAsync<PagedResult<VisitDto>>($"/api/admin/visits?clientId={clientId}&{filter}", Json))!.Items.ToList();
+
+            var todays = await ListAsync($"from={today:yyyy-MM-dd}&to={today:yyyy-MM-dd}");
+            Assert.Equal(2, todays.Count);
+            Assert.Contains(todays, v => v.VisitedAt == earlyToday && v.Source == VisitSource.Manual);
+            Assert.Contains(todays, v => v.Source == VisitSource.QrScan);
+            var yesterdays = await ListAsync($"from={today.AddDays(-1):yyyy-MM-dd}&to={today.AddDays(-1):yyyy-MM-dd}");
+            Assert.Equal(lateYesterday, Assert.Single(yesterdays).VisitedAt);
+            Assert.Equal(VisitSource.QrScan, Assert.Single(await ListAsync("source=QrScan")).Source);
+            Assert.Equal(earlyToday, Assert.Single(await ListAsync($"from={today:yyyy-MM-dd}&source=Manual")).VisitedAt);
+            Assert.Equal(3, (await ListAsync($"to={today:yyyy-MM-dd}")).Count);
+
+            var reversed = await admin.GetAsync($"/api/admin/visits?from={today:yyyy-MM-dd}&to={today.AddDays(-1):yyyy-MM-dd}");
+            Assert.Equal(HttpStatusCode.BadRequest, reversed.StatusCode);
+            Assert.Equal("invalid_range", await Scenario.ErrorCodeAsync(reversed));
         }
         finally { factory.Clock.Now = saved; }
     }

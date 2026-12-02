@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 // Test data is created with unique "E2E" names; nothing is deleted. Requires ADMIN_PHONE / ADMIN_PASSWORD.
 const adminPhone = process.env.ADMIN_PHONE
 const adminPassword = process.env.ADMIN_PASSWORD
-const api = 'http://localhost:5080'
+const api = process.env.API_URL ?? 'http://localhost:5080'
 
 test.skip(!adminPhone || !adminPassword, 'Set ADMIN_PHONE and ADMIN_PASSWORD')
 
@@ -36,11 +36,11 @@ function client(request: APIRequestContext, token: string) {
  * A client with a six-month plan of 8 visits who has replaced the temporary password, as after a first sign-in.
  * Six months is the shortest plan that can be frozen.
  */
-async function clientWithMembership(request: APIRequestContext) {
+async function clientWithMembership(request: APIRequestContext, visitLimit = 8) {
   const s = stamp()
   const admin = client(request, await login(request, adminPhone!, adminPassword!))
   const plan = await (await admin.post('/api/admin/membership-plans', {
-    name: `E2E План ${s}`, type: 'LimitedVisits', durationDays: 180, visitLimit: 8, price: 250000,
+    name: `E2E План ${s}`, type: 'LimitedVisits', durationDays: 180, visitLimit, price: 250000,
   })).json()
   const phone = `+99895${s}`
   const created = await (await admin.post('/api/admin/clients', { phone, password: 'Temp12345', firstName: 'E2E', lastName: `Пропуск ${s}` })).json()
@@ -127,4 +127,45 @@ test('renewal requested in the app is completed at the desk after payment', asyn
   const dash = await c.me.get('/api/me/dashboard')
   expect(dash.nextMembership.planId).toBe(c.plan.id)
   expect(dash.nextMembership.startDate > dash.currentMembership.endDate).toBeTruthy()
+})
+
+test('last visit on the plan: a rescan is the same entry; one visit per double click; today\'s visits by source', async ({ page, request }) => {
+  const c = await clientWithMembership(request, 1)
+  await signIn(page)
+  await page.getByRole('link', { name: 'Пропуск' }).click()
+  await expect(page.getByText('Готово к сканированию')).toBeVisible()
+
+  const { code } = await c.me.get('/api/me/pass')
+  await scan(page, code)
+  const result = page.getByTestId('scan-result')
+  await expect(result).toContainText('Вход разрешён')
+  await expect(result).toContainText('1 из 1')
+  // The scanner reads the code again: this was the last visit, but it is the same entry, not «visits are over».
+  await scan(page, code)
+  await expect(result).toContainText('Вход уже отмечен')
+  await expect(result).not.toContainText('Посещения по абонементу закончились')
+
+  // Undoing it from the repeated scan undoes the first scan in the list as well.
+  page.once('dialog', d => d.accept())
+  await result.getByRole('button', { name: 'Отменить вход' }).click()
+  await expect(result).toContainText('Вход отменён')
+  await expect(page.getByRole('row').filter({ hasText: c.name })).toContainText('Вход отменён')
+
+  // A double click on the client card records one visit.
+  await page.goto(`/clients/${c.id}`)
+  await page.getByRole('button', { name: 'Отметить посещение' }).dblclick()
+  await expect(page.getByText('Посещение отмечено.')).toBeVisible()
+  await expect.poll(async () => (await c.me.get('/api/me/dashboard')).visits.total).toBe(1)
+
+  // «Посещений сегодня» opens today's visits; the source filter narrows them.
+  await page.getByRole('link', { name: 'Обзор' }).click()
+  await page.getByText('Посещений сегодня').click()
+  await expect(page).toHaveURL(/\/visits\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}/)
+  const visitRow = page.getByRole('row').filter({ hasText: c.name })
+  await expect(visitRow).toContainText('Вручную')
+  await page.getByLabel('Источник').selectOption('QrScan')
+  await expect(page).toHaveURL(/source=QrScan/)
+  await expect(visitRow).toHaveCount(0) // the QR entry was undone
+  await page.getByLabel('Источник').selectOption('Manual')
+  await expect(visitRow).toHaveCount(1)
 })

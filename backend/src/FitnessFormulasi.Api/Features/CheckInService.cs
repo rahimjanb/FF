@@ -28,8 +28,9 @@ public static class CheckInDenials
 public record CheckInClientDto(Guid Id, string FirstName, string LastName, string Phone, PersonRef? AssignedTrainer);
 
 /// <summary>
-/// Decision for one scan. Allowed: the visit is recorded (or, for a repeated scan within a couple of minutes,
-/// the visit already recorded is returned). Refused: <see cref="Reason"/> says why and nothing is recorded.
+/// Decision for one scan. Allowed: the visit is recorded (or, for a repeated scan within a couple of minutes of a QR or
+/// face terminal entry, the visit already recorded is returned with <see cref="Repeated"/>). Refused: <see cref="Reason"/>
+/// says why and nothing is recorded.
 /// </summary>
 public record CheckInResultDto(
     bool Allowed, string? Reason, bool Repeated, CheckInClientDto? Client, MembershipDto? Membership, VisitDto? Visit,
@@ -63,6 +64,20 @@ public sealed class CheckInService(
         }).SingleAsync(ct);
         if (client.Status != UserStatus.Active) return await DeniedWithVisitsAsync(CheckInDenials.ClientBlocked, client.Dto, null, ct);
 
+        // A second scan right after entry (the scanner read the code twice, the client showed the pass again, or the
+        // client has just come through the face terminal) is the same entry. Checked before the membership, so the
+        // visit that used up the last one on the plan is reported as recorded, not as "no visits left".
+        var since = now - RepeatWindow;
+        var recent = await db.Visits
+            .Where(v => v.ClientProfileId == clientId && (v.Source == VisitSource.QrScan || v.Source == VisitSource.FaceTerminal)
+                        && v.VisitedAt >= since)
+            .OrderByDescending(v => v.VisitedAt).Select(v => new { v.Id, v.MembershipId }).FirstOrDefaultAsync(ct);
+        if (recent is not null)
+        {
+            await tx.CommitAsync(ct);
+            return await AllowedAsync(client.Dto, recent.Id, recent.MembershipId, repeated: true, ct);
+        }
+
         var current = await memberships.CurrentForClientAsync(clientId, ct);
         if (current is null)
         {
@@ -83,27 +98,24 @@ public sealed class CheckInService(
                 return await DeniedWithVisitsAsync(CheckInDenials.NoMembership, client.Dto, current, ct);
         }
 
-        var since = now - RepeatWindow;
-        var recent = await db.Visits.Where(v => v.ClientProfileId == clientId && v.Source == VisitSource.QrScan && v.VisitedAt >= since)
-            .OrderByDescending(v => v.VisitedAt).Select(v => (Guid?)v.Id).FirstOrDefaultAsync(ct);
-        var visitId = recent;
-        if (visitId is null)
+        var visit = new Visit
         {
-            var visit = new Visit
-            {
-                ClientProfileId = clientId, MembershipId = current.Id, VisitedAt = now, Source = VisitSource.QrScan,
-                RecordedByUserId = currentUser.Id,
-            };
-            db.Visits.Add(visit);
-            await db.SaveChangesAsync(ct);
-            visitId = visit.Id;
-        }
+            ClientProfileId = clientId, MembershipId = current.Id, VisitedAt = now, Source = VisitSource.QrScan,
+            RecordedByUserId = currentUser.Id,
+        };
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        return await AllowedAsync(client.Dto, visit.Id, current.Id, repeated: false, ct);
+    }
 
+    private async Task<CheckInResultDto> AllowedAsync(
+        CheckInClientDto client, Guid visitId, Guid? membershipId, bool repeated, CancellationToken ct)
+    {
         var dto = await db.Visits.Where(v => v.Id == visitId).Select(Projections.VisitExpr).SingleAsync(ct);
-        var (today, previous) = await VisitCountsAsync(clientId, dto.Id, ct);
-        return new CheckInResultDto(true, null, recent is not null, client.Dto, await memberships.GetAsync(current.Id, ct), dto,
-            today, previous);
+        var (today, previous) = await VisitCountsAsync(client.Id, dto.Id, ct);
+        var membership = membershipId is { } id ? await memberships.GetAsync(id, ct) : null;
+        return new CheckInResultDto(true, null, repeated, client, membership, dto, today, previous);
     }
 
     /// <summary>
@@ -121,6 +133,15 @@ public sealed class CheckInService(
         if (await db.ClientProfiles.AnyAsync(c => c.Id == clientId && c.User.Status != UserStatus.Active, ct))
             return (null, CheckInDenials.ClientBlocked);
 
+        // Checked before the membership: the second event of a pass that used the last visit on the plan is that
+        // visit, not a refusal for "no visits left".
+        var since = at - RepeatWindow;
+        var recent = await db.Visits
+            .Where(v => v.ClientProfileId == clientId && (v.Source == VisitSource.QrScan || v.Source == VisitSource.FaceTerminal)
+                        && v.VisitedAt >= since && v.VisitedAt <= at + RepeatWindow)
+            .Select(v => (Guid?)v.Id).FirstOrDefaultAsync(ct);
+        if (recent is not null) return (recent, null);
+
         var day = clock.ToClubDate(at);
         var rows = await db.Memberships
             .Where(m => m.ClientProfileId == clientId && m.Status != MembershipStatus.Cancelled && m.StartDate <= day && m.EndDate >= day)
@@ -134,13 +155,6 @@ public sealed class CheckInService(
                 : CheckInDenials.NoMembership;
             return (null, reason);
         }
-
-        var since = at - RepeatWindow;
-        var recent = await db.Visits
-            .Where(v => v.ClientProfileId == clientId && (v.Source == VisitSource.QrScan || v.Source == VisitSource.FaceTerminal)
-                        && v.VisitedAt >= since && v.VisitedAt <= at + RepeatWindow)
-            .Select(v => (Guid?)v.Id).FirstOrDefaultAsync(ct);
-        if (recent is not null) return (recent, null);
 
         var visit = new Visit { ClientProfileId = clientId, MembershipId = current.Id, VisitedAt = at, Source = VisitSource.FaceTerminal };
         db.Visits.Add(visit);

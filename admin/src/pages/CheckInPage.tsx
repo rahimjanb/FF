@@ -130,7 +130,8 @@ export function CheckInPage() {
     if (!visit || !window.confirm('Отменить отмеченный вход? Посещение будет удалено.')) return
     try {
       await api(`/api/admin/visits/${visit.id}`, { method: 'DELETE' })
-      setScans(s => s.map(x => (x === scan ? { ...x, undone: true } : x)))
+      // A repeated scan returns the same visit, so every scan of it in the list is undone together.
+      setScans(s => s.map(x => (x.result.visit?.id === visit.id ? { ...x, undone: true } : x)))
     } catch (e) { window.alert(errorMessage(e)) }
   }
 
