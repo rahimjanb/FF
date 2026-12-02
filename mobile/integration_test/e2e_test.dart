@@ -41,7 +41,7 @@ Future<void> login(WidgetTester tester, String phone, String password) async {
     await tester.enterText(find.byType(TextFormField).at(0), password);
     await tester.enterText(find.byType(TextFormField).at(1), newPassword);
     await tester.enterText(find.byType(TextFormField).at(2), newPassword);
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+    await tester.tap(find.byKey(const Key('change-password-submit')));
     await settle(tester, 4);
   }
 }

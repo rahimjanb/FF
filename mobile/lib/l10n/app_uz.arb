@@ -228,14 +228,12 @@
   "menuRules": "Klub qoidalari",
   "menuSupport": "Yordam",
   "perMonth": "/ oy",
-  "editProfile": "Profilni tahrirlash",
   "phoneStatusConfirmed": "Tasdiqlangan",
   "phoneStatusNotConfirmed": "Tasdiqlanmagan",
   "phoneChangeHintShort": "Raqam klub administratori orqali o‘zgartiriladi",
   "statVisits": "Tashriflar",
   "memberSince": "Klubda",
   "filledOf": "{filled} / {total} to‘ldirilgan",
-  "addEmail": "Email qo‘shish",
   "settings": "Sozlamalar",
   "faceIdLogin": "Face ID orqali kirish",
   "logoutAccount": "Akkauntdan chiqish",
@@ -801,5 +799,11 @@
   "summaryNoMembershipHint": "Tarifni onlayn tanlang yoki klub qabulxonasida rasmiylashtiring",
   "summaryChoosePlan": "Tarifni tanlash",
   "summaryTrends": "Trendlar",
-  "summaryWeekVisits": "Haftalik tashriflar"
+  "summaryWeekVisits": "Haftalik tashriflar",
+  "profileAdd": "Qo‘shish",
+  "profileEdit": "Tahrirlash",
+  "profileSupportSoon": "Klub yordam xizmati bilan aloqa tez orada ilovada paydo bo‘ladi",
+  "profileRulesSoon": "Klub qoidalari tez orada ilovada paydo bo‘ladi",
+  "profileNotificationsEmptyHint": "Bu yerda murabbiylar javoblari, yangi mashg‘ulotlar va abonement yangiliklari paydo bo‘ladi",
+  "profileUnread": "O‘qilmagan"
 }

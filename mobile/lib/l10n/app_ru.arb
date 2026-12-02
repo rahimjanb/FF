@@ -423,7 +423,6 @@
   "menuRules": "Правила клуба",
   "menuSupport": "Поддержка",
   "perMonth": "/ мес",
-  "editProfile": "Редактировать профиль",
   "phoneStatusConfirmed": "Подтверждён",
   "phoneStatusNotConfirmed": "Не подтверждён",
   "phoneChangeHintShort": "Номер меняется через администратора клуба",
@@ -440,7 +439,6 @@
       }
     }
   },
-  "addEmail": "Добавить email",
   "settings": "Настройки",
   "faceIdLogin": "Вход по Face ID",
   "logoutAccount": "Выйти из аккаунта",
@@ -1191,5 +1189,11 @@
   "summaryNoMembershipHint": "Выберите тариф онлайн или оформите на ресепшене клуба",
   "summaryChoosePlan": "Выбрать тариф",
   "summaryTrends": "Тренды",
-  "summaryWeekVisits": "Посещения за неделю"
+  "summaryWeekVisits": "Посещения за неделю",
+  "profileAdd": "Добавить",
+  "profileEdit": "Редактировать",
+  "profileSupportSoon": "Связь с поддержкой клуба скоро появится в приложении",
+  "profileRulesSoon": "Правила клуба скоро появятся в приложении",
+  "profileNotificationsEmptyHint": "Здесь появятся ответы тренеров, новые тренировки и новости абонемента",
+  "profileUnread": "Не прочитано"
 }

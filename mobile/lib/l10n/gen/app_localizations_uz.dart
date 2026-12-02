@@ -776,9 +776,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get perMonth => '/ oy';
 
   @override
-  String get editProfile => 'Profilni tahrirlash';
-
-  @override
   String get phoneStatusConfirmed => 'Tasdiqlangan';
 
   @override
@@ -798,9 +795,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String filledOf(int filled, int total) {
     return '$filled / $total to‘ldirilgan';
   }
-
-  @override
-  String get addEmail => 'Email qo‘shish';
 
   @override
   String get settings => 'Sozlamalar';
@@ -2700,4 +2694,25 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get summaryWeekVisits => 'Haftalik tashriflar';
+
+  @override
+  String get profileAdd => 'Qo‘shish';
+
+  @override
+  String get profileEdit => 'Tahrirlash';
+
+  @override
+  String get profileSupportSoon =>
+      'Klub yordam xizmati bilan aloqa tez orada ilovada paydo bo‘ladi';
+
+  @override
+  String get profileRulesSoon =>
+      'Klub qoidalari tez orada ilovada paydo bo‘ladi';
+
+  @override
+  String get profileNotificationsEmptyHint =>
+      'Bu yerda murabbiylar javoblari, yangi mashg‘ulotlar va abonement yangiliklari paydo bo‘ladi';
+
+  @override
+  String get profileUnread => 'O‘qilmagan';
 }

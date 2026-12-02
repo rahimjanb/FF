@@ -807,9 +807,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get perMonth => '/ мес';
 
   @override
-  String get editProfile => 'Редактировать профиль';
-
-  @override
   String get phoneStatusConfirmed => 'Подтверждён';
 
   @override
@@ -829,9 +826,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String filledOf(int filled, int total) {
     return '$filled из $total заполнено';
   }
-
-  @override
-  String get addEmail => 'Добавить email';
 
   @override
   String get settings => 'Настройки';
@@ -2763,4 +2757,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get summaryWeekVisits => 'Посещения за неделю';
+
+  @override
+  String get profileAdd => 'Добавить';
+
+  @override
+  String get profileEdit => 'Редактировать';
+
+  @override
+  String get profileSupportSoon =>
+      'Связь с поддержкой клуба скоро появится в приложении';
+
+  @override
+  String get profileRulesSoon => 'Правила клуба скоро появятся в приложении';
+
+  @override
+  String get profileNotificationsEmptyHint =>
+      'Здесь появятся ответы тренеров, новые тренировки и новости абонемента';
+
+  @override
+  String get profileUnread => 'Не прочитано';
 }

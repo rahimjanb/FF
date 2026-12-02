@@ -1466,12 +1466,6 @@ abstract class AppLocalizations {
   /// **'/ мес'**
   String get perMonth;
 
-  /// No description provided for @editProfile.
-  ///
-  /// In ru, this message translates to:
-  /// **'Редактировать профиль'**
-  String get editProfile;
-
   /// No description provided for @phoneStatusConfirmed.
   ///
   /// In ru, this message translates to:
@@ -1507,12 +1501,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{filled} из {total} заполнено'**
   String filledOf(int filled, int total);
-
-  /// No description provided for @addEmail.
-  ///
-  /// In ru, this message translates to:
-  /// **'Добавить email'**
-  String get addEmail;
 
   /// No description provided for @settings.
   ///
@@ -4909,6 +4897,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Посещения за неделю'**
   String get summaryWeekVisits;
+
+  /// No description provided for @profileAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get profileAdd;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get profileEdit;
+
+  /// No description provided for @profileSupportSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь с поддержкой клуба скоро появится в приложении'**
+  String get profileSupportSoon;
+
+  /// No description provided for @profileRulesSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Правила клуба скоро появятся в приложении'**
+  String get profileRulesSoon;
+
+  /// No description provided for @profileNotificationsEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся ответы тренеров, новые тренировки и новости абонемента'**
+  String get profileNotificationsEmptyHint;
+
+  /// No description provided for @profileUnread.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не прочитано'**
+  String get profileUnread;
 }
 
 class _AppLocalizationsDelegate

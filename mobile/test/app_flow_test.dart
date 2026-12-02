@@ -108,16 +108,16 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'Secret123');
     await tester.enterText(find.byType(TextFormField).at(1), 'Secret123');
     await tester.enterText(find.byType(TextFormField).at(2), 'Secret123');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Сохранить'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+    await tester.ensureVisible(find.byKey(const Key('change-password-submit')));
+    await tester.tap(find.byKey(const Key('change-password-submit')));
     await tester.pumpAndSettle();
     expect(find.text('Новый пароль должен отличаться от текущего'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).at(1), 'MyOwn12345');
     await tester.enterText(find.byType(TextFormField).at(2), 'MyOwn12345');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Сохранить'));
+    await tester.ensureVisible(find.byKey(const Key('change-password-submit')));
     await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+      await tester.tap(find.byKey(const Key('change-password-submit')));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
