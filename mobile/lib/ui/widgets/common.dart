@@ -155,10 +155,6 @@ String errorText(AppLocalizations t, Object error) {
     'freeze_exists' => t.errorFreezeExists,
     'freeze_in_past' => t.errorFreezeInPast,
     'freeze_outside_membership' => t.errorFreezeOutside,
-    // The screen was open while staff changed the plan or the membership.
-    'plan_inactive' => t.errorPlanInactive,
-    'membership_not_active' || 'membership_expired' => t.errorMembershipNotActive,
-    'not_frozen' => t.errorNotFrozen,
     'trainer_assigned' => t.errorTrainerAssigned,
     'face_consent_required' => t.faceConsentRequired,
     'face_invalid_format' => t.errorFaceFormat,
@@ -168,8 +164,8 @@ String errorText(AppLocalizations t, Object error) {
     'ai_not_configured' => t.errAiNotConfigured,
     'ai_consent_required' => t.errAiConsentRequired,
     'ai_unavailable' => t.errAiUnavailable,
-    // The API's own request limit (e.g. 6 AI requests a minute) reads the same to the client.
-    'ai_rate_limited' || 'too_many_requests' => t.errAiRateLimited,
+    // The API's own request limit (too_many_requests, e.g. 6 AI requests a minute) is explained above.
+    'ai_rate_limited' => t.errAiRateLimited,
     'ai_quota_exceeded' => t.errAiQuotaExceeded,
     'ai_budget_exceeded' => t.errAiBudgetExceeded,
     'ai_invalid_response' => t.errAiInvalidResponse,

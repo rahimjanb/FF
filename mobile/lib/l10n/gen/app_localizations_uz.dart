@@ -140,16 +140,6 @@ class AppLocalizationsUz extends AppLocalizations {
       'So‘rovlar juda ko‘p. Bir daqiqa kutib, qaytadan urinib ko‘ring.';
 
   @override
-  String get errorPlanInactive =>
-      'Bu tarif endi sotilmaydi. Boshqasini tanlang.';
-
-  @override
-  String get errorMembershipNotActive => 'Abonement endi faol emas';
-
-  @override
-  String get errorNotFrozen => 'Abonement hozir muzlatilmagan';
-
-  @override
   String get retry => 'Qaytadan';
 
   @override
@@ -579,7 +569,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'Avval vaqtinchalik parolni o‘zgartiring';
 
   @override
-  String get sessionEnded => 'Seans tugadi. Qaytadan kiring.';
+  String get sessionEnded => 'O‘tdi';
 
   @override
   String get workoutsNoTrainerHint =>
@@ -1460,6 +1450,9 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get accountDeleted => 'Akkaunt o‘chirildi';
+
+  @override
+  String get authSessionExpired => 'Seans tugadi. Qaytadan kiring.';
 
   @override
   String get privacyPolicy => 'Maxfiylik siyosati';

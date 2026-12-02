@@ -266,7 +266,7 @@ void main() {
       // The API's rate limiter answers 429 too_many_requests (6 AI requests a minute); was: «Что-то пошло не так».
       await pumpHub(tester, setup: (n) => n.analyzeError = problemResponse(429, 'too_many_requests'));
       await scanPlov(tester);
-      expect(find.text('Слишком много запросов подряд. Подождите минуту.'), findsOneWidget);
+      expect(find.text('Слишком много запросов. Подождите минуту и попробуйте снова.'), findsOneWidget);
     });
 
     testWidgets('AI not connected in the club: no broken photo buttons, barcode and manual entry stay', (tester) async {

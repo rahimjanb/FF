@@ -61,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           SnackBar(
             key: const Key('session-ended'),
             behavior: SnackBarBehavior.floating,
-            content: Text(AppLocalizations.of(context).sessionEnded),
+            content: Text(AppLocalizations.of(context).authSessionExpired),
           ),
         );
     });

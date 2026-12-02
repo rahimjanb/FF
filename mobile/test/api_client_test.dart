@@ -72,7 +72,7 @@ void main() {
   });
 
   for (final failure in ['unreachable', '429', '503']) {
-    test('refresh failing with $failure keeps the session and reports a network error', () async {
+    test('refresh failing with $failure keeps the session and reports a temporary error', () async {
       await AuthRepository(api).login('+998901234567', 'Secret123');
       backend.expireNextAccess = true;
       if (failure == 'unreachable') {
@@ -84,7 +84,8 @@ void main() {
       api.onSessionExpired = () => expired = true;
       await expectLater(
         ClientRepository(api).dashboard(),
-        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'network')),
+        // No connection reads as a network error, 429 and 5xx keep their own codes; all of them are temporary.
+        throwsA(isA<ApiException>().having((e) => e.isTransient, 'isTransient', isTrue)),
       );
       expect(expired, isFalse);
       expect(await tokens.refreshToken(), 'refresh-1');

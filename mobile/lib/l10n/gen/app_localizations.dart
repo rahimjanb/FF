@@ -344,24 +344,6 @@ abstract class AppLocalizations {
   /// **'Слишком много запросов. Подождите минуту и попробуйте снова.'**
   String get errorTooManyRequests;
 
-  /// No description provided for @errorPlanInactive.
-  ///
-  /// In ru, this message translates to:
-  /// **'Этот тариф больше не продаётся. Выберите другой.'**
-  String get errorPlanInactive;
-
-  /// No description provided for @errorMembershipNotActive.
-  ///
-  /// In ru, this message translates to:
-  /// **'Абонемент уже не активен'**
-  String get errorMembershipNotActive;
-
-  /// No description provided for @errorNotFrozen.
-  ///
-  /// In ru, this message translates to:
-  /// **'Абонемент сейчас не заморожен'**
-  String get errorNotFrozen;
-
   /// No description provided for @retry.
   ///
   /// In ru, this message translates to:
@@ -1127,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionEnded.
   ///
   /// In ru, this message translates to:
-  /// **'Сеанс завершён. Войдите снова.'**
+  /// **'Прошла'**
   String get sessionEnded;
 
   /// No description provided for @workoutsNoTrainerHint.
@@ -2659,6 +2641,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Аккаунт удалён'**
   String get accountDeleted;
+
+  /// No description provided for @authSessionExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сеанс завершён. Войдите снова.'**
+  String get authSessionExpired;
 
   /// No description provided for @privacyPolicy.
   ///
