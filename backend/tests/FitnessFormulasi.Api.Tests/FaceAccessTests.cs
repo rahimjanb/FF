@@ -106,6 +106,71 @@ public class FaceAccessRulesTests
     }
 }
 
+/// <summary>How <see cref="HikvisionTerminal"/> reads the device's answers, without a database.</summary>
+public class HikvisionTerminalAnswerTests
+{
+    private sealed class Device(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        public List<string> Requests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Requests.Add($"{request.Method} {request.RequestUri!.AbsolutePath}");
+            return Task.FromResult(answer(request));
+        }
+    }
+
+    private static HikvisionTerminal Terminal(Device device) => new(new HttpClient(device) { BaseAddress = new Uri("http://10.0.0.9") });
+
+    private static HttpResponseMessage Answer(HttpStatusCode status, string body, string type) =>
+        new(status) { Content = new StringContent(body, Encoding.UTF8, type) };
+
+    /// <summary>ISAPI "Invalid Operation" (statusCode 4), which the devices send with HTTP 403.</summary>
+    private static HttpResponseMessage InvalidOperation(string sub, bool xml = false) => xml
+        ? Answer(HttpStatusCode.Forbidden, $"""<?xml version="1.0" encoding="UTF-8"?><ResponseStatus version="2.0" xmlns="http://www.isapi.org/ver20/XMLSchema"><statusCode>4</statusCode><statusString>Invalid Operation</statusString><subStatusCode>{sub}</subStatusCode></ResponseStatus>""", "application/xml")
+        : Answer(HttpStatusCode.Forbidden, $$"""{"statusCode":4,"statusString":"Invalid Operation","subStatusCode":"{{sub}}","errorCode":1073741825,"errorMsg":"{{sub}}"}""", "application/json");
+
+    private static HttpResponseMessage Ok(HttpRequestMessage request) => request.RequestUri!.AbsolutePath == "/ISAPI/System/deviceInfo"
+        ? Answer(HttpStatusCode.OK, """<DeviceInfo xmlns="http://www.isapi.org/ver20/XMLSchema"><model>DS-K1T343MFWX</model><firmwareVersion>V3.15.0</firmwareVersion></DeviceInfo>""", "application/xml")
+        : Answer(HttpStatusCode.OK, """{"statusCode":1,"statusString":"OK","subStatusCode":"ok"}""", "application/json");
+
+    [Fact]
+    public async Task A_call_the_firmware_does_not_have_answered_with_403_falls_back_to_the_older_call()
+    {
+        var device = new Device(r => r.RequestUri!.AbsolutePath switch
+        {
+            "/ISAPI/Intelligent/FDLib/FDSetUp" => InvalidOperation("notSupport"),
+            "/ISAPI/AccessControl/UserInfo/Search" => Answer(HttpStatusCode.OK, """{"UserInfoSearch":{"numOfMatches":1}}""", "application/json"),
+            "/ISAPI/AccessControl/UserInfo/Delete" => InvalidOperation("notSupport"),
+            "/ISAPI/System/time" => InvalidOperation("notSupport", xml: true),
+            _ => Ok(r),
+        });
+        using var terminal = Terminal(device);
+
+        await terminal.SetFaceAsync("1001", FaceAccessTests.Jpeg(), CancellationToken.None);
+        Assert.Contains("POST /ISAPI/Intelligent/FDLib/FaceDataRecord", device.Requests);
+
+        await terminal.DeleteUserAsync("1001", CancellationToken.None);
+        Assert.Contains("PUT /ISAPI/AccessControl/UserInfoDetail/Delete", device.Requests);
+
+        // A firmware without the clock call still passes the connection check.
+        var info = await terminal.GetInfoAsync(CancellationToken.None);
+        Assert.Equal(("DS-K1T343MFWX", "V3.15.0", (DateTimeOffset?)null), (info.Model, info.Firmware, info.LocalTime));
+    }
+
+    [Fact]
+    public async Task A_403_without_not_supported_is_a_missing_permission()
+    {
+        foreach (var answer in new[] { InvalidOperation("lowPrivilege"), InvalidOperation("lowPrivilege", xml: true), new HttpResponseMessage(HttpStatusCode.Forbidden) })
+        {
+            using var terminal = Terminal(new Device(_ => answer));
+            var e = await Assert.ThrowsAsync<IsapiException>(() => terminal.GetInfoAsync(CancellationToken.None));
+            Assert.Equal(IsapiFailure.Unauthorized, e.Failure);
+            Assert.Contains("permission", e.Message);
+        }
+    }
+}
+
 /// <summary>
 /// Face entry end to end: the client's photo goes to the terminal with the membership dates, passes become visits,
 /// and the terminal follows freezes, visit limits and deleted photos.

@@ -204,9 +204,7 @@ public sealed partial class HikvisionTerminal(HttpClient http) : IDisposable
     private async Task<JsonNode?> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var text = await SendForTextAsync(request, ct);
-        JsonNode? json = null;
-        try { json = JsonNode.Parse(text); }
-        catch (JsonException) { }
+        var json = TryParseJson(text);
         var (code, sub, message) = Status(text, json);
         if (code is null or 1) return json;
         if (IsNotSupported(sub)) throw new IsapiException(IsapiFailure.NotSupported, $"Not supported: {sub}");
@@ -227,6 +225,10 @@ public sealed partial class HikvisionTerminal(HttpClient http) : IDisposable
             {
                 case HttpStatusCode.Unauthorized:
                     throw new IsapiException(IsapiFailure.Unauthorized, "Wrong login or password, or the account is locked on the device.");
+                // ISAPI answers "Invalid Operation" (statusCode 4) with 403: for a missing permission (lowPrivilege) and
+                // also for a call this firmware does not have (notSupport), which the callers fall back from.
+                case HttpStatusCode.Forbidden when IsNotSupported(Status(text, TryParseJson(text)).Sub):
+                    throw new IsapiException(IsapiFailure.NotSupported, $"Not supported: {request.Method} {request.RequestUri}");
                 case HttpStatusCode.Forbidden:
                     throw new IsapiException(IsapiFailure.Unauthorized, "The device account has no permission for this.");
                 case HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented:
@@ -238,6 +240,12 @@ public sealed partial class HikvisionTerminal(HttpClient http) : IDisposable
                 throw new IsapiException(IsapiFailure.Rejected, $"HTTP {(int)response.StatusCode}");
             return text;
         }
+    }
+
+    private static JsonNode? TryParseJson(string text)
+    {
+        try { return JsonNode.Parse(text); }
+        catch (JsonException) { return null; }
     }
 
     /// <summary>ResponseStatus comes as JSON for <c>format=json</c> calls, as XML otherwise and in some errors.</summary>
