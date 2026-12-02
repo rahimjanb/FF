@@ -86,7 +86,7 @@ class _TrainerProfileFormState extends State<_TrainerProfileForm> {
                     Text(p.fullName, style: Theme.of(context).textTheme.titleLarge),
                     Text(Fmt.phone(p.phone), style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 6),
-                    StatusPill(t.clientsCount(p.clientsCount), color: AppColors.blue),
+                    StatusPill(t.clientsCount(p.clientsCount), color: AF.stand),
                   ],
                 ),
               ),
@@ -136,8 +136,8 @@ class _TrainerProfileFormState extends State<_TrainerProfileForm> {
         OutlinedButton.icon(
           key: const Key('profile-logout'),
           onPressed: () => confirmLogout(context),
-          icon: const Icon(Icons.logout_rounded, color: AppColors.red),
-          label: Text(t.logout, style: const TextStyle(color: AppColors.red)),
+          icon: const Icon(Icons.logout_rounded, color: AF.danger),
+          label: Text(t.logout, style: const TextStyle(color: AF.danger)),
         ),
       ],
     );

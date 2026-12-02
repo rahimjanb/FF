@@ -7,7 +7,7 @@ import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'food_search_sheet.dart';
 import 'nutrition_format.dart';
 import 'nutrition_widgets.dart';
@@ -73,7 +73,7 @@ class _ProductScreenState extends State<ProductScreen> {
       listKey: const Key('product-screen'),
       title: p.localName(lang),
       subtitle: p.brand,
-      bottom: GradientPillButton(
+      bottom: PrimaryButton(
         key: const Key('product-add'),
         label: t.addToDiary,
         icon: Icons.add_rounded,
@@ -82,9 +82,8 @@ class _ProductScreenState extends State<ProductScreen> {
         onPressed: _add,
       ),
       children: [
-        GlassCard(
-          radius: Brand.radiusHero,
-          glow: true,
+        AfCard(
+          radius: AF.radiusHero,
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,17 +98,17 @@ class _ProductScreenState extends State<ProductScreen> {
                         p.barcode!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Brand.textTertiary, fontSize: 12),
+                        style: TextStyle(color: AF.textTertiary, fontSize: 12),
                       ),
                     ),
                   ],
                 ],
               ),
               const SizedBox(height: 12),
-              Text(p.per100Ml ? t.per100Ml : t.per100g, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+              Text(p.per100Ml ? t.per100Ml : t.per100g, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
               Text(
                 '${fmt.kcalExact(p.per100.kcal)} ${t.unitKcal}',
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 30, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: AF.text, fontSize: 30, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 14),
               NutrientGrid(values: p.per100),
@@ -120,7 +119,7 @@ class _ProductScreenState extends State<ProductScreen> {
                     if (p.servingGrams != null) '${t.servingSize}: ${fmt.kcalExact(p.servingGrams!)} $unit',
                     if (p.packageGrams != null) '${t.packageSize}: ${fmt.kcalExact(p.packageGrams!)} $unit',
                   ].join(' · '),
-                  style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                  style: TextStyle(color: AF.textSecondary, fontSize: 13),
                 ),
               ],
             ],
@@ -128,36 +127,36 @@ class _ProductScreenState extends State<ProductScreen> {
         ),
         if (p.allergens.isNotEmpty || p.ingredientsText != null) ...[
           const SizedBox(height: 12),
-          GlassCard(
+          AfCard(
             radius: 20,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (p.allergens.isNotEmpty) ...[
-                  Text(t.allergensStated, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+                  Text(t.allergensStated, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
                     children: [
                       for (final a in p.allergens)
-                        SoftTag(allergenLabel(t, a), color: Brand.redText, icon: Icons.warning_amber_rounded),
+                        SoftTag(allergenLabel(t, a), color: AF.danger, icon: Icons.warning_amber_rounded),
                     ],
                   ),
                 ],
                 if (p.ingredientsText != null) ...[
                   if (p.allergens.isNotEmpty) const SizedBox(height: 12),
-                  Text(t.composition, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+                  Text(t.composition, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
                   const SizedBox(height: 4),
-                  Text(p.ingredientsText!, style: const TextStyle(color: Brand.textPrimary, fontSize: 13, height: 1.35)),
+                  Text(p.ingredientsText!, style: const TextStyle(color: AF.text, fontSize: 13, height: 1.35)),
                 ],
               ],
             ),
           ),
         ],
-        const SizedBox(height: Brand.sectionGap),
-        GlassSectionHeader(t.howMuchEaten),
-        GlassCard(
+        const SizedBox(height: AF.gap),
+        SectionHeader(t.howMuchEaten),
+        AfCard(
           key: const Key('product-grams'),
           radius: 20,
           onTap: _editGrams,
@@ -169,23 +168,23 @@ class _ProductScreenState extends State<ProductScreen> {
                   children: [
                     Text(
                       '${fmt.kcalExact(_grams)} $unit',
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${fmt.kcal(portion.kcal)} ${t.unitKcal} · ${t.proteinShort} ${fmt.macro(portion.protein)} · '
                       '${t.fatShort} ${fmt.macro(portion.fat)} · ${t.carbsShort} ${fmt.macro(portion.carbs)}',
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                      style: TextStyle(color: AF.textSecondary, fontSize: 13),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.edit_outlined, color: Brand.textSecondary, size: 20),
+              Icon(Icons.edit_outlined, color: AF.textSecondary, size: 20),
             ],
           ),
         ),
-        const SizedBox(height: Brand.sectionGap),
-        GlassSectionHeader(t.mealTypeTitle),
+        const SizedBox(height: AF.gap),
+        SectionHeader(t.mealTypeTitle),
         MealTypeSelector(value: _meal, onChanged: (m) => setState(() => _meal = m)),
       ],
     );

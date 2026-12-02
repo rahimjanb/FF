@@ -9,7 +9,7 @@ import 'package:fitness_formulasi/state/login_history.dart';
 import 'package:fitness_formulasi/state/session.dart';
 import 'package:fitness_formulasi/ui/auth/login_screen.dart';
 import 'package:fitness_formulasi/ui/auth/register_screen.dart';
-import 'package:fitness_formulasi/ui/widgets/glass.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -50,7 +50,7 @@ Future<FakeBackend> pumpLogin(WidgetTester tester, {Size size = const Size(1179,
 
 String fieldText(WidgetTester tester, Key key) => tester.widget<TextField>(find.byKey(key)).controller!.text;
 
-bool submitEnabled(WidgetTester tester) => tester.widget<GradientPillButton>(find.byKey(_submit)).onPressed != null;
+bool submitEnabled(WidgetTester tester) => tester.widget<PrimaryButton>(find.byKey(_submit)).onPressed != null;
 
 void main() {
   setUp(() {

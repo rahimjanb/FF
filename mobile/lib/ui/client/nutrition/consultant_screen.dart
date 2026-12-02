@@ -8,7 +8,7 @@ import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'ai_consent.dart';
 import 'nutrition_format.dart';
 
@@ -94,16 +94,16 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
       t.askCompare,
     ];
     return Scaffold(
-      backgroundColor: Brand.background,
-      body: GlassBackground(
+      backgroundColor: AF.bg,
+      body: AfBackground(
         child: SafeArea(
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, 8),
+                padding: const EdgeInsets.fromLTRB(AF.side, 8, AF.side, 8),
                 child: Row(
                   children: [
-                    GlassCircleButton(
+                    AfCircleButton(
                       icon: Icons.arrow_back_ios_new_rounded,
                       iconSize: 18,
                       tooltip: t.back,
@@ -116,9 +116,9 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
                         children: [
                           Text(
                             t.consultantTitle,
-                            style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                            style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
                           ),
-                          Text(t.consultantSubtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+                          Text(t.consultantSubtitle, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
                         ],
                       ),
                     ),
@@ -129,19 +129,19 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
                 child: ListView(
                   key: const Key('consultant-chat'),
                   controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, 12),
+                  padding: const EdgeInsets.fromLTRB(AF.side, 8, AF.side, 12),
                   children: [
                     if (_messages.isEmpty) ...[
-                      GlassCard(
+                      AfCard(
                         radius: 20,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.forum_rounded, color: Brand.clock),
+                            const Icon(Icons.forum_rounded, color: AF.stand),
                             const SizedBox(height: 10),
-                            Text(t.consultantIntro, style: const TextStyle(color: Brand.textPrimary, fontSize: 14, height: 1.4)),
+                            Text(t.consultantIntro, style: const TextStyle(color: AF.text, fontSize: 14, height: 1.4)),
                             const SizedBox(height: 8),
-                            Text(t.notMedicalAdvice, style: TextStyle(color: Brand.textTertiary, fontSize: 11)),
+                            Text(t.notMedicalAdvice, style: TextStyle(color: AF.textTertiary, fontSize: 11)),
                           ],
                         ),
                       ),
@@ -154,9 +154,9 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
                             ActionChip(
                               key: Key('suggestion-$i'),
                               label: Text(suggestions[i]),
-                              labelStyle: const TextStyle(color: Brand.textPrimary, fontSize: 13),
+                              labelStyle: const TextStyle(color: AF.text, fontSize: 13),
                               backgroundColor: Colors.white.withValues(alpha: 0.06),
-                              side: BorderSide(color: Brand.glassStroke),
+                              side: BorderSide(color: AF.sep),
                               shape: const StadiumBorder(),
                               onPressed: () => _send(suggestions[i]),
                             ),
@@ -174,7 +174,7 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
                             Text(
                               errorText(t, _error!),
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: Brand.redText, fontSize: 13),
+                              style: const TextStyle(color: AF.danger, fontSize: 13),
                             ),
                             TextButton(onPressed: _ask, child: Text(t.retry)),
                           ],
@@ -185,12 +185,12 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  Brand.sidePadding,
+                  AF.side,
                   4,
-                  Brand.sidePadding,
+                  AF.side,
                   MediaQuery.viewInsetsOf(context).bottom > 0 ? 8 : 12,
                 ),
-                child: GlassCard(
+                child: AfCard(
                   radius: 26,
                   padding: const EdgeInsets.fromLTRB(16, 2, 4, 2),
                   child: Row(
@@ -204,7 +204,7 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
                           maxLength: 2000,
                           textInputAction: TextInputAction.send,
                           onSubmitted: (_) => _send(),
-                          style: const TextStyle(color: Brand.textPrimary),
+                          style: const TextStyle(color: AF.text),
                           decoration: InputDecoration(
                             hintText: t.consultantHintInput,
                             filled: false,
@@ -219,7 +219,7 @@ class _ConsultantScreenState extends State<ConsultantScreen> {
                         key: const Key('consultant-send'),
                         tooltip: t.send,
                         onPressed: _busy ? null : _send,
-                        icon: const Icon(Icons.arrow_upward_rounded, color: Brand.accent),
+                        icon: const Icon(Icons.arrow_upward_rounded, color: AF.exercise),
                       ),
                     ],
                   ),
@@ -253,7 +253,7 @@ class _Bubble extends StatelessWidget {
               if (user)
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: Brand.buttonGradient,
+                    color: AF.exercise,
                     borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(18),
                       topRight: Radius.circular(18),
@@ -267,12 +267,12 @@ class _Bubble extends StatelessWidget {
                   ),
                 )
               else
-                GlassCard(
+                AfCard(
                   radius: 18,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   child: SelectableText(
                     message.text,
-                    style: const TextStyle(color: Brand.textPrimary, fontSize: 15, height: 1.4),
+                    style: const TextStyle(color: AF.text, fontSize: 15, height: 1.4),
                   ),
                 ),
               if (!user && message.dataUsed.isNotEmpty)
@@ -280,7 +280,7 @@ class _Bubble extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4, left: 6),
                   child: Text(
                     t.basedOn(message.dataUsed.map((d) => dataUsedLabel(t, d)).join(', ')),
-                    style: TextStyle(color: Brand.textTertiary, fontSize: 11),
+                    style: TextStyle(color: AF.textTertiary, fontSize: 11),
                   ),
                 ),
             ],
@@ -314,7 +314,7 @@ class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
     alignment: Alignment.centerLeft,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: GlassCard(
+      child: AfCard(
         radius: 18,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Semantics(
@@ -331,7 +331,7 @@ class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
                     child: Container(
                       width: 7,
                       height: 7,
-                      decoration: const BoxDecoration(color: Brand.clock, shape: BoxShape.circle),
+                      decoration: const BoxDecoration(color: AF.stand, shape: BoxShape.circle),
                     ),
                   ),
                 ],

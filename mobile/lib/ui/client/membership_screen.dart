@@ -8,7 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../formatters.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 import '../widgets/membership_view.dart';
 import 'face_access_screen.dart';
 import 'qr_pass_sheet.dart';
@@ -61,7 +61,7 @@ class MembershipScreen extends StatelessWidget {
       );
     }
 
-    return GlassBackground(
+    return AfBackground(
       child: SafeArea(
         bottom: false,
         child: AsyncView<_MembershipData>(
@@ -79,7 +79,7 @@ class MembershipScreen extends StatelessWidget {
             final shown =
                 d.memberships.where((m) => inEffect.contains(m.effectiveStatus)).firstOrNull ?? upcoming.firstOrNull;
             return RefreshIndicator(
-              color: Brand.accent,
+              color: AF.exercise,
               onRefresh: reload,
               child: shown == null
                   ? _PlansView(plans: d.plans, pending: d.pending, rejected: d.recentlyRejected, reload: reload)
@@ -101,7 +101,7 @@ class MembershipScreen extends StatelessWidget {
 }
 
 /// Bottom padding that keeps the last block above the floating tab bar.
-double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + Brand.tabBarReserve + 8;
+double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + AF.tabBarReserve + 8;
 
 void _snack(BuildContext context, String text) {
   final messenger = ScaffoldMessenger.of(context);
@@ -160,17 +160,17 @@ class _PendingRequestCardState extends State<_PendingRequestCard> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final r = widget.request;
-    return GlassCard(
+    return AfCard(
       key: const Key('pending-membership-request'),
       radius: 20,
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-      borderColor: Brand.warning.withValues(alpha: 0.35),
+      borderColor: AF.warning.withValues(alpha: 0.35),
       child: Row(
         children: [
-          const IconPlate(
+          const IconBadge(
             icon: Icons.hourglass_top_rounded,
-            color: Brand.warning,
-            iconColor: Brand.warningIcon,
+            color: AF.warning,
+            iconColor: AF.warning,
             size: 38,
           ),
           const SizedBox(width: 12),
@@ -182,17 +182,17 @@ class _PendingRequestCardState extends State<_PendingRequestCard> {
                   '${_requestKindText(t, r.kind)} «${r.plan.name}»',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text(t.pendingPayAtDesk, style: const TextStyle(color: Brand.warningText, fontSize: 12)),
+                Text(t.pendingPayAtDesk, style: const TextStyle(color: AF.warning, fontSize: 12)),
               ],
             ),
           ),
           TextButton(
             key: const Key('cancel-membership-request'),
             onPressed: _busy ? null : _cancel,
-            style: TextButton.styleFrom(foregroundColor: Brand.textSecondary, minimumSize: const Size(44, 44)),
+            style: TextButton.styleFrom(foregroundColor: AF.textSecondary, minimumSize: const Size(44, 44)),
             child: Text(t.cancel),
           ),
         ],
@@ -210,15 +210,15 @@ class _RejectedRequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final comment = request.responseComment?.trim();
-    return GlassCard(
+    return AfCard(
       key: const Key('rejected-membership-request'),
       radius: 20,
       padding: const EdgeInsets.all(14),
-      borderColor: Brand.red.withValues(alpha: 0.35),
+      borderColor: AF.danger.withValues(alpha: 0.35),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const IconPlate(icon: Icons.block_rounded, color: Brand.red, iconColor: Brand.redText, size: 38),
+          const IconBadge(icon: Icons.block_rounded, color: AF.danger, iconColor: AF.danger, size: 38),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -226,14 +226,14 @@ class _RejectedRequestCard extends StatelessWidget {
               children: [
                 Text(
                   t.membershipRequestRejectedTitle(request.plan.name),
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   comment == null || comment.isEmpty
                       ? t.membershipRequestRejectedHint
                       : t.membershipRequestRejectedReason(comment),
-                  style: TextStyle(color: Brand.textSecondary, fontSize: 12, height: 1.3),
+                  style: TextStyle(color: AF.textSecondary, fontSize: 12, height: 1.3),
                 ),
               ],
             ),
@@ -260,7 +260,7 @@ class _Header extends StatelessWidget {
             Text(
               AppLocalizations.of(context).membership,
               style: const TextStyle(
-                color: Brand.textPrimary,
+                color: AF.text,
                 fontSize: 30,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.6,
@@ -268,7 +268,7 @@ class _Header extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(subtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
+            Text(subtitle, style: TextStyle(color: AF.textSecondary, fontSize: 14)),
           ],
         ),
       ),
@@ -338,23 +338,23 @@ class _PlansViewState extends State<_PlansView> {
     final selected = _selected;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+      padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
       children: [
         _Header(
           subtitle: t.membershipPlansSubtitle,
-          button: GlassCircleButton(
+          button: AfCircleButton(
             icon: Icons.info_outline_rounded,
             tooltip: t.plansInfo,
-            onTap: () => showGlassSheet<void>(context, builder: (_) => _InfoSheet(text: t.plansInfoText)),
+            onTap: () => showAfSheet<void>(context, builder: (_) => _InfoSheet(text: t.plansInfoText)),
           ),
         ),
-        const SizedBox(height: Brand.sectionGap),
-        GlassCard(
+        const SizedBox(height: AF.gap),
+        AfCard(
           radius: 18,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              const IconPlate(icon: Icons.credit_card_rounded, color: Brand.red, iconColor: Brand.redText, size: 36),
+              const IconBadge(icon: Icons.credit_card_rounded, color: AF.danger, iconColor: AF.danger, size: 36),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -362,10 +362,10 @@ class _PlansViewState extends State<_PlansView> {
                   children: [
                     Text(
                       t.noMembership,
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
-                    Text(t.noMembershipHint, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+                    Text(t.noMembershipHint, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
                   ],
                 ),
               ),
@@ -381,22 +381,22 @@ class _PlansViewState extends State<_PlansView> {
         ],
         if (widget.plans.isEmpty) ...[
           const SizedBox(height: 16),
-          GlassCard(
+          AfCard(
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                Icon(Icons.price_change_outlined, color: Brand.textTertiary, size: 32),
+                Icon(Icons.price_change_outlined, color: AF.textTertiary, size: 32),
                 const SizedBox(height: 10),
                 Text(
                   t.noPlansTitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   t.noPlansHint,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Brand.textSecondary),
+                  style: TextStyle(color: AF.textSecondary),
                 ),
               ],
             ),
@@ -404,7 +404,7 @@ class _PlansViewState extends State<_PlansView> {
         ] else ...[
           if (_durations.length > 1) ...[
             const SizedBox(height: 16),
-            GlassSegmentedControl(
+            Segmented(
               index: _durationIndex,
               onChanged: (i) => setState(() => _durationDays = _durations[i]),
               segments: [for (final days in _durations) _periodShort(t, days)],
@@ -443,14 +443,14 @@ class _InfoSheet extends StatelessWidget {
       children: [
         Text(
           t.plansInfo,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
-        Text(text, style: TextStyle(color: Brand.textSecondary, fontSize: 15, height: 1.4)),
+        Text(text, style: TextStyle(color: AF.textSecondary, fontSize: 15, height: 1.4)),
         const SizedBox(height: 20),
         SizedBox(
           width: double.infinity,
-          child: GradientPillButton(label: t.close, onPressed: () => Navigator.of(context).pop()),
+          child: PrimaryButton(label: t.close, onPressed: () => Navigator.of(context).pop()),
         ),
       ],
     );
@@ -468,8 +468,8 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final (icon, color) = plan.isUnlimited
-        ? (Icons.all_inclusive_rounded, Brand.accent)
-        : (Icons.confirmation_number_outlined, Brand.trophy);
+        ? (Icons.all_inclusive_rounded, AF.exercise)
+        : (Icons.confirmation_number_outlined, AF.yellow);
     final features = [
       plan.isUnlimited ? t.unlimitedVisits : t.visitsCount(plan.visitLimit ?? 0),
       t.validForPeriod(_periodLong(t, plan.durationDays)),
@@ -479,17 +479,16 @@ class _PlanCard extends StatelessWidget {
       selected: selected,
       child: Stack(
         children: [
-          GlassCard(
+          AfCard(
             radius: 24,
             padding: const EdgeInsets.all(18),
-            glow: selected,
             onTap: onTap,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    IconPlate(icon: icon, color: color, iconColor: color),
+                    IconBadge(icon: icon, color: color, iconColor: color),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -500,7 +499,7 @@ class _PlanCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Brand.textPrimary,
+                              color: AF.text,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.3,
@@ -513,7 +512,7 @@ class _PlanCard extends StatelessWidget {
                                 : (plan.isUnlimited ? t.unlimited : t.limitedVisits),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                            style: TextStyle(color: AF.textSecondary, fontSize: 13),
                           ),
                         ],
                       ),
@@ -531,7 +530,7 @@ class _PlanCard extends StatelessWidget {
                     Text(
                       fmt.money(plan.price, t.currencySum),
                       style: const TextStyle(
-                        color: Brand.textPrimary,
+                        color: AF.text,
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.6,
@@ -540,7 +539,7 @@ class _PlanCard extends StatelessWidget {
                     ),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 3),
-                      child: Text(per, style: TextStyle(color: Brand.textSecondary, fontSize: 15)),
+                      child: Text(per, style: TextStyle(color: AF.textSecondary, fontSize: 15)),
                     ),
                   ],
                 ),
@@ -559,13 +558,13 @@ class _PlanCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: selected
-                                ? Brand.accent.withValues(alpha: 0.25)
+                                ? AF.exercise.withValues(alpha: 0.25)
                                 : Colors.white.withValues(alpha: 0.1),
                           ),
                           child: Icon(
                             Icons.check_rounded,
                             size: 12,
-                            color: selected ? const Color(0xFF7FD6F2) : Brand.textSecondary,
+                            color: selected ? const Color(0xFF7FD6F2) : AF.textSecondary,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -573,7 +572,7 @@ class _PlanCard extends StatelessWidget {
                           child: Text(
                             f,
                             style: TextStyle(
-                              color: selected ? Brand.textPrimary : Colors.white.withValues(alpha: 0.75),
+                              color: selected ? AF.text : Colors.white.withValues(alpha: 0.75),
                               fontSize: 14,
                             ),
                           ),
@@ -592,7 +591,7 @@ class _PlanCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: selected ? Brand.accent.withValues(alpha: 0.7) : Colors.transparent,
+                    color: selected ? AF.exercise.withValues(alpha: 0.7) : Colors.transparent,
                     width: 1.5,
                   ),
                 ),
@@ -616,8 +615,8 @@ class _Radio extends StatelessWidget {
     height: 24,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: selected ? Brand.accent : Colors.transparent,
-      border: Border.all(color: selected ? Brand.accent : Colors.white.withValues(alpha: 0.3), width: 1.5),
+      color: selected ? AF.exercise : Colors.transparent,
+      border: Border.all(color: selected ? AF.exercise : Colors.white.withValues(alpha: 0.3), width: 1.5),
     ),
     child: selected ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : null,
   );
@@ -650,8 +649,8 @@ class _CheckoutCardState extends State<_CheckoutCard> {
     final t = AppLocalizations.of(context);
     final plan = widget.plan;
     final fmt = widget.fmt;
-    return GlassCard(
-      radius: Brand.radiusHero,
+    return AfCard(
+      radius: AF.radiusHero,
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -675,23 +674,23 @@ class _CheckoutCardState extends State<_CheckoutCard> {
                         color: Colors.white.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(11),
                       ),
-                      child: const Icon(Icons.account_balance_wallet_outlined, color: Brand.textPrimary, size: 19),
+                      child: const Icon(Icons.account_balance_wallet_outlined, color: AF.text, size: 19),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(t.paymentMethod, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+                          Text(t.paymentMethod, style: TextStyle(color: AF.textTertiary, fontSize: 12)),
                           const SizedBox(height: 2),
                           Text(
                             t.paymentAtDesk,
-                            style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                            style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
                     ),
-                    if (AppConfig.showUpcoming) Icon(Icons.chevron_right_rounded, color: Brand.textSecondary),
+                    if (AppConfig.showUpcoming) Icon(Icons.chevron_right_rounded, color: AF.textSecondary),
                   ],
                 ),
               ),
@@ -700,7 +699,7 @@ class _CheckoutCardState extends State<_CheckoutCard> {
           const SizedBox(height: 18),
           Text(
             t.totalFor(_periodLong(t, plan.durationDays)),
-            style: TextStyle(color: Brand.textSecondary, fontSize: 14),
+            style: TextStyle(color: AF.textSecondary, fontSize: 14),
           ),
           const SizedBox(height: 4),
           Row(
@@ -712,7 +711,7 @@ class _CheckoutCardState extends State<_CheckoutCard> {
                   child: Text(
                     fmt.money(plan.price, t.currencySum),
                     style: const TextStyle(
-                      color: Brand.textPrimary,
+                      color: AF.text,
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.6,
@@ -723,7 +722,7 @@ class _CheckoutCardState extends State<_CheckoutCard> {
             ],
           ),
           const SizedBox(height: 18),
-          GradientPillButton(
+          PrimaryButton(
             key: const Key('checkout-plan'),
             label: t.checkoutPlan(plan.name),
             icon: Icons.arrow_forward_rounded,
@@ -735,10 +734,10 @@ class _CheckoutCardState extends State<_CheckoutCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.place_outlined, size: 15, color: Brand.textTertiary),
+              Icon(Icons.place_outlined, size: 15, color: AF.textTertiary),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(t.requestPayAtDeskHint, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+                child: Text(t.requestPayAtDeskHint, style: TextStyle(color: AF.textTertiary, fontSize: 12)),
               ),
             ],
           ),
@@ -753,20 +752,20 @@ class _CheckoutCardState extends State<_CheckoutCard> {
 
 /// Chip color, chip text color and label for the pass. Active with a week or less left is "expiring".
 (Color, Color, String) _passStatus(AppLocalizations t, Membership m) => switch (m.effectiveStatus) {
-  MembershipEffectiveStatus.active when m.daysLeft <= 7 => (Brand.flame, Brand.flame, t.statusExpiring),
-  MembershipEffectiveStatus.active => (Brand.success, Brand.successText, t.statusActive),
-  MembershipEffectiveStatus.frozen => (Brand.accent, Brand.clock, t.statusFrozen),
-  MembershipEffectiveStatus.upcoming => (Brand.accent, Brand.clock, t.statusUpcoming),
-  MembershipEffectiveStatus.exhausted => (Brand.flame, Brand.flame, t.statusExhausted),
-  final s => (Brand.red, Brand.redText, membershipStatusText(t, s)),
+  MembershipEffectiveStatus.active when m.daysLeft <= 7 => (AF.warning, AF.warning, t.statusExpiring),
+  MembershipEffectiveStatus.active => (AF.green, AF.green, t.statusActive),
+  MembershipEffectiveStatus.frozen => (AF.exercise, AF.stand, t.statusFrozen),
+  MembershipEffectiveStatus.upcoming => (AF.exercise, AF.stand, t.statusUpcoming),
+  MembershipEffectiveStatus.exhausted => (AF.warning, AF.warning, t.statusExhausted),
+  final s => (AF.danger, AF.danger, membershipStatusText(t, s)),
 };
 
 Color _historyColor(MembershipEffectiveStatus s) => switch (s) {
-  MembershipEffectiveStatus.active => Brand.successText,
-  MembershipEffectiveStatus.upcoming || MembershipEffectiveStatus.frozen => Brand.clock,
-  MembershipEffectiveStatus.exhausted => Brand.flame,
-  MembershipEffectiveStatus.cancelled => Brand.redText,
-  MembershipEffectiveStatus.expired => Brand.textTertiary,
+  MembershipEffectiveStatus.active => AF.green,
+  MembershipEffectiveStatus.upcoming || MembershipEffectiveStatus.frozen => AF.stand,
+  MembershipEffectiveStatus.exhausted => AF.warning,
+  MembershipEffectiveStatus.cancelled => AF.danger,
+  MembershipEffectiveStatus.expired => AF.textTertiary,
 };
 
 /// Short display number derived from the membership id (there is no separate card number yet).
@@ -799,7 +798,7 @@ class _ManageView extends StatelessWidget {
       _snack(context, AppLocalizations.of(context).requestAlreadyPending);
       return;
     }
-    final sent = await showGlassSheet<bool>(
+    final sent = await showAfSheet<bool>(
       context,
       builder: (_) => _PlanRequestSheet(current: membership, plans: plans, reload: reload),
     );
@@ -813,24 +812,24 @@ class _ManageView extends StatelessWidget {
     final m = membership;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+      padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
       children: [
         _Header(
           subtitle: t.membershipManageSubtitle,
           // The menu lists documents and support, which are not published yet.
           button: AppConfig.showUpcoming
-              ? GlassCircleButton(
+              ? AfCircleButton(
                   icon: Icons.more_horiz_rounded,
                   tooltip: t.more,
-                  onTap: () => showGlassSheet<void>(context, builder: (_) => const _MenuSheet()),
+                  onTap: () => showAfSheet<void>(context, builder: (_) => const _MenuSheet()),
                 )
               : null,
         ),
-        const SizedBox(height: Brand.sectionGap),
+        const SizedBox(height: AF.gap),
         _PassCard(membership: m, fmt: fmt),
         if (m.hasFreeze) ...[const SizedBox(height: 12), _FreezeInfo(membership: m, fmt: fmt)],
         const SizedBox(height: 16),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('show-qr-pass'),
           label: t.showQrPass,
           icon: Icons.qr_code_2_rounded,
@@ -861,9 +860,9 @@ class _ManageView extends StatelessWidget {
                   (
                     'action-freeze',
                     Icons.ac_unit_rounded,
-                    Brand.clock,
+                    AF.stand,
                     t.actionFreeze,
-                    () => showGlassSheet<void>(
+                    () => showAfSheet<void>(
                       context,
                       builder: (_) => _FreezeSheet(membership: m, fmt: fmt, reload: reload),
                     ),
@@ -873,18 +872,18 @@ class _ManageView extends StatelessWidget {
                   (
                     'action-renew',
                     Icons.autorenew_rounded,
-                    Brand.accent,
+                    AF.exercise,
                     t.actionRenew,
                     () => _requestRenewal(context),
                     null,
                   ),
                   // Guest visits are a stage 2 feature.
                   if (AppConfig.showUpcoming)
-                    ('action-guest', Icons.person_add_alt_rounded, Brand.purple, t.actionGuest, null, t.soon),
+                    ('action-guest', Icons.person_add_alt_rounded, AF.purple, t.actionGuest, null, t.soon),
                 ].indexed) ...[
               if (i > 0) const SizedBox(width: 10),
               Expanded(
-                child: GlassActionTile(
+                child: QuickAction(
                   key: Key(key),
                   icon: icon,
                   color: color,
@@ -896,54 +895,54 @@ class _ManageView extends StatelessWidget {
             ],
           ],
         ),
-        const SizedBox(height: Brand.sectionGap + 4),
-        GlassSectionHeader(t.includedTitle),
-        GlassList(
+        const SizedBox(height: AF.gap + 4),
+        SectionHeader(t.includedTitle),
+        InsetList(
           dividerIndent: 64,
           children: [
             _TermRow(
               icon: m.isUnlimited ? Icons.all_inclusive_rounded : Icons.confirmation_number_outlined,
-              color: Brand.blue,
+              color: AF.blue,
               label: t.type,
               value: m.isUnlimited ? t.unlimited : t.limitedVisits,
             ),
             _TermRow(
               icon: Icons.login_rounded,
-              color: Brand.purple,
+              color: AF.purple,
               label: t.visits,
               value: m.visitLimit == null ? t.unlimited : t.usedOfLimit(m.visitsUsed, m.visitLimit!),
             ),
             _TermRow(
               icon: Icons.date_range_rounded,
-              color: Brand.clock,
+              color: AF.stand,
               label: t.period,
               value: _periodLong(t, m.termDays),
             ),
             _TermRow(
               icon: Icons.event_rounded,
-              color: Brand.trophy,
+              color: AF.yellow,
               label: t.startLabel,
               value: fmt.numericDate(m.startDate),
             ),
           ],
         ),
-        const SizedBox(height: Brand.sectionGap + 4),
-        GlassSectionHeader(t.membershipHistory),
+        const SizedBox(height: AF.gap + 4),
+        SectionHeader(t.membershipHistory),
         if (history.isEmpty)
-          GlassCard(
+          AfCard(
             padding: const EdgeInsets.all(18),
             child: Row(
               children: [
-                Icon(Icons.history_rounded, color: Brand.textTertiary),
+                Icon(Icons.history_rounded, color: AF.textTertiary),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(t.historyEmpty, style: TextStyle(color: Brand.textSecondary)),
+                  child: Text(t.historyEmpty, style: TextStyle(color: AF.textSecondary)),
                 ),
               ],
             ),
           )
         else
-          GlassList(
+          InsetList(
             dividerIndent: 68,
             children: [for (final h in history) _HistoryRow(membership: h, fmt: fmt)],
           ),
@@ -963,14 +962,14 @@ class _FreezeInfo extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final m = membership;
     final from = fmt.numericDate(m.freezeStart!), to = fmt.numericDate(m.freezeEnd!);
-    return GlassCard(
+    return AfCard(
       key: const Key('freeze-info'),
       radius: 20,
       padding: const EdgeInsets.all(14),
-      borderColor: Brand.clock.withValues(alpha: 0.3),
+      borderColor: AF.stand.withValues(alpha: 0.3),
       child: Row(
         children: [
-          const IconPlate(icon: Icons.ac_unit_rounded, color: Brand.clock, iconColor: Brand.clock, size: 38),
+          const IconBadge(icon: Icons.ac_unit_rounded, color: AF.stand, iconColor: AF.stand, size: 38),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -980,12 +979,12 @@ class _FreezeInfo extends StatelessWidget {
                   m.effectiveStatus == MembershipEffectiveStatus.frozen
                       ? t.frozenPeriod(from, to)
                       : t.freezePlanned(from, to),
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   t.extendedUntil(fmt.numericDate(m.endDate)),
-                  style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                  style: TextStyle(color: AF.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -1028,7 +1027,7 @@ class _FreezeSheetState extends State<_FreezeSheet> {
       lastDate: _m.endDate,
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(primary: Brand.accent, onPrimary: Colors.white),
+          colorScheme: Theme.of(context).colorScheme.copyWith(primary: AF.exercise, onPrimary: Colors.white),
         ),
         child: child!,
       ),
@@ -1065,22 +1064,22 @@ class _FreezeSheetState extends State<_FreezeSheet> {
     final m = _m;
     final header = Row(
       children: [
-        const IconPlate(icon: Icons.ac_unit_rounded, color: Brand.clock, iconColor: Brand.clock),
+        const IconBadge(icon: Icons.ac_unit_rounded, color: AF.stand, iconColor: AF.stand),
         const SizedBox(width: 14),
         Expanded(
           child: Text(
             t.freezeTitle,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
           ),
         ),
       ],
     );
-    final hint = TextStyle(color: Brand.textSecondary, fontSize: 15, height: 1.4);
+    final hint = TextStyle(color: AF.textSecondary, fontSize: 15, height: 1.4);
     final error = _error == null
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Text(_error!, style: const TextStyle(color: Brand.redText)),
+            child: Text(_error!, style: const TextStyle(color: AF.danger)),
           );
 
     final List<Widget> body;
@@ -1092,7 +1091,7 @@ class _FreezeSheetState extends State<_FreezeSheet> {
         const SizedBox(height: 14),
         Text(t.unfreezeHint, style: hint),
         const SizedBox(height: 22),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('unfreeze'),
           label: started ? t.unfreezeAction : t.cancelFreezeAction,
           icon: Icons.wb_sunny_outlined,
@@ -1105,23 +1104,23 @@ class _FreezeSheetState extends State<_FreezeSheet> {
     } else if (m.freezesAllowed == 0 || m.freezesLeft == 0) {
       final unavailable = m.freezesAllowed == 0;
       body = [
-        GlassCard(
+        AfCard(
           key: const Key('freeze-unavailable'),
           radius: 20,
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              IconPlate(
+              IconBadge(
                 icon: Icons.lock_outline_rounded,
-                color: Brand.textTertiary,
-                iconColor: Brand.textSecondary,
+                color: AF.textTertiary,
+                iconColor: AF.textSecondary,
                 size: 38,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   unavailable ? t.freezeNotAvailable : t.freezeLimitReached,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -1130,33 +1129,33 @@ class _FreezeSheetState extends State<_FreezeSheet> {
         const SizedBox(height: 14),
         Text(unavailable ? t.freezeNotAvailableHint : t.freezeLeft(0, m.freezesAllowed), style: hint),
         const SizedBox(height: 22),
-        GradientPillButton(label: t.close, height: 52, onPressed: () => Navigator.of(context).pop()),
+        PrimaryButton(label: t.close, height: 52, onPressed: () => Navigator.of(context).pop()),
       ];
     } else {
       final end = _plus(_start, _days - 1);
       body = [
-        StatusChip(label: t.freezeLeft(m.freezesLeft, m.freezesAllowed), color: Brand.clock, textColor: Brand.clock),
+        StatusChip(label: t.freezeLeft(m.freezesLeft, m.freezesAllowed), color: AF.stand, textColor: AF.stand),
         const SizedBox(height: 12),
         Text(t.freezeRules(Membership.maxFreezeDays), style: hint),
         const SizedBox(height: 18),
-        Text(t.freezeFrom, style: TextStyle(color: Brand.textTertiary, fontSize: 13)),
+        Text(t.freezeFrom, style: TextStyle(color: AF.textTertiary, fontSize: 13)),
         const SizedBox(height: 6),
-        GlassCard(
+        AfCard(
           key: const Key('freeze-start'),
           radius: 18,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           onTap: _busy ? null : _pickStart,
           child: Row(
             children: [
-              const Icon(Icons.event_rounded, color: Brand.clock, size: 22),
+              const Icon(Icons.event_rounded, color: AF.stand, size: 22),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   fmt.date(_start),
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: Brand.textSecondary),
+              Icon(Icons.chevron_right_rounded, color: AF.textSecondary),
             ],
           ),
         ),
@@ -1164,20 +1163,20 @@ class _FreezeSheetState extends State<_FreezeSheet> {
         Row(
           children: [
             Expanded(
-              child: Text(t.freezeDuration, style: TextStyle(color: Brand.textTertiary, fontSize: 13)),
+              child: Text(t.freezeDuration, style: TextStyle(color: AF.textTertiary, fontSize: 13)),
             ),
             Text(
               t.freezeDays(_days),
-              style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ],
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: Brand.accent,
+            activeTrackColor: AF.exercise,
             inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
             thumbColor: Colors.white,
-            overlayColor: Brand.accent.withValues(alpha: 0.15),
+            overlayColor: AF.exercise.withValues(alpha: 0.15),
             tickMarkShape: SliderTickMarkShape.noTickMark,
           ),
           child: Slider(
@@ -1190,7 +1189,7 @@ class _FreezeSheetState extends State<_FreezeSheet> {
             onChanged: _busy ? null : (v) => setState(() => _days = v.round()),
           ),
         ),
-        GlassCard(
+        AfCard(
           radius: 18,
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -1198,19 +1197,19 @@ class _FreezeSheetState extends State<_FreezeSheet> {
             children: [
               Text(
                 '${fmt.numericDate(_start)} — ${fmt.numericDate(end)}',
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 2),
               Text(
                 t.freezeResult(fmt.date(_plus(m.endDate, _days))),
                 key: const Key('freeze-result'),
-                style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                style: TextStyle(color: AF.textSecondary, fontSize: 13),
               ),
             ],
           ),
         ),
         const SizedBox(height: 20),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('freeze-submit'),
           label: '${t.freezeAction} · ${t.freezeDays(_days)}',
           icon: Icons.ac_unit_rounded,
@@ -1276,10 +1275,10 @@ class _PlanRequestSheetState extends State<_PlanRequestSheet> {
         children: [
           Text(
             t.renewTitle,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          Text(t.renewHint, style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.35)),
+          Text(t.renewHint, style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.35)),
           const SizedBox(height: 16),
           if (_plans.isEmpty)
             Padding(
@@ -1287,13 +1286,13 @@ class _PlanRequestSheetState extends State<_PlanRequestSheet> {
               child: Text(
                 t.noOtherPlans,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Brand.textSecondary),
+                style: TextStyle(color: AF.textSecondary),
               ),
             )
           else
             Flexible(
               child: SingleChildScrollView(
-                child: GlassList(
+                child: InsetList(
                   dividerIndent: 16,
                   children: [
                     for (final p in _plans)
@@ -1316,7 +1315,7 @@ class _PlanRequestSheetState extends State<_PlanRequestSheet> {
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
-                                              color: Brand.textPrimary,
+                                              color: AF.text,
                                               fontSize: 16,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -1332,7 +1331,7 @@ class _PlanRequestSheetState extends State<_PlanRequestSheet> {
                                     Text(
                                       '${_periodLong(t, p.durationDays)} · '
                                       '${p.isUnlimited ? t.unlimited : t.visitsCount(p.visitLimit ?? 0)}',
-                                      style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                                      style: TextStyle(color: AF.textSecondary, fontSize: 13),
                                     ),
                                   ],
                                 ),
@@ -1341,7 +1340,7 @@ class _PlanRequestSheetState extends State<_PlanRequestSheet> {
                               Text(
                                 fmt.money(p.price, t.currencySum),
                                 style: const TextStyle(
-                                  color: Brand.textPrimary,
+                                  color: AF.text,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -1357,7 +1356,7 @@ class _PlanRequestSheetState extends State<_PlanRequestSheet> {
               ),
             ),
           const SizedBox(height: 18),
-          GradientPillButton(
+          PrimaryButton(
             key: const Key('send-membership-request'),
             label: t.sendRequest,
             height: 52,
@@ -1380,8 +1379,8 @@ class _MenuSheet extends StatelessWidget {
     Widget row(IconData icon, String label) => ListTile(
       enabled: false,
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(icon, color: Brand.textSecondary),
-      title: Text(label, style: TextStyle(color: Brand.textSecondary, fontSize: 16)),
+      leading: Icon(icon, color: AF.textSecondary),
+      title: Text(label, style: TextStyle(color: AF.textSecondary, fontSize: 16)),
       trailing: SoonBadge(t.soon),
     );
     return Column(
@@ -1408,17 +1407,17 @@ class _PassCard extends StatelessWidget {
     final (chipColor, chipText, chipLabel) = _passStatus(t, m);
     final upcoming = m.effectiveStatus == MembershipEffectiveStatus.upcoming;
     final share = upcoming || m.totalDays == 0 ? 1.0 : m.daysLeft / m.totalDays;
-    const radius = BorderRadius.all(Radius.circular(Brand.radiusHero));
+    const radius = BorderRadius.all(Radius.circular(AF.radiusHero));
     Widget fact(String label, String value, CrossAxisAlignment align) => Column(
       crossAxisAlignment: align,
       children: [
-        Text(label, style: TextStyle(color: Brand.textTertiary, fontSize: 11)),
+        Text(label, style: TextStyle(color: AF.textTertiary, fontSize: 11)),
         const SizedBox(height: 3),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+          style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -1426,7 +1425,7 @@ class _PassCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
-          BoxShadow(color: Brand.accent.withValues(alpha: 0.19), blurRadius: 30, offset: const Offset(0, 10)),
+          BoxShadow(color: AF.exercise.withValues(alpha: 0.19), blurRadius: 30, offset: const Offset(0, 10)),
         ],
       ),
       child: ClipRRect(
@@ -1447,7 +1446,7 @@ class _PassCard extends StatelessWidget {
                     gradient: RadialGradient(
                       center: const Alignment(1, -1),
                       radius: 1.0,
-                      colors: [Brand.accent.withValues(alpha: 0.35), Brand.accent.withValues(alpha: 0)],
+                      colors: [AF.exercise.withValues(alpha: 0.35), AF.exercise.withValues(alpha: 0)],
                     ),
                   ),
                 ),
@@ -1458,7 +1457,7 @@ class _PassCard extends StatelessWidget {
                     gradient: RadialGradient(
                       center: const Alignment(-1, 1),
                       radius: 0.9,
-                      colors: [Brand.glowBlue.withValues(alpha: 0.4), Brand.glowBlue.withValues(alpha: 0)],
+                      colors: [AF.exerciseDeep.withValues(alpha: 0.4), AF.exerciseDeep.withValues(alpha: 0)],
                     ),
                   ),
                 ),
@@ -1510,7 +1509,7 @@ class _PassCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Brand.textPrimary,
+                        color: AF.text,
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.6,
@@ -1521,7 +1520,7 @@ class _PassCard extends StatelessWidget {
                     Text(
                       '${_periodLong(t, m.termDays)} · '
                       '${m.visitLimit == null ? t.unlimited : t.visitsCount(m.visitLimit!)}',
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 14),
+                      style: TextStyle(color: AF.textSecondary, fontSize: 14),
                     ),
                     const SizedBox(height: 18),
                     Row(
@@ -1529,11 +1528,11 @@ class _PassCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             upcoming ? t.startsOn(fmt.numericDate(m.startDate)) : t.daysLeft(m.daysLeft),
-                            style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                            style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
                           ),
                         ),
                         if (!upcoming)
-                          Text(t.ofTotal(m.totalDays), style: TextStyle(color: Brand.textTertiary, fontSize: 13)),
+                          Text(t.ofTotal(m.totalDays), style: TextStyle(color: AF.textTertiary, fontSize: 13)),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -1600,15 +1599,15 @@ class _TermRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     child: Row(
       children: [
-        IconPlate(icon: icon, color: color, iconColor: color, size: 34),
+        IconBadge(icon: icon, color: color, iconColor: color, size: 34),
         const SizedBox(width: 14),
         Expanded(
-          child: Text(label, style: const TextStyle(color: Brand.textPrimary, fontSize: 15)),
+          child: Text(label, style: const TextStyle(color: AF.text, fontSize: 15)),
         ),
         const SizedBox(width: 10),
         Text(
           value,
-          style: TextStyle(color: Brand.textSecondary, fontSize: 14, fontWeight: FontWeight.w600),
+          style: TextStyle(color: AF.textSecondary, fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ],
     ),
@@ -1632,7 +1631,7 @@ class _HistoryRow extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), shape: BoxShape.circle),
-            child: Icon(Icons.card_membership_rounded, size: 19, color: Brand.textSecondary),
+            child: Icon(Icons.card_membership_rounded, size: 19, color: AF.textSecondary),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -1643,12 +1642,12 @@ class _HistoryRow extends StatelessWidget {
                   m.planName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 15),
+                  style: const TextStyle(color: AF.text, fontSize: 15),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${fmt.numericDate(m.startDate)} — ${fmt.numericDate(m.endDate)}',
-                  style: TextStyle(color: Brand.textTertiary, fontSize: 12),
+                  style: TextStyle(color: AF.textTertiary, fontSize: 12),
                 ),
               ],
             ),
@@ -1670,7 +1669,7 @@ class _LoadingSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     physics: const NeverScrollableScrollPhysics(),
-    padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+    padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
     children: const [
       Row(
         children: [
@@ -1678,23 +1677,23 @@ class _LoadingSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GlassSkeleton(height: 34, width: 190, radius: 10),
+                AfSkeleton(height: 34, width: 190, radius: 10),
                 SizedBox(height: 8),
-                GlassSkeleton(height: 16, width: 220, radius: 8),
+                AfSkeleton(height: 16, width: 220, radius: 8),
               ],
             ),
           ),
-          GlassSkeleton(height: 44, width: 44, radius: 22),
+          AfSkeleton(height: 44, width: 44, radius: 22),
         ],
       ),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 290, radius: Brand.radiusHero),
+      SizedBox(height: AF.gap),
+      AfSkeleton(height: 290, radius: AF.radiusHero),
       SizedBox(height: 16),
-      GlassSkeleton(height: 54, radius: 27),
+      AfSkeleton(height: 54, radius: 27),
       SizedBox(height: 16),
-      GlassSkeleton(height: 96, radius: 20),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 220, radius: Brand.radiusCard),
+      AfSkeleton(height: 96, radius: 20),
+      SizedBox(height: AF.gap),
+      AfSkeleton(height: 220, radius: AF.radiusCard),
     ],
   );
 }

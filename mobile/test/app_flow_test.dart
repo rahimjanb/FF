@@ -5,7 +5,7 @@ import 'package:fitness_formulasi/data/nutrition_repository.dart';
 import 'package:fitness_formulasi/data/repositories.dart';
 import 'package:fitness_formulasi/state/locale_controller.dart';
 import 'package:fitness_formulasi/state/session.dart';
-import 'package:fitness_formulasi/ui/widgets/glass.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -43,7 +43,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('login-phone')), '123');
     await tester.pump();
-    expect(tester.widget<GradientPillButton>(find.byKey(const Key('login-submit'))).onPressed, isNull);
+    expect(tester.widget<PrimaryButton>(find.byKey(const Key('login-submit'))).onPressed, isNull);
     await tester.enterText(find.byKey(const Key('login-password')), 'x');
     await tester.pump();
     await tester.tap(find.byKey(const Key('login-submit')));
@@ -82,7 +82,7 @@ void main() {
     expect(find.text('Активен'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('17'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('17'), findsOneWidget); // total visits
-    expect(find.text('Главная'), findsOneWidget); // bottom navigation
+    expect(find.text('Сводка'), findsOneWidget); // bottom navigation
   });
 
   testWidgets('switching to Uzbek translates the login screen', (tester) async {

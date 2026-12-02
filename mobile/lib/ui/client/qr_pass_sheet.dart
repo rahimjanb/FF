@@ -9,7 +9,7 @@ import '../../data/models.dart';
 import '../../data/repositories.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../theme.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 
 /// Opens the QR pass for the club desk. [membership] (when known) warns that a scan will be refused.
 Future<void> showQrPass(BuildContext context, {Membership? membership}) => showModalBottomSheet<void>(
@@ -17,7 +17,7 @@ Future<void> showQrPass(BuildContext context, {Membership? membership}) => showM
   isScrollControlled: true,
   backgroundColor: const Color(0xFF111116),
   showDragHandle: true,
-  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Brand.radiusHero))),
+  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AF.radiusHero))),
   builder: (_) => QrPassSheet(membership: membership),
 );
 
@@ -95,19 +95,19 @@ class _QrPassSheetState extends State<QrPassSheet> {
     final seconds = _refreshAt.difference(DateTime.now()).inSeconds.clamp(0, 30) + 1;
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Brand.sidePadding, 0, Brand.sidePadding, 20),
+        padding: const EdgeInsets.fromLTRB(AF.side, 0, AF.side, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               _entered ? t.qrEntryRecorded : t.qrPassTitle,
-              style: const TextStyle(color: Brand.textPrimary, fontSize: 22, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: AF.text, fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
               _entered ? t.qrEntryRecordedHint : t.qrPassHint,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Brand.textSecondary, fontSize: 15),
+              style: TextStyle(color: AF.textSecondary, fontSize: 15),
             ),
             const SizedBox(height: 20),
             AnimatedSwitcher(
@@ -121,7 +121,7 @@ class _QrPassSheetState extends State<QrPassSheet> {
                       child: Center(
                         child: _failed
                             ? _Offline(onRetry: _load)
-                            : const CircularProgressIndicator(color: Brand.accent),
+                            : const CircularProgressIndicator(color: AF.exercise),
                       ),
                     )
                   : Container(
@@ -132,7 +132,6 @@ class _QrPassSheetState extends State<QrPassSheet> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: [BoxShadow(color: Brand.accent.withValues(alpha: 0.3), blurRadius: 30)],
                       ),
                       child: Semantics(
                         label: t.qrPassTitle,
@@ -157,15 +156,15 @@ class _QrPassSheetState extends State<QrPassSheet> {
                 Text(
                   t.qrOffline,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Brand.redText, fontSize: 13),
+                  style: const TextStyle(color: AF.danger, fontSize: 13),
                 )
               else
-                Text(t.qrRefreshIn(seconds), style: const TextStyle(color: Brand.textPrimary, fontSize: 14)),
+                Text(t.qrRefreshIn(seconds), style: const TextStyle(color: AF.text, fontSize: 14)),
               const SizedBox(height: 4),
               Text(
                 t.qrScreenshotNote,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Brand.textTertiary, fontSize: 12),
+                style: TextStyle(color: AF.textTertiary, fontSize: 12),
               ),
             ],
             if (warn && !_entered) ...[
@@ -173,16 +172,16 @@ class _QrPassSheetState extends State<QrPassSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Brand.warning.withValues(alpha: 0.12),
+                  color: AF.warning.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Brand.warning.withValues(alpha: 0.3)),
+                  border: Border.all(color: AF.warning.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: Brand.warningIcon, size: 20),
+                    const Icon(Icons.warning_amber_rounded, color: AF.warning, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(t.qrNotUsable, style: const TextStyle(color: Brand.warningText, fontSize: 13)),
+                      child: Text(t.qrNotUsable, style: const TextStyle(color: AF.warning, fontSize: 13)),
                     ),
                   ],
                 ),
@@ -191,7 +190,7 @@ class _QrPassSheetState extends State<QrPassSheet> {
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: GlassPillButton(
+              child: SecondaryButton(
                 label: t.close,
                 icon: Icons.close_rounded,
                 height: 50,
@@ -214,10 +213,10 @@ class _EnteredMark extends StatelessWidget {
     height: 260,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: Brand.success.withValues(alpha: 0.15),
-      border: Border.all(color: Brand.success.withValues(alpha: 0.4), width: 2),
+      color: AF.green.withValues(alpha: 0.15),
+      border: Border.all(color: AF.green.withValues(alpha: 0.4), width: 2),
     ),
-    child: const Icon(Icons.check_rounded, color: Brand.successText, size: 120),
+    child: const Icon(Icons.check_rounded, color: AF.green, size: 120),
   );
 }
 
@@ -231,15 +230,15 @@ class _Offline extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.wifi_off_rounded, color: Brand.textTertiary, size: 40),
+        Icon(Icons.wifi_off_rounded, color: AF.textTertiary, size: 40),
         const SizedBox(height: 12),
         Text(
           t.qrOffline,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.textSecondary, fontSize: 14),
+          style: TextStyle(color: AF.textSecondary, fontSize: 14),
         ),
         const SizedBox(height: 12),
-        GlassPillButton(label: t.retry, icon: Icons.refresh_rounded, height: 44, onPressed: onRetry),
+        SecondaryButton(label: t.retry, icon: Icons.refresh_rounded, height: 44, onPressed: onRetry),
       ],
     );
   }

@@ -10,7 +10,7 @@ import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'food_photo.dart';
 import 'food_search_sheet.dart';
 import 'nutrition_format.dart';
@@ -320,7 +320,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
 
   Future<void> _rename() async {
     final t = AppLocalizations.of(context);
-    final name = await showGlassSheet<String>(context, builder: (_) => _RenameSheet(initial: _name ?? _current?.localName(Localizations.localeOf(context).languageCode) ?? ''));
+    final name = await showAfSheet<String>(context, builder: (_) => _RenameSheet(initial: _name ?? _current?.localName(Localizations.localeOf(context).languageCode) ?? ''));
     if (name == null || name.trim().isEmpty || !mounted) return;
     _name = name.trim();
     _changed();
@@ -360,7 +360,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
 
   Future<void> _delete() async {
     final t = AppLocalizations.of(context);
-    final ok = await showGlassSheet<bool>(
+    final ok = await showAfSheet<bool>(
       context,
       builder: (_) => ConfirmSheet(title: t.deleteScanTitle, body: t.deleteScanBody, confirm: t.deleteAction),
     );
@@ -389,7 +389,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
   /// Runs the analysis again on the same photo with what the client says is on it.
   Future<void> _clarify() async {
     final t = AppLocalizations.of(context);
-    final hint = await showGlassSheet<String>(
+    final hint = await showAfSheet<String>(
       context,
       builder: (_) => _RenameSheet(initial: _scan?.hint ?? '', title: t.clarifyTitle, label: t.scanHintLabel),
     );
@@ -450,7 +450,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           if (_loadError != null)
             ErrorView(error: _loadError!, onRetry: _load)
           else
-            const GlassSkeleton(height: 320, radius: Brand.radiusHero),
+            const AfSkeleton(height: 320, radius: AF.radiusHero),
         ],
       );
     }
@@ -466,7 +466,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
         title: dish == null ? t.scanResultTitle : (_name ?? dish.localName(Localizations.localeOf(context).languageCode)),
         subtitle: scan.reused ? t.scanReused : null,
         actions: [
-          GlassCircleButton(
+          AfCircleButton(
             key: const Key('scan-delete'),
             icon: Icons.delete_outline_rounded,
             iconSize: 20,
@@ -479,7 +479,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  GradientPillButton(
+                  PrimaryButton(
                     key: const Key('scan-add-to-diary'),
                     label: t.addToDiary,
                     icon: Icons.add_rounded,
@@ -489,7 +489,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                   ),
                   if (scan.dishes.length > 1) ...[
                     const SizedBox(height: 8),
-                    GlassPillButton(
+                    SecondaryButton(
                       key: const Key('scan-add-all'),
                       label: t.addAllDishes(scan.dishes.length),
                       icon: Icons.playlist_add_rounded,
@@ -520,7 +520,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
             title: t.notFoodTitle,
             body: quality ?? t.notFoodBody,
             actions: [
-              GradientPillButton(label: t.retakePhoto, icon: Icons.photo_camera_outlined, onPressed: _retake),
+              PrimaryButton(label: t.retakePhoto, icon: Icons.photo_camera_outlined, onPressed: _retake),
             ],
           ),
         ];
@@ -532,7 +532,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
             title: t.scanFailedTitle,
             body: t.scanFailedBody,
             actions: [
-              GradientPillButton(label: t.retry, icon: Icons.refresh_rounded, onPressed: _clarifyOrRetry),
+              PrimaryButton(label: t.retry, icon: Icons.refresh_rounded, onPressed: _clarifyOrRetry),
             ],
           ),
         ];
@@ -544,13 +544,13 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
             title: t.clarifyNeededTitle,
             body: [scan.clarificationQuestion ?? t.clarifyNeededBody, ?quality].join('\n\n'),
             actions: [
-              GradientPillButton(
+              PrimaryButton(
                 key: const Key('scan-clarify-name'),
                 label: t.clarifyName,
                 icon: Icons.edit_outlined,
                 onPressed: _clarify,
               ),
-              GlassPillButton(
+              SecondaryButton(
                 key: const Key('scan-retake-photo'),
                 label: t.retakePhoto,
                 icon: Icons.photo_camera_outlined,
@@ -605,12 +605,12 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                 showCheckmark: false,
                 label: Text(d.localName(lang), maxLines: 1, overflow: TextOverflow.ellipsis),
                 labelStyle: TextStyle(
-                  color: d.index == _dish ? Colors.white : Brand.textSecondary,
+                  color: d.index == _dish ? Colors.white : AF.textSecondary,
                   fontWeight: FontWeight.w600,
                 ),
                 backgroundColor: Colors.white.withValues(alpha: 0.06),
-                selectedColor: Brand.accent.withValues(alpha: 0.35),
-                side: BorderSide(color: d.index == _dish ? Brand.accent.withValues(alpha: 0.6) : Brand.glassStroke),
+                selectedColor: AF.exercise.withValues(alpha: 0.35),
+                side: BorderSide(color: d.index == _dish ? AF.exercise.withValues(alpha: 0.6) : AF.sep),
                 shape: const StadiumBorder(),
                 onSelected: (_) => _switchDish(scan.dishes.indexOf(d)),
               ),
@@ -618,10 +618,9 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
         ),
         const SizedBox(height: 16),
       ],
-      GlassCard(
+      AfCard(
         key: const Key('dish-card'),
-        radius: Brand.radiusHero,
-        glow: true,
+        radius: AF.radiusHero,
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -633,9 +632,9 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                     spacing: 6,
                     runSpacing: 6,
                     children: [
-                      SoftTag(foodCategoryLabel(t, dish.category), color: Brand.clock),
+                      SoftTag(foodCategoryLabel(t, dish.category), color: AF.stand),
                       if (dish.preparationMethod != PreparationMethod.unknown)
-                        SoftTag(preparationLabel(t, dish.preparationMethod), color: Brand.purple),
+                        SoftTag(preparationLabel(t, dish.preparationMethod), color: AF.purple),
                       _ConfidenceBadge(confidence: dish.confidence),
                     ],
                   ),
@@ -644,7 +643,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                   key: const Key('dish-rename'),
                   tooltip: t.renameDish,
                   onPressed: _rename,
-                  icon: Icon(Icons.edit_outlined, color: Brand.textSecondary, size: 20),
+                  icon: Icon(Icons.edit_outlined, color: AF.textSecondary, size: 20),
                 ),
               ],
             ),
@@ -659,7 +658,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                       fmt.kcalTotal(totals),
                       key: ValueKey('kcal-${totals.kcal}'),
                       style: const TextStyle(
-                        color: Brand.textPrimary,
+                        color: AF.text,
                         fontSize: 34,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.8,
@@ -673,7 +672,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                     padding: EdgeInsets.only(bottom: 10),
                     child: SizedBox.square(
                       dimension: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Brand.clock),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AF.stand),
                     ),
                   ),
               ],
@@ -682,19 +681,19 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
               Text(
                 t.kcalRangeLabel(range),
                 key: const Key('dish-range'),
-                style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                style: TextStyle(color: AF.textSecondary, fontSize: 13),
               ),
             Text(
               '${fmt.grams(totals.grams)} · ${weightConfidenceLabel(t, dish.weightConfidence)}',
-              style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+              style: TextStyle(color: AF.textSecondary, fontSize: 13),
             ),
             if (totals.incomplete) ...[
               const SizedBox(height: 6),
-              SoftTag(t.incompleteData, color: Brand.warningText, icon: Icons.info_outline_rounded),
+              SoftTag(t.incompleteData, color: AF.warning, icon: Icons.info_outline_rounded),
             ],
             if (_saveError != null) ...[
               const SizedBox(height: 6),
-              Text(errorText(t, _saveError!), style: const TextStyle(color: Brand.redText, fontSize: 13)),
+              Text(errorText(t, _saveError!), style: const TextStyle(color: AF.danger, fontSize: 13)),
             ],
             const SizedBox(height: 16),
             NutrientGrid(values: totals.values),
@@ -703,24 +702,24 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
       ),
       if (warnings.isNotEmpty || dish.possibleAllergens.isNotEmpty || dish.notes != null) ...[
         const SizedBox(height: 12),
-        GlassCard(
+        AfCard(
           key: const Key('dish-notes'),
           radius: 20,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final w in warnings) InfoRow(icon: Icons.info_outline_rounded, text: w),
-              if (dish.notes != null) InfoRow(icon: Icons.notes_rounded, text: dish.notes!, color: Brand.clock),
+              if (dish.notes != null) InfoRow(icon: Icons.notes_rounded, text: dish.notes!, color: AF.stand),
               if (dish.possibleAllergens.isNotEmpty) ...[
                 const SizedBox(height: 6),
-                Text(t.possibleAllergens, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+                Text(t.possibleAllergens, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
                     for (final a in dish.possibleAllergens)
-                      SoftTag(allergenLabel(t, a), color: Brand.redText, icon: Icons.warning_amber_rounded),
+                      SoftTag(allergenLabel(t, a), color: AF.danger, icon: Icons.warning_amber_rounded),
                   ],
                 ),
               ],
@@ -728,19 +727,19 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           ),
         ),
       ],
-      const SizedBox(height: Brand.sectionGap),
-      GlassSectionHeader(t.ingredients, action: t.addIngredientShort, onAction: _addIngredient),
-      GlassList(
+      const SizedBox(height: AF.gap),
+      SectionHeader(t.ingredients, action: t.addIngredientShort, onAction: _addIngredient),
+      InsetList(
         dividerIndent: 16,
         children: [for (final ing in _ings) _ingredientRow(t, fmt, ing)],
       ),
       const SizedBox(height: 16),
-      Text(t.fatTitle, style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
+      Text(t.fatTitle, style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
       Row(
         children: [
           Expanded(
-            child: GlassPillButton(
+            child: SecondaryButton(
               key: const Key('fat-less'),
               label: t.fatLess,
               icon: Icons.remove_rounded,
@@ -750,7 +749,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: GlassPillButton(
+            child: SecondaryButton(
               key: const Key('fat-more'),
               label: t.fatMore,
               icon: Icons.add_rounded,
@@ -761,12 +760,12 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
         ],
       ),
       const SizedBox(height: 8),
-      Text(t.fatHint, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
-      const SizedBox(height: Brand.sectionGap),
-      GlassSectionHeader(t.mealTypeTitle),
+      Text(t.fatHint, style: TextStyle(color: AF.textTertiary, fontSize: 12)),
+      const SizedBox(height: AF.gap),
+      SectionHeader(t.mealTypeTitle),
       MealTypeSelector(value: _meal, onChanged: (m) => setState(() => _meal = m)),
       const SizedBox(height: 12),
-      Text(t.calcNote, style: TextStyle(color: Brand.textTertiary, fontSize: 12, height: 1.35)),
+      Text(t.calcNote, style: TextStyle(color: AF.textTertiary, fontSize: 12, height: 1.35)),
     ];
   }
 
@@ -779,8 +778,8 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
-        color: Brand.red.withValues(alpha: 0.25),
-        child: const Icon(Icons.delete_outline_rounded, color: Brand.redText),
+        color: AF.danger.withValues(alpha: 0.25),
+        child: const Icon(Icons.delete_outline_rounded, color: AF.danger),
       ),
       confirmDismiss: (_) async => _ings.length > 1,
       onDismissed: (_) => _remove(ing),
@@ -796,7 +795,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                     ing.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 3),
                   if (ing.matched)
@@ -812,7 +811,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                             ].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                            style: TextStyle(color: AF.textSecondary, fontSize: 12),
                           ),
                         ),
                       ],
@@ -823,7 +822,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                       onTap: () => _pickProduct(ing),
                       child: Text(
                         t.notInDatabasePick,
-                        style: const TextStyle(color: Brand.warningText, fontSize: 12, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: AF.warning, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ),
                 ],
@@ -845,7 +844,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                 alignment: Alignment.center,
                 child: Text(
                   fmt.grams(ing.grams),
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -859,7 +858,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
               key: Key('ing-remove-$key'),
               tooltip: t.deleteAction,
               onPressed: () => _remove(ing),
-              icon: Icon(Icons.close_rounded, size: 18, color: Brand.textTertiary),
+              icon: Icon(Icons.close_rounded, size: 18, color: AF.textTertiary),
             ),
           ],
         ),
@@ -889,9 +888,9 @@ class _StepButton extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white.withValues(alpha: 0.08),
-              border: Border.all(color: Brand.glassStroke),
+              border: Border.all(color: AF.sep),
             ),
-            child: Icon(icon, size: 16, color: Brand.textPrimary),
+            child: Icon(icon, size: 16, color: AF.text),
           ),
         ),
       ),
@@ -907,10 +906,10 @@ class _ConfidenceBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final (label, color) = confidence >= 0.8
-        ? (t.confidenceHigh, Brand.successText)
+        ? (t.confidenceHigh, AF.green)
         : confidence >= 0.55
-        ? (t.confidenceMedium, Brand.warningText)
-        : (t.confidenceLow, Brand.redText);
+        ? (t.confidenceMedium, AF.warning)
+        : (t.confidenceLow, AF.danger);
     return SoftTag('$label · ${(confidence * 100).round()}%', color: color, icon: Icons.auto_awesome_rounded);
   }
 }
@@ -924,13 +923,13 @@ class _PhotoHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     if (photo == null && !scan.hasPhoto) return const SizedBox.shrink();
     return ClipRRect(
-      borderRadius: BorderRadius.circular(Brand.radiusHero),
+      borderRadius: BorderRadius.circular(AF.radiusHero),
       child: SizedBox(
         height: 220,
         width: double.infinity,
         child: photo != null
             ? Image.memory(photo!, fit: BoxFit.cover)
-            : ScanPhoto(scanId: scan.id, size: null, radius: Brand.radiusHero),
+            : ScanPhoto(scanId: scan.id, size: null, radius: AF.radiusHero),
       ),
     );
   }
@@ -943,26 +942,26 @@ class _StatusCard extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-    radius: Brand.radiusHero,
+  Widget build(BuildContext context) => AfCard(
+    radius: AF.radiusHero,
     padding: const EdgeInsets.all(20),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            IconPlate(icon: icon, color: Brand.warning, iconColor: Brand.warningIcon),
+            IconBadge(icon: icon, color: AF.warning, iconColor: AF.warning),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w700),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        Text(body, style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.4)),
+        Text(body, style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.4)),
         const SizedBox(height: 16),
         for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(height: 10), actions[i]],
       ],
@@ -1001,7 +1000,7 @@ class _RenameSheetState extends State<_RenameSheet> {
           Text(
             widget.title ?? t.renameDish,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -1013,7 +1012,7 @@ class _RenameSheetState extends State<_RenameSheet> {
             onSubmitted: (v) => Navigator.of(context).pop(v),
           ),
           const SizedBox(height: 12),
-          GradientPillButton(
+          PrimaryButton(
             key: const Key('text-sheet-ok'),
             label: t.done,
             height: 52,
@@ -1041,25 +1040,25 @@ class ConfirmSheet extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Text(
           body,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.35),
+          style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.35),
         ),
         const SizedBox(height: 20),
         FilledButton(
           key: const Key('confirm-yes'),
-          style: FilledButton.styleFrom(backgroundColor: Brand.red, foregroundColor: Colors.white),
+          style: FilledButton.styleFrom(backgroundColor: AF.danger, foregroundColor: Colors.white),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirm),
         ),
         const SizedBox(height: 4),
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(foregroundColor: Brand.textSecondary, minimumSize: const Size(44, 44)),
+          style: TextButton.styleFrom(foregroundColor: AF.textSecondary, minimumSize: const Size(44, 44)),
           child: Text(t.cancel),
         ),
       ],

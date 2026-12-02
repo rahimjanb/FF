@@ -11,7 +11,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../formatters.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 
 class _TrainersData {
   _TrainersData(this.trainers, this.requests, this.profile);
@@ -57,14 +57,14 @@ class TrainersScreen extends StatelessWidget {
       );
     }
 
-    return GlassBackground(
+    return AfBackground(
       child: SafeArea(
         bottom: false,
         child: AsyncView<_TrainersData>(
           load: load,
           loading: (_) => const _LoadingSkeleton(),
           builder: (context, data, reload) => RefreshIndicator(
-            color: Brand.accent,
+            color: AF.exercise,
             onRefresh: reload,
             child: _TrainersContent(data: data, reload: reload, onNavigate: onNavigate),
           ),
@@ -81,7 +81,7 @@ abstract final class _Stub {
   static void chat(BuildContext context) => _snack(context, AppLocalizations.of(context).chatSoon);
 }
 
-double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + Brand.tabBarReserve + 8;
+double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + AF.tabBarReserve + 8;
 
 void _snack(BuildContext context, String text) {
   final messenger = ScaffoldMessenger.of(context);
@@ -109,7 +109,7 @@ Future<bool> showTrainerSheet(
     useSafeArea: true,
     showDragHandle: true,
     backgroundColor: const Color(0xFF111116),
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Brand.radiusHero))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AF.radiusHero))),
     builder: (_) => TrainerSheet(
       trainer: trainer,
       isMine: isMine,
@@ -188,7 +188,7 @@ class _TrainersContentState extends State<_TrainersContent> {
     final repo = context.read<ClientRepository>();
     final pending = widget.data.anyPending;
     HapticFeedback.selectionClick();
-    final confirmed = await showGlassSheet<bool>(
+    final confirmed = await showAfSheet<bool>(
       context,
       builder: (sheetContext) => Column(
         key: const Key('without-trainer-sheet'),
@@ -197,27 +197,27 @@ class _TrainersContentState extends State<_TrainersContent> {
         children: [
           Row(
             children: [
-              const IconPlate(icon: Icons.directions_run_rounded, color: Brand.accent, iconColor: Brand.accent),
+              const IconBadge(icon: Icons.directions_run_rounded, color: AF.exercise, iconColor: AF.exercise),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   t.withoutTrainerOption,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Text(t.withoutTrainerOptionHint, style: TextStyle(color: Brand.textSecondary, fontSize: 15, height: 1.4)),
+          Text(t.withoutTrainerOptionHint, style: TextStyle(color: AF.textSecondary, fontSize: 15, height: 1.4)),
           if (pending != null) ...[
             const SizedBox(height: 10),
             Text(
               t.withoutTrainerCancelsRequest(pending.trainer.fullName),
-              style: const TextStyle(color: Brand.warningText, fontSize: 14, height: 1.35),
+              style: const TextStyle(color: AF.warning, fontSize: 14, height: 1.35),
             ),
           ],
           const SizedBox(height: 22),
-          GradientPillButton(
+          PrimaryButton(
             key: const Key('without-trainer-confirm'),
             label: t.withoutTrainerConfirm,
             icon: Icons.check_rounded,
@@ -225,7 +225,7 @@ class _TrainersContentState extends State<_TrainersContent> {
             onPressed: () => Navigator.of(sheetContext).pop(true),
           ),
           const SizedBox(height: 10),
-          GlassPillButton(
+          SecondaryButton(
             label: t.cancel,
             icon: Icons.close_rounded,
             height: 48,
@@ -252,7 +252,7 @@ class _TrainersContentState extends State<_TrainersContent> {
 
   void _openFilters() {
     final t = AppLocalizations.of(context);
-    showGlassSheet<void>(
+    showAfSheet<void>(
       context,
       builder: (_) => StatefulBuilder(
         builder: (sheetContext, setSheet) {
@@ -269,33 +269,33 @@ class _TrainersContentState extends State<_TrainersContent> {
               Text(
                 t.filters,
                 style: const TextStyle(
-                  color: Brand.textPrimary,
+                  color: AF.text,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 18),
-              Text(t.sortTitle, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+              Text(t.sortTitle, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
               const SizedBox(height: 8),
-              GlassSegmentedControl(
+              Segmented(
                 segments: [for (final s in _Sort.values) _sortLabel(t, s)],
                 index: _sort.index,
                 onChanged: (i) => update(() => _sort = _Sort.values[i]),
               ),
               const SizedBox(height: 14),
-              GlassCard(
+              AfCard(
                 radius: 18,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(t.onlyAccepting, style: const TextStyle(color: Brand.textPrimary, fontSize: 15)),
+                      child: Text(t.onlyAccepting, style: const TextStyle(color: AF.text, fontSize: 15)),
                     ),
                     Switch.adaptive(
                       key: const Key('only-accepting'),
                       value: _onlyAccepting,
-                      activeTrackColor: Brand.accent,
+                      activeTrackColor: AF.exercise,
                       onChanged: (v) => update(() => _onlyAccepting = v),
                     ),
                   ],
@@ -341,19 +341,19 @@ class _TrainersContentState extends State<_TrainersContent> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+      padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
       children: [
         Text(
           t.trainersTitle,
           style: const TextStyle(
-            color: Brand.textPrimary,
+            color: AF.text,
             fontSize: 30,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.6,
           ),
         ),
         const SizedBox(height: 2),
-        Text(t.trainersCount(d.trainers.length), style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
+        Text(t.trainersCount(d.trainers.length), style: TextStyle(color: AF.textSecondary, fontSize: 14)),
         const SizedBox(height: 16),
         _SearchField(
           controller: _search,
@@ -366,7 +366,7 @@ class _TrainersContentState extends State<_TrainersContent> {
           onFilters: _openFilters,
           filtersActive: _onlyAccepting || _sort != _Sort.name,
         ),
-        const SizedBox(height: Brand.sectionGap),
+        const SizedBox(height: AF.gap),
         if (mine != null)
           _MyTrainerCard(
             trainer: mine,
@@ -384,7 +384,7 @@ class _TrainersContentState extends State<_TrainersContent> {
           const SizedBox(height: 10),
           _WithoutTrainerCard(selected: false, onTap: _chooseWithoutTrainer),
         ],
-        const SizedBox(height: Brand.sectionGap),
+        const SizedBox(height: AF.gap),
         if (d.trainers.isEmpty)
           _MessageCard(icon: Icons.groups_outlined, title: t.noTrainers)
         else if (others.isNotEmpty) ...[
@@ -396,7 +396,7 @@ class _TrainersContentState extends State<_TrainersContent> {
                   child: Text(
                     t.allTrainers,
                     style: const TextStyle(
-                      color: Brand.textPrimary,
+                      color: AF.text,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
@@ -418,7 +418,7 @@ class _TrainersContentState extends State<_TrainersContent> {
                         value: s,
                         child: Text(
                           _sortLabel(t, s),
-                          style: TextStyle(color: s == _sort ? Brand.accent : Brand.textPrimary),
+                          style: TextStyle(color: s == _sort ? AF.exercise : AF.text),
                         ),
                       ),
                   ],
@@ -429,10 +429,10 @@ class _TrainersContentState extends State<_TrainersContent> {
                       children: [
                         Text(
                           _sortLabel(t, _sort),
-                          style: const TextStyle(color: Brand.accent, fontSize: 15, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: AF.exercise, fontSize: 15, fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(width: 2),
-                        const Icon(Icons.expand_more_rounded, color: Brand.accent, size: 20),
+                        const Icon(Icons.expand_more_rounded, color: AF.exercise, size: 20),
                       ],
                     ),
                   ),
@@ -446,11 +446,11 @@ class _TrainersContentState extends State<_TrainersContent> {
               icon: Icons.search_rounded,
               title: t.nothingFound,
               action: filtersActive
-                  ? GlassPillButton(label: t.resetFilters, icon: Icons.refresh_rounded, height: 44, onPressed: _reset)
+                  ? SecondaryButton(label: t.resetFilters, icon: Icons.refresh_rounded, height: 44, onPressed: _reset)
                   : null,
             )
           else
-            GlassCard(
+            AfCard(
               radius: 24,
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(
@@ -475,9 +475,9 @@ class _TrainersContentState extends State<_TrainersContent> {
             ),
         ],
         if (d.requests.isNotEmpty) ...[
-          const SizedBox(height: Brand.sectionGap + 6),
-          GlassSectionHeader(t.myRequests),
-          GlassList(children: [for (final r in d.requests) _RequestRow(request: r)]),
+          const SizedBox(height: AF.gap + 6),
+          SectionHeader(t.myRequests),
+          InsetList(children: [for (final r in d.requests) _RequestRow(request: r)]),
         ],
       ],
     );
@@ -500,23 +500,23 @@ class _SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return GlassCard(
+    return AfCard(
       radius: 24,
       padding: const EdgeInsets.only(left: 16, right: 4),
       child: SizedBox(
         height: 48,
         child: Row(
           children: [
-            Icon(Icons.search_rounded, color: Brand.textTertiary, size: 22),
+            Icon(Icons.search_rounded, color: AF.textTertiary, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
                 key: const Key('trainer-search'),
                 controller: controller,
                 onChanged: onChanged,
-                cursorColor: Brand.accent,
+                cursorColor: AF.exercise,
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 15, letterSpacing: 0),
+                style: const TextStyle(color: AF.text, fontSize: 15, letterSpacing: 0),
                 decoration: InputDecoration(
                   isCollapsed: true,
                   contentPadding: EdgeInsets.zero,
@@ -526,7 +526,7 @@ class _SearchField extends StatelessWidget {
                   focusedBorder: InputBorder.none,
                   hintText: t.searchTrainersHint,
                   hintMaxLines: 1,
-                  hintStyle: TextStyle(color: Brand.textTertiary, fontSize: 15, letterSpacing: 0),
+                  hintStyle: TextStyle(color: AF.textTertiary, fontSize: 15, letterSpacing: 0),
                 ),
               ),
             ),
@@ -535,7 +535,7 @@ class _SearchField extends StatelessWidget {
                 key: const Key('trainer-search-clear'),
                 tooltip: t.clearSearch,
                 onPressed: onClear,
-                icon: Icon(Icons.cancel_rounded, color: Brand.textTertiary, size: 20),
+                icon: Icon(Icons.cancel_rounded, color: AF.textTertiary, size: 20),
               ),
             Tooltip(
               message: t.filters,
@@ -555,13 +555,13 @@ class _SearchField extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: filtersActive
-                            ? Brand.accent.withValues(alpha: 0.2)
+                            ? AF.exercise.withValues(alpha: 0.2)
                             : Colors.white.withValues(alpha: 0.08),
                       ),
                       child: Icon(
                         Icons.tune_rounded,
                         size: 18,
-                        color: filtersActive ? Brand.accent : Brand.textPrimary,
+                        color: filtersActive ? AF.exercise : AF.text,
                       ),
                     ),
                   ),
@@ -588,19 +588,18 @@ class _MyTrainerCard extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final tr = trainer;
     return PressScale(
-      child: GlassCard(
+      child: AfCard(
         key: const Key('my-trainer'),
-        radius: Brand.radiusHero,
+        radius: AF.radiusHero,
         padding: const EdgeInsets.all(18),
-        glow: true,
-        borderColor: Brand.accent.withValues(alpha: 0.4),
+        borderColor: AF.exercise.withValues(alpha: 0.4),
         onTap: onOpen,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                GlassRingAvatar(size: 76, ring: 3, photoUrl: tr.photoUrl, initials: _initials(tr)),
+                AfAvatar(size: 76, photoUrl: tr.photoUrl, initials: _initials(tr)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -609,18 +608,18 @@ class _MyTrainerCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Brand.accent.withValues(alpha: 0.2),
+                          color: AF.exercise.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: Brand.accent.withValues(alpha: 0.3)),
+                          border: Border.all(color: AF.exercise.withValues(alpha: 0.3)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.verified_outlined, size: 13, color: Brand.accent),
+                            const Icon(Icons.verified_outlined, size: 13, color: AF.exercise),
                             const SizedBox(width: 4),
                             Text(
                               t.currentTrainerBadge,
-                              style: const TextStyle(color: Brand.accent, fontSize: 11, fontWeight: FontWeight.w600),
+                              style: const TextStyle(color: AF.exercise, fontSize: 11, fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
@@ -631,7 +630,7 @@ class _MyTrainerCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Brand.textPrimary,
+                          color: AF.text,
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
@@ -643,7 +642,7 @@ class _MyTrainerCard extends StatelessWidget {
                           tr.specialization!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Brand.textSecondary, fontSize: 13, height: 1.3),
+                          style: TextStyle(color: AF.textSecondary, fontSize: 13, height: 1.3),
                         ),
                       ],
                     ],
@@ -665,16 +664,16 @@ class _MyTrainerCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.workspace_premium_outlined, size: 17, color: Brand.clock),
+                        const Icon(Icons.workspace_premium_outlined, size: 17, color: AF.stand),
                         const SizedBox(width: 6),
                         Text(
                           t.yearsShort(tr.experienceYears!),
-                          style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(t.experienceLabel, style: TextStyle(color: Brand.textTertiary, fontSize: 11)),
+                    Text(t.experienceLabel, style: TextStyle(color: AF.textTertiary, fontSize: 11)),
                   ],
                 ),
               ),
@@ -685,14 +684,14 @@ class _MyTrainerCard extends StatelessWidget {
                 builder: (context, c) {
                   final book = onBook == null
                       ? null
-                      : GradientPillButton(
+                      : PrimaryButton(
                           key: const Key('my-trainer-book'),
                           label: t.bookWithTrainer,
                           icon: Icons.edit_calendar_outlined,
                           onPressed: onBook!,
                         );
                   if (onChat == null) return book!;
-                  final chat = GlassPillButton(
+                  final chat = SecondaryButton(
                     key: const Key('my-trainer-chat'),
                     label: t.writeToTrainer,
                     icon: Icons.chat_bubble_outline_rounded,
@@ -729,28 +728,28 @@ class _ChooseHint extends StatelessWidget {
   final bool pending;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
+  Widget build(BuildContext context) => AfCard(
     key: const Key('choose-trainer-hint'),
     radius: 20,
     padding: const EdgeInsets.all(14),
     child: Row(
       children: [
         pending
-            ? const IconPlate(
+            ? const IconBadge(
                 icon: Icons.hourglass_top_rounded,
-                color: Brand.warning,
-                iconColor: Brand.warningIcon,
+                color: AF.warning,
+                iconColor: AF.warning,
                 size: 40,
               )
-            : const IconPlate(
+            : const IconBadge(
                 icon: Icons.person_search_rounded,
-                color: Brand.accent,
-                iconColor: Brand.accent,
+                color: AF.exercise,
+                iconColor: AF.exercise,
                 size: 40,
               ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(text, style: const TextStyle(color: Brand.textPrimary, fontSize: 14, height: 1.35)),
+          child: Text(text, style: const TextStyle(color: AF.text, fontSize: 14, height: 1.35)),
         ),
       ],
     ),
@@ -766,15 +765,15 @@ class _WithoutTrainerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return GlassCard(
+    return AfCard(
       key: Key(selected ? 'without-trainer-selected' : 'without-trainer-option'),
       radius: 20,
       padding: const EdgeInsets.all(14),
-      borderColor: selected ? Brand.accent.withValues(alpha: 0.45) : null,
+      borderColor: selected ? AF.exercise.withValues(alpha: 0.45) : null,
       onTap: onTap,
       child: Row(
         children: [
-          const IconPlate(icon: Icons.directions_run_rounded, color: Brand.accent, iconColor: Brand.accent, size: 40),
+          const IconBadge(icon: Icons.directions_run_rounded, color: AF.exercise, iconColor: AF.exercise, size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -782,20 +781,20 @@ class _WithoutTrainerCard extends StatelessWidget {
               children: [
                 Text(
                   selected ? t.withoutTrainerSelected : t.withoutTrainerOption,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   selected ? t.withoutTrainerSelectedHint : t.withoutTrainerOptionHint,
-                  style: TextStyle(color: Brand.textSecondary, fontSize: 13, height: 1.3),
+                  style: TextStyle(color: AF.textSecondary, fontSize: 13, height: 1.3),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           selected
-              ? const Icon(Icons.check_circle_rounded, color: Brand.accent, size: 24)
-              : Icon(Icons.chevron_right_rounded, color: Brand.textTertiary),
+              ? const Icon(Icons.check_circle_rounded, color: AF.exercise, size: 24)
+              : Icon(Icons.chevron_right_rounded, color: AF.textTertiary),
         ],
       ),
     );
@@ -809,17 +808,17 @@ class _MessageCard extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
+  Widget build(BuildContext context) => AfCard(
     radius: 24,
     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
     child: Column(
       children: [
-        IconPlate(icon: icon, color: Brand.accent, iconColor: Brand.accent, size: 52),
+        IconBadge(icon: icon, color: AF.exercise, iconColor: AF.exercise, size: 52),
         const SizedBox(height: 14),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+          style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w600),
         ),
         if (action != null) ...[const SizedBox(height: 16), action!],
       ],
@@ -891,7 +890,7 @@ class _TrainerRow extends StatelessWidget {
     final tr = trainer;
     final meta = <Widget>[
       if (tr.experienceYears != null)
-        Text(t.yearsShort(tr.experienceYears!), style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+        Text(t.yearsShort(tr.experienceYears!), style: TextStyle(color: AF.textTertiary, fontSize: 12)),
       if (pending)
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -899,17 +898,17 @@ class _TrainerRow extends StatelessWidget {
             Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(color: Brand.warning, shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: AF.warning, shape: BoxShape.circle),
             ),
             const SizedBox(width: 5),
             Text(
               t.requestPending,
-              style: const TextStyle(color: Brand.warningText, fontSize: 12, fontWeight: FontWeight.w600),
+              style: const TextStyle(color: AF.warning, fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ],
         )
       else if (!tr.isAcceptingClients)
-        Text(t.notAcceptingClients, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+        Text(t.notAcceptingClients, style: TextStyle(color: AF.textTertiary, fontSize: 12)),
     ];
     return PressScale(
       child: InkWell(
@@ -928,7 +927,7 @@ class _TrainerRow extends StatelessWidget {
                       tr.fullName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     if (tr.specialization != null) ...[
                       const SizedBox(height: 2),
@@ -936,7 +935,7 @@ class _TrainerRow extends StatelessWidget {
                         tr.specialization!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                        style: TextStyle(color: AF.textSecondary, fontSize: 13),
                       ),
                     ],
                     if (meta.isNotEmpty) ...[
@@ -947,7 +946,7 @@ class _TrainerRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.chevron_right_rounded, color: Brand.textTertiary, size: 22),
+              Icon(Icons.chevron_right_rounded, color: AF.textTertiary, size: 22),
             ],
           ),
         ),
@@ -957,10 +956,10 @@ class _TrainerRow extends StatelessWidget {
 }
 
 (String, Color) _clientRequestStyle(AppLocalizations t, TrainerRequestStatus s) => switch (s) {
-  TrainerRequestStatus.pending => (t.requestPending, Brand.warning),
-  TrainerRequestStatus.accepted => (t.requestAccepted, Brand.success),
-  TrainerRequestStatus.rejected => (t.requestRejected, Brand.red),
-  TrainerRequestStatus.cancelled => (t.requestCancelled, Brand.textTertiary),
+  TrainerRequestStatus.pending => (t.requestPending, AF.warning),
+  TrainerRequestStatus.accepted => (t.requestAccepted, AF.green),
+  TrainerRequestStatus.rejected => (t.requestRejected, AF.danger),
+  TrainerRequestStatus.cancelled => (t.requestCancelled, AF.textTertiary),
 };
 
 class _RequestRow extends StatelessWidget {
@@ -984,10 +983,10 @@ class _RequestRow extends StatelessWidget {
                   request.trainer.fullName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text(fmt.dateTime(request.createdAt), style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+                Text(fmt.dateTime(request.createdAt), style: TextStyle(color: AF.textTertiary, fontSize: 12)),
                 // Only the trainer's own answer: cancelled requests have no comment from the trainer (older ones may
                 // carry a technical note from the server).
                 if (request.responseComment != null &&
@@ -996,7 +995,7 @@ class _RequestRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     t.trainerComment(request.responseComment!),
-                    style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                    style: TextStyle(color: AF.textSecondary, fontSize: 13),
                   ),
                 ],
               ],
@@ -1016,25 +1015,25 @@ class _LoadingSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     physics: const NeverScrollableScrollPhysics(),
-    padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+    padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
     children: const [
-      GlassSkeleton(height: 34, width: 230, radius: 10),
+      AfSkeleton(height: 34, width: 230, radius: 10),
       SizedBox(height: 8),
-      GlassSkeleton(height: 16, width: 200, radius: 8),
+      AfSkeleton(height: 16, width: 200, radius: 8),
       SizedBox(height: 16),
-      GlassSkeleton(height: 48, radius: 24),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 250, radius: Brand.radiusHero),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 24, width: 150, radius: 8),
+      AfSkeleton(height: 48, radius: 24),
+      SizedBox(height: AF.gap),
+      AfSkeleton(height: 250, radius: AF.radiusHero),
+      SizedBox(height: AF.gap),
+      AfSkeleton(height: 24, width: 150, radius: 8),
       SizedBox(height: 12),
-      GlassSkeleton(height: 82, radius: 24),
+      AfSkeleton(height: 82, radius: 24),
       SizedBox(height: 8),
-      GlassSkeleton(height: 82, radius: 24),
+      AfSkeleton(height: 82, radius: 24),
       SizedBox(height: 8),
-      GlassSkeleton(height: 82, radius: 24),
+      AfSkeleton(height: 82, radius: 24),
       SizedBox(height: 8),
-      GlassSkeleton(height: 82, radius: 24),
+      AfSkeleton(height: 82, radius: 24),
     ],
   );
 }
@@ -1051,12 +1050,12 @@ class TrainerAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CircleAvatar(
     radius: radius,
-    backgroundColor: AppColors.accent.withValues(alpha: 0.15),
+    backgroundColor: AF.exercise.withValues(alpha: 0.15),
     foregroundImage: photoUrl == null ? null : NetworkImage(AppConfig.resolve(photoUrl!)),
     onForegroundImageError: photoUrl == null ? null : (_, _) {},
     child: Text(
       name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-      style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700, fontSize: radius * 0.75),
+      style: TextStyle(color: AF.exercise, fontWeight: FontWeight.w700, fontSize: radius * 0.75),
     ),
   );
 }
@@ -1169,7 +1168,7 @@ class _TrainerSheetState extends State<TrainerSheet> {
           children: [
             Row(
               children: [
-                GlassRingAvatar(size: 76, ring: 3, photoUrl: tr.photoUrl, initials: _initials(tr)),
+                AfAvatar(size: 76, photoUrl: tr.photoUrl, initials: _initials(tr)),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -1178,7 +1177,7 @@ class _TrainerSheetState extends State<TrainerSheet> {
                       Text(
                         tr.fullName,
                         style: const TextStyle(
-                          color: Brand.textPrimary,
+                          color: AF.text,
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.4,
@@ -1186,13 +1185,13 @@ class _TrainerSheetState extends State<TrainerSheet> {
                       ),
                       if (tr.specialization != null) ...[
                         const SizedBox(height: 2),
-                        Text(tr.specialization!, style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
+                        Text(tr.specialization!, style: TextStyle(color: AF.textSecondary, fontSize: 14)),
                       ],
                       if (tr.experienceYears != null) ...[
                         const SizedBox(height: 2),
                         Text(
                           t.experienceYears(tr.experienceYears!),
-                          style: TextStyle(color: Brand.textTertiary, fontSize: 13),
+                          style: TextStyle(color: AF.textTertiary, fontSize: 13),
                         ),
                       ],
                     ],
@@ -1205,11 +1204,11 @@ class _TrainerSheetState extends State<TrainerSheet> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                if (widget.isMine) StatusChip(label: t.currentTrainerBadge, color: Brand.accent),
+                if (widget.isMine) StatusChip(label: t.currentTrainerBadge, color: AF.exercise),
                 StatusChip(
                   label: tr.isAcceptingClients ? t.acceptingClients : t.notAcceptingClients,
-                  color: tr.isAcceptingClients ? Brand.success : Brand.textTertiary,
-                  textColor: tr.isAcceptingClients ? Brand.successText : Brand.textSecondary,
+                  color: tr.isAcceptingClients ? AF.green : AF.textTertiary,
+                  textColor: tr.isAcceptingClients ? AF.green : AF.textSecondary,
                 ),
               ],
             ),
@@ -1217,7 +1216,7 @@ class _TrainerSheetState extends State<TrainerSheet> {
               const SizedBox(height: 20),
               Text(
                 t.about,
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Text(tr.bio!, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 15, height: 1.45)),
@@ -1226,7 +1225,7 @@ class _TrainerSheetState extends State<TrainerSheet> {
               const SizedBox(height: 20),
               Text(
                 t.trainerContactsTitle,
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
               TrainerContactButtons(contacts: contacts),
@@ -1235,21 +1234,21 @@ class _TrainerSheetState extends State<TrainerSheet> {
             if (widget.pending != null) ...[
               Row(
                 children: [
-                  const IconPlate(
+                  const IconBadge(
                     icon: Icons.hourglass_top_rounded,
-                    color: Brand.warning,
-                    iconColor: Brand.warningIcon,
+                    color: AF.warning,
+                    iconColor: AF.warning,
                     size: 36,
                   ),
                   const SizedBox(width: 10),
                   Text(
                     t.requestPending,
-                    style: const TextStyle(color: Brand.warningText, fontSize: 16, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AF.warning, fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              GlassPillButton(
+              SecondaryButton(
                 label: t.cancelRequest,
                 icon: Icons.close_rounded,
                 onPressed: _busy
@@ -1262,29 +1261,29 @@ class _TrainerSheetState extends State<TrainerSheet> {
                 maxLength: 500,
                 minLines: 2,
                 maxLines: 4,
-                cursorColor: Brand.accent,
-                style: const TextStyle(color: Brand.textPrimary),
+                cursorColor: AF.exercise,
+                style: const TextStyle(color: AF.text),
                 decoration: InputDecoration(
                   hintText: t.requestMessageHint,
-                  hintStyle: TextStyle(color: Brand.textTertiary),
+                  hintStyle: TextStyle(color: AF.textTertiary),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.06),
-                  counterStyle: TextStyle(color: Brand.textTertiary),
+                  counterStyle: TextStyle(color: AF.textTertiary),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: Brand.glassStroke),
+                    borderSide: BorderSide(color: AF.sep),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Brand.accent, width: 1.5),
+                    borderSide: const BorderSide(color: AF.exercise, width: 1.5),
                   ),
                 ),
               ),
-              Text(t.requestExplain, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+              Text(t.requestExplain, style: TextStyle(color: AF.textTertiary, fontSize: 12)),
               const SizedBox(height: 14),
               Opacity(
                 opacity: _busy ? 0.6 : 1,
-                child: GradientPillButton(
+                child: PrimaryButton(
                   key: const Key('choose-as-trainer'),
                   label: t.chooseAsTrainer,
                   icon: Icons.check_rounded,
@@ -1296,7 +1295,7 @@ class _TrainerSheetState extends State<TrainerSheet> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: Text(_error!, style: const TextStyle(color: Brand.redText)),
+                child: Text(_error!, style: const TextStyle(color: AF.danger)),
               ),
           ],
         ),
@@ -1325,7 +1324,7 @@ class _RequestSentView extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              GlassRingAvatar(size: 84, ring: 3, photoUrl: trainer.photoUrl, initials: _initials(trainer)),
+              AfAvatar(size: 84, photoUrl: trainer.photoUrl, initials: _initials(trainer)),
               Positioned(
                 right: -4,
                 bottom: -4,
@@ -1333,7 +1332,7 @@ class _RequestSentView extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    gradient: Brand.buttonGradient,
+                    color: AF.exercise,
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFF111116), width: 3),
                   ),
@@ -1348,7 +1347,7 @@ class _RequestSentView extends StatelessWidget {
           t.requestSentTitle,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: Brand.textPrimary,
+            color: AF.text,
             fontSize: 24,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.4,
@@ -1358,11 +1357,11 @@ class _RequestSentView extends StatelessWidget {
         Text(
           contacts.isEmpty ? t.requestSentBodyNoContacts(trainer.fullName) : t.requestSentBody(trainer.fullName),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.textSecondary, fontSize: 15, height: 1.4),
+          style: TextStyle(color: AF.textSecondary, fontSize: 15, height: 1.4),
         ),
         if (!contacts.isEmpty) ...[const SizedBox(height: 20), TrainerContactButtons(contacts: contacts)],
         const SizedBox(height: 22),
-        GradientPillButton(key: const Key('request-sent-done'), label: t.done, height: 52, onPressed: onDone),
+        PrimaryButton(key: const Key('request-sent-done'), label: t.done, height: 52, onPressed: onDone),
       ],
     );
   }
@@ -1419,7 +1418,7 @@ class _ContactButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
+  Widget build(BuildContext context) => AfCard(
     radius: 18,
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     borderColor: color.withValues(alpha: 0.35),
@@ -1439,18 +1438,18 @@ class _ContactButton extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
               ),
               Text(
                 handle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                style: TextStyle(color: AF.textSecondary, fontSize: 13),
               ),
             ],
           ),
         ),
-        Icon(Icons.north_east_rounded, color: Brand.textTertiary, size: 18),
+        Icon(Icons.north_east_rounded, color: AF.textTertiary, size: 18),
       ],
     ),
   );
@@ -1458,8 +1457,8 @@ class _ContactButton extends StatelessWidget {
 
 /// Request status label and color for the trainer's request screens.
 (String, Color) requestStatusStyle(AppLocalizations t, TrainerRequestStatus s) => switch (s) {
-  TrainerRequestStatus.pending => (t.requestPending, AppColors.orange),
-  TrainerRequestStatus.accepted => (t.requestAccepted, AppColors.accent),
-  TrainerRequestStatus.rejected => (t.requestRejected, AppColors.red),
-  TrainerRequestStatus.cancelled => (t.requestCancelled, AppColors.textSecondary),
+  TrainerRequestStatus.pending => (t.requestPending, AF.warning),
+  TrainerRequestStatus.accepted => (t.requestAccepted, AF.exercise),
+  TrainerRequestStatus.rejected => (t.requestRejected, AF.danger),
+  TrainerRequestStatus.cancelled => (t.requestCancelled, AF.textSecondary),
 };

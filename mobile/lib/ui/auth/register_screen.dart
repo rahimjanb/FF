@@ -128,7 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       if (_error != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 14),
-                          child: Text(_error!, style: const TextStyle(color: AppColors.red)),
+                          child: Text(_error!, style: const TextStyle(color: AF.danger)),
                         ),
                       const SizedBox(height: 20),
                       FilledButton(
@@ -182,7 +182,7 @@ class _PolicyConsentState extends State<_PolicyConsent> {
           TextSpan(text: t.registerConsentPrefix),
           TextSpan(
             text: t.registerConsentLink,
-            style: const TextStyle(color: AppColors.blue, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: AF.stand, fontWeight: FontWeight.w600),
             recognizer: _open,
           ),
           TextSpan(text: t.registerConsentSuffix),

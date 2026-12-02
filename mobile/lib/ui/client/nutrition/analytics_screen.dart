@@ -10,7 +10,7 @@ import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'ai_consent.dart';
 import 'nutrition_format.dart';
 import 'nutrition_widgets.dart';
@@ -156,7 +156,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
       title: t.nutritionAnalytics,
       onRefresh: _load,
       children: [
-        GlassSegmentedControl(
+        Segmented(
           segments: [t.periodDay, t.periodWeek, t.periodMonth],
           index: _mode,
           onChanged: _setMode,
@@ -168,21 +168,21 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
               key: const Key('period-prev'),
               tooltip: t.previousPeriod,
               onPressed: () => _shift(-1),
-              icon: const Icon(Icons.chevron_left_rounded, color: Brand.textPrimary),
+              icon: const Icon(Icons.chevron_left_rounded, color: AF.text),
             ),
             Expanded(
               child: Text(
                 _periodLabel(t, lang),
                 key: const Key('period-label'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
             IconButton(
               key: const Key('period-next'),
               tooltip: t.nextPeriod,
               onPressed: _atLatest ? null : () => _shift(1),
-              icon: Icon(Icons.chevron_right_rounded, color: _atLatest ? Brand.textTertiary : Brand.textPrimary),
+              icon: Icon(Icons.chevron_right_rounded, color: _atLatest ? AF.textTertiary : AF.text),
             ),
           ],
         ),
@@ -190,16 +190,16 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
         if (_error != null && !loaded)
           ErrorView(error: _error!, onRetry: _load)
         else if (!loaded)
-          const GlassSkeleton(height: 260, radius: Brand.radiusHero)
+          const AfSkeleton(height: 260, radius: AF.radiusHero)
         else if (_mode == 0)
           ..._dayView(t, _daily!)
         else
           ..._periodView(t, _period!),
         if (loaded && aiAvailable && _mode != 2) ...[
-          const SizedBox(height: Brand.sectionGap),
-          GlassSectionHeader(t.aiReport),
+          const SizedBox(height: AF.gap),
+          SectionHeader(t.aiReport),
           if (_report != null)
-            GlassCard(
+            AfCard(
               key: const Key('ai-report'),
               radius: 20,
               child: Column(
@@ -207,20 +207,20 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.auto_awesome_rounded, color: Brand.clock, size: 18),
+                      const Icon(Icons.auto_awesome_rounded, color: AF.stand, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _mode == 0 ? t.aiReportDay : t.aiReportWeek,
-                          style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text(_report!.text, style: const TextStyle(color: Brand.textPrimary, fontSize: 14, height: 1.45)),
+                  Text(_report!.text, style: const TextStyle(color: AF.text, fontSize: 14, height: 1.45)),
                   const SizedBox(height: 10),
-                  Text(t.notMedicalAdvice, style: TextStyle(color: Brand.textTertiary, fontSize: 11)),
+                  Text(t.notMedicalAdvice, style: TextStyle(color: AF.textTertiary, fontSize: 11)),
                 ],
               ),
             )
@@ -228,9 +228,9 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
             if (_reportError != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Text(errorText(t, _reportError!), style: const TextStyle(color: Brand.redText, fontSize: 13)),
+                child: Text(errorText(t, _reportError!), style: const TextStyle(color: AF.danger, fontSize: 13)),
               ),
-            GlassPillButton(
+            SecondaryButton(
               key: const Key('ai-report-button'),
               label: _mode == 0 ? t.aiReportDayButton : t.aiReportWeekButton,
               icon: Icons.auto_awesome_rounded,
@@ -239,7 +239,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
             if (_reportLoading)
               const Padding(
                 padding: EdgeInsets.only(top: 12),
-                child: Center(child: CircularProgressIndicator(color: Brand.clock)),
+                child: Center(child: CircularProgressIndicator(color: AF.stand)),
               ),
           ],
         ],
@@ -252,10 +252,9 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
     final target = d.target;
     final maxMeal = d.kcalByMeal.values.fold<double>(0, math.max);
     return [
-      GlassCard(
+      AfCard(
         key: const Key('analytics-day'),
-        radius: Brand.radiusHero,
-        glow: true,
+        radius: AF.radiusHero,
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
@@ -269,7 +268,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
                     children: [
                       Text(
                         t.eatenKcal(fmt.kcal(d.totals.kcal)),
-                        style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
                       ),
                       if (d.remainingKcal != null) ...[
                         const SizedBox(height: 4),
@@ -278,7 +277,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
                               ? t.remainingKcal(fmt.kcal(d.remainingKcal!))
                               : t.overKcal(fmt.kcal(-d.remainingKcal!)),
                           style: TextStyle(
-                            color: d.remainingKcal! >= 0 ? Brand.successText : Brand.flame,
+                            color: d.remainingKcal! >= 0 ? AF.green : AF.warning,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -290,8 +289,8 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
                         runSpacing: 6,
                         children: [
                           if (d.trainingSessions > 0)
-                            SoftTag(t.workoutsCount(d.trainingSessions), color: Brand.purple, icon: Icons.fitness_center_rounded),
-                          if (d.visited) SoftTag(t.clubVisit, color: Brand.clock, icon: Icons.login_rounded),
+                            SoftTag(t.workoutsCount(d.trainingSessions), color: AF.purple, icon: Icons.fitness_center_rounded),
+                          if (d.visited) SoftTag(t.clubVisit, color: AF.stand, icon: Icons.login_rounded),
                         ],
                       ),
                     ],
@@ -304,9 +303,9 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
           ],
         ),
       ),
-      const SizedBox(height: Brand.sectionGap),
-      GlassSectionHeader(t.byMeal),
-      GlassCard(
+      const SizedBox(height: AF.gap),
+      SectionHeader(t.byMeal),
+      AfCard(
         radius: 20,
         child: Column(
           children: [
@@ -317,7 +316,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
                   children: [
                     SizedBox(
                       width: 104,
-                      child: Text(mealTypeLabel(t, m), style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+                      child: Text(mealTypeLabel(t, m), style: TextStyle(color: AF.textSecondary, fontSize: 13)),
                     ),
                     Expanded(
                       child: ClipRRect(
@@ -330,7 +329,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
                               FractionallySizedBox(
                                 widthFactor: maxMeal == 0 ? 0 : (d.kcalByMeal[m] ?? 0) / maxMeal,
                                 heightFactor: 1,
-                                child: const DecoratedBox(decoration: BoxDecoration(gradient: Brand.buttonGradient)),
+                                child: const DecoratedBox(decoration: BoxDecoration(color: AF.exercise)),
                               ),
                             ],
                           ),
@@ -342,7 +341,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
                       child: Text(
                         '${fmt.kcal(d.kcalByMeal[m] ?? 0)} ${t.unitKcal}',
                         textAlign: TextAlign.right,
-                        style: const TextStyle(color: Brand.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: AF.text, fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -351,9 +350,9 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
           ],
         ),
       ),
-      const SizedBox(height: Brand.sectionGap),
-      GlassSectionHeader(t.macroSplit),
-      GlassCard(radius: 20, child: _MacroSplit(values: d.totals.values)),
+      const SizedBox(height: AF.gap),
+      SectionHeader(t.macroSplit),
+      AfCard(radius: 20, child: _MacroSplit(values: d.totals.values)),
     ];
   }
 
@@ -368,7 +367,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
             child: _StatTile(
               key: const Key('stat-average'),
               icon: Icons.local_fire_department_outlined,
-              color: Brand.flame,
+              color: AF.warning,
               value: avg == null ? '—' : fmt.kcal(avg.kcal),
               label: t.averageKcal,
             ),
@@ -378,7 +377,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
             child: _StatTile(
               key: const Key('stat-logged'),
               icon: Icons.event_note_rounded,
-              color: Brand.clock,
+              color: AF.stand,
               value: '${p.daysLogged}/${p.days.length}',
               label: t.daysLogged,
             ),
@@ -388,16 +387,16 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
             child: _StatTile(
               key: const Key('stat-within'),
               icon: Icons.track_changes_rounded,
-              color: Brand.successText,
+              color: AF.green,
               value: p.target == null ? '—' : '${p.daysWithinTarget}',
               label: t.daysWithinTarget,
             ),
           ),
         ],
       ),
-      const SizedBox(height: Brand.sectionGap),
-      GlassSectionHeader(t.caloriesPerDay),
-      GlassCard(
+      const SizedBox(height: AF.gap),
+      SectionHeader(t.caloriesPerDay),
+      AfCard(
         key: const Key('kcal-chart'),
         radius: 20,
         child: Column(
@@ -418,18 +417,18 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
               spacing: 12,
               runSpacing: 6,
               children: [
-                _Legend(color: Brand.successText, label: t.legendWithin),
-                _Legend(color: Brand.flame, label: t.legendOver),
-                _Legend(color: Brand.clock, label: t.legendUnder),
-                _Legend(color: Brand.purple, label: t.legendWorkout, dot: true),
+                _Legend(color: AF.green, label: t.legendWithin),
+                _Legend(color: AF.warning, label: t.legendOver),
+                _Legend(color: AF.stand, label: t.legendUnder),
+                _Legend(color: AF.purple, label: t.legendWorkout, dot: true),
               ],
             ),
           ],
         ),
       ),
-      const SizedBox(height: Brand.sectionGap),
-      GlassSectionHeader(t.macrosPerDay),
-      GlassCard(
+      const SizedBox(height: AF.gap),
+      SectionHeader(t.macrosPerDay),
+      AfCard(
         key: const Key('macro-chart'),
         radius: 20,
         child: Column(
@@ -451,9 +450,9 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
         ),
       ),
       if (avg != null) ...[
-        const SizedBox(height: Brand.sectionGap),
-        GlassSectionHeader(t.averagePerDay),
-        GlassCard(
+        const SizedBox(height: AF.gap),
+        SectionHeader(t.averagePerDay),
+        AfCard(
           radius: 20,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -469,7 +468,7 @@ class _NutritionAnalyticsScreenState extends State<NutritionAnalyticsScreen> {
         const SizedBox(height: 12),
         InfoRow(
           icon: Icons.fitness_center_rounded,
-          color: Brand.purple,
+          color: AF.purple,
           text: t.periodActivity(p.trainingSessions, p.visits),
         ),
       ],
@@ -484,7 +483,7 @@ class _StatTile extends StatelessWidget {
   final String value, label;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
+  Widget build(BuildContext context) => AfCard(
     radius: 20,
     padding: const EdgeInsets.all(14),
     child: Column(
@@ -497,11 +496,11 @@ class _StatTile extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(
             value,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 22, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.text, fontSize: 22, fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(height: 2),
-        Text(label, maxLines: 2, style: TextStyle(color: Brand.textSecondary, fontSize: 11, height: 1.2)),
+        Text(label, maxLines: 2, style: TextStyle(color: AF.textSecondary, fontSize: 11, height: 1.2)),
       ],
     ),
   );
@@ -527,7 +526,7 @@ class _Legend extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 5),
-      Text(label, style: TextStyle(color: Brand.textSecondary, fontSize: 11)),
+      Text(label, style: TextStyle(color: AF.textSecondary, fontSize: 11)),
     ],
   );
 }
@@ -553,7 +552,7 @@ class _DayLabels extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.visible,
               softWrap: false,
-              style: TextStyle(color: Brand.textTertiary, fontSize: 10),
+              style: TextStyle(color: AF.textTertiary, fontSize: 10),
             ),
           ),
       ],
@@ -572,7 +571,7 @@ class _MacroSplit extends StatelessWidget {
     final p = values.protein * 4, f = values.fat * 9, c = values.carbs * 4;
     final total = p + f + c;
     if (total <= 0) {
-      return Text(t.noDataYet, style: TextStyle(color: Brand.textSecondary, fontSize: 13));
+      return Text(t.noDataYet, style: TextStyle(color: AF.textSecondary, fontSize: 13));
     }
     String pct(double v) => '${(v / total * 100).round()}%';
     return Column(
@@ -634,13 +633,13 @@ class _KcalBarsPainter extends CustomPainter {
       if (d.entries == 0) {
         color = Colors.white.withValues(alpha: 0.12);
       } else if (dayTarget == null) {
-        color = Brand.accent;
+        color = AF.exercise;
       } else if ((d.kcal - dayTarget).abs() <= dayTarget * 0.1) {
-        color = Brand.successText;
+        color = AF.green;
       } else if (d.kcal > dayTarget) {
-        color = Brand.flame;
+        color = AF.warning;
       } else {
-        color = Brand.clock;
+        color = AF.stand;
       }
       // Track of the slot, so empty days are visible too.
       canvas.drawRRect(
@@ -661,12 +660,12 @@ class _KcalBarsPainter extends CustomPainter {
         );
       }
       if (d.trainingSessions > 0) {
-        canvas.drawCircle(Offset(cx, math.max(top - 6, size.height - h - 8)), 3.2, Paint()..color = Brand.purple);
+        canvas.drawCircle(Offset(cx, math.max(top - 6, size.height - h - 8)), 3.2, Paint()..color = AF.purple);
       } else if (d.visited) {
         canvas.drawCircle(
           Offset(cx, math.max(top - 6, size.height - h - 8)),
           2.4,
-          Paint()..color = Brand.purple.withValues(alpha: 0.5),
+          Paint()..color = AF.purple.withValues(alpha: 0.5),
         );
       }
     }

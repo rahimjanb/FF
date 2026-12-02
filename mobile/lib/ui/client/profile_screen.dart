@@ -19,7 +19,7 @@ import '../auth/change_password_screen.dart';
 import '../formatters.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 import '../widgets/language_switch.dart';
 
 class _ProfileData {
@@ -42,14 +42,14 @@ class ProfileScreen extends StatelessWidget {
       return _ProfileData(r[0] as ClientProfile, r[1] as ClientDashboard);
     }
 
-    return GlassBackground(
+    return AfBackground(
       child: SafeArea(
         bottom: false,
         child: AsyncView<_ProfileData>(
           load: load,
           loading: (_) => const _LoadingSkeleton(),
           builder: (context, d, reload) => RefreshIndicator(
-            color: Brand.accent,
+            color: AF.exercise,
             onRefresh: reload,
             child: _ProfileContent(data: d, reload: reload),
           ),
@@ -61,7 +61,7 @@ class ProfileScreen extends StatelessWidget {
 
 enum _Field { firstName, lastName, email, birthDate, gender }
 
-double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + Brand.tabBarReserve + 8;
+double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + AF.tabBarReserve + 8;
 
 void _snack(BuildContext context, String text) {
   final messenger = ScaffoldMessenger.of(context);
@@ -88,7 +88,7 @@ class _ProfileContent extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: const Color(0xFF111116),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Brand.radiusHero))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AF.radiusHero))),
       builder: (_) => _EditProfileSheet(profile: data.profile, focus: focus, onSave: repo.updateProfile),
     );
     if (saved == true && context.mounted) {
@@ -114,7 +114,7 @@ class _ProfileContent extends StatelessWidget {
     final upcoming = AppConfig.showUpcoming;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+      padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
       children: [
         Row(
           children: [
@@ -122,41 +122,41 @@ class _ProfileContent extends StatelessWidget {
               child: Text(
                 t.profileTitle,
                 style: const TextStyle(
-                  color: Brand.textPrimary,
+                  color: AF.text,
                   fontSize: 30,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6,
                 ),
               ),
             ),
-            GlassCircleButton(
+            AfCircleButton(
               icon: Icons.settings_outlined,
               tooltip: t.settings,
-              onTap: () => showGlassSheet<void>(context, builder: (_) => const _SettingsSheet()),
+              onTap: () => showAfSheet<void>(context, builder: (_) => const _SettingsSheet()),
             ),
           ],
         ),
-        const SizedBox(height: Brand.sectionGap),
+        const SizedBox(height: AF.gap),
         _ProfileCard(data: data, fmt: fmt, locale: locale, onEdit: () => _edit(context)),
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(
             children: [
-              Icon(Icons.info_outline_rounded, size: 15, color: Brand.textTertiary),
+              Icon(Icons.info_outline_rounded, size: 15, color: AF.textTertiary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   t.phoneChangeHintShort,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Brand.textTertiary, fontSize: 12),
+                  style: TextStyle(color: AF.textTertiary, fontSize: 12),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: Brand.sectionGap),
+        const SizedBox(height: AF.gap),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 12),
           child: Row(
@@ -167,18 +167,18 @@ class _ProfileContent extends StatelessWidget {
                 child: Text(
                   t.personalData,
                   style: const TextStyle(
-                    color: Brand.textPrimary,
+                    color: AF.text,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.4,
                   ),
                 ),
               ),
-              Text(t.filledOf(filled, 5), style: TextStyle(color: Brand.textTertiary, fontSize: 13)),
+              Text(t.filledOf(filled, 5), style: TextStyle(color: AF.textTertiary, fontSize: 13)),
             ],
           ),
         ),
-        GlassList(
+        InsetList(
           dividerIndent: 64,
           children: [
             _DataRow(
@@ -220,9 +220,9 @@ class _ProfileContent extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: Brand.sectionGap),
-        GlassSectionHeader(t.settings),
-        GlassList(
+        const SizedBox(height: AF.gap),
+        SectionHeader(t.settings),
+        InsetList(
           dividerIndent: 64,
           children: [
             // Notification preferences and biometric sign-in have no backend or plugin yet.
@@ -235,45 +235,45 @@ class _ProfileContent extends StatelessWidget {
               ),
               _SettingRow(
                 icon: Icons.face_retouching_natural_rounded,
-                color: Brand.successText,
+                color: AF.green,
                 label: t.faceIdLogin,
                 trailing: _DisabledSwitch(value: false, badge: soon()),
               ),
             ],
             _SettingRow(
               icon: Icons.language_rounded,
-              color: Brand.accent,
+              color: AF.exercise,
               label: t.language,
               value: t.languageName,
-              onTap: () => showGlassSheet<void>(context, builder: (_) => const _LanguageSheet()),
+              onTap: () => showAfSheet<void>(context, builder: (_) => const _LanguageSheet()),
             ),
             _SettingRow(
               key: const Key('open-change-password'),
               icon: Icons.lock_outline_rounded,
-              color: Brand.blue,
+              color: AF.blue,
               label: t.changePassword,
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
             ),
             _SettingRow(
               key: const Key('open-privacy-policy'),
               icon: Icons.privacy_tip_outlined,
-              color: Brand.clock,
+              color: AF.stand,
               label: t.privacyPolicy,
-              trailing: Icon(Icons.open_in_new_rounded, color: Brand.textTertiary, size: 20),
+              trailing: Icon(Icons.open_in_new_rounded, color: AF.textTertiary, size: 20),
               onTap: () => openPrivacyPolicy(context),
             ),
             if (upcoming) ...[
               _SettingRow(
                 icon: Icons.chat_bubble_outline_rounded,
-                color: Brand.purple,
+                color: AF.purple,
                 label: t.menuSupport,
                 trailing: soon(),
               ),
-              _SettingRow(icon: Icons.description_outlined, color: Brand.trophy, label: t.menuRules, trailing: soon()),
+              _SettingRow(icon: Icons.description_outlined, color: AF.yellow, label: t.menuRules, trailing: soon()),
             ],
           ],
         ),
-        const SizedBox(height: Brand.sectionGap + 4),
+        const SizedBox(height: AF.gap + 4),
         _LogoutButton(onPressed: () => confirmLogout(context)),
         const SizedBox(height: 8),
         _DeleteAccountButton(onPressed: () => _deleteAccount(context)),
@@ -299,7 +299,7 @@ class _ProfileCard extends StatelessWidget {
     final membership = d.currentMembership ?? d.nextMembership;
     final since = p.memberSince == null ? '—' : DateFormat('LLL y', locale).format(fmt.toClub(p.memberSince!));
     final (chipColor, chipText, chipIcon, chipLabel) = p.phoneConfirmed
-        ? (Brand.success, Brand.successText, Icons.check_circle_outline_rounded, t.phoneStatusConfirmed)
+        ? (AF.green, AF.green, Icons.check_circle_outline_rounded, t.phoneStatusConfirmed)
         : (const Color(0xFFFF9F0A), const Color(0xFFFFB340), Icons.warning_amber_rounded, t.phoneStatusNotConfirmed);
     Widget stat(String value, String label) => Expanded(
       child: Column(
@@ -308,18 +308,18 @@ class _ProfileCard extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 3),
-          Text(label, maxLines: 1, style: TextStyle(color: Brand.textTertiary, fontSize: 11)),
+          Text(label, maxLines: 1, style: TextStyle(color: AF.textTertiary, fontSize: 11)),
         ],
       ),
     );
     Widget divider() => Container(width: 1, height: 30, color: Colors.white.withValues(alpha: 0.1));
     return Stack(
       children: [
-        GlassCard(
-          radius: Brand.radiusHero,
+        AfCard(
+          radius: AF.radiusHero,
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           child: Column(
             children: [
@@ -332,7 +332,7 @@ class _ProfileCard extends StatelessWidget {
                 '${p.firstName} ${p.lastName}'.trim(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Brand.textPrimary,
+                  color: AF.text,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
@@ -345,7 +345,7 @@ class _ProfileCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 6,
                 children: [
-                  Text(Fmt.phone(p.phone), style: TextStyle(color: Brand.textSecondary, fontSize: 15)),
+                  Text(Fmt.phone(p.phone), style: TextStyle(color: AF.textSecondary, fontSize: 15)),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
@@ -394,11 +394,11 @@ class _ProfileCard extends StatelessWidget {
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Brand.radiusHero),
+                borderRadius: BorderRadius.circular(AF.radiusHero),
                 gradient: RadialGradient(
                   center: const Alignment(0, -1.2),
                   radius: 0.9,
-                  colors: [Brand.accent.withValues(alpha: 0.25), Brand.accent.withValues(alpha: 0)],
+                  colors: [AF.exercise.withValues(alpha: 0.25), AF.exercise.withValues(alpha: 0)],
                 ),
               ),
             ),
@@ -436,7 +436,7 @@ class _Avatar extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: SweepGradient(
                 transform: GradientRotation(-math.pi / 2),
-                colors: [Brand.accent, Brand.glowBlue, Brand.clock, Brand.accent],
+                colors: [AF.exercise, AF.exerciseDeep, AF.stand, AF.exercise],
               ),
             ),
             child: Container(
@@ -451,7 +451,7 @@ class _Avatar extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 initials.isEmpty ? '?' : initials,
-                style: const TextStyle(color: Brand.clock, fontSize: 32, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: AF.stand, fontSize: 32, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -474,8 +474,8 @@ class _Avatar extends StatelessWidget {
                       height: 30,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: Brand.buttonGradient,
-                        border: Border.all(color: Brand.background, width: 2.5),
+                        color: AF.exercise,
+                        border: Border.all(color: AF.bg, width: 2.5),
                       ),
                       child: const Icon(Icons.photo_camera_outlined, size: 15, color: Colors.white),
                     ),
@@ -498,7 +498,7 @@ class _EditButton extends StatelessWidget {
   Widget build(BuildContext context) => PressScale(
     child: Material(
       color: Colors.white.withValues(alpha: 0.08),
-      shape: StadiumBorder(side: BorderSide(color: Brand.glassStroke)),
+      shape: StadiumBorder(side: BorderSide(color: AF.sep)),
       child: InkWell(
         key: const Key('profile-edit'),
         customBorder: const StadiumBorder(),
@@ -512,14 +512,14 @@ class _EditButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.edit_outlined, size: 16, color: Brand.accent),
+              const Icon(Icons.edit_outlined, size: 16, color: AF.exercise),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -565,21 +565,21 @@ class _DataRow extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.07),
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, size: 18, color: Brand.textSecondary),
+            child: Icon(icon, size: 18, color: AF.textSecondary),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+                Text(label, style: TextStyle(color: AF.textTertiary, fontSize: 12)),
                 const SizedBox(height: 2),
                 Text(
                   empty ? (emptyText ?? '') : value!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: action ? Brand.accent : (empty ? Brand.textSecondary : Brand.textPrimary),
+                    color: action ? AF.exercise : (empty ? AF.textSecondary : AF.text),
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -588,9 +588,9 @@ class _DataRow extends StatelessWidget {
             ),
           ),
           if (action)
-            const Icon(Icons.add_rounded, color: Brand.accent, size: 22)
+            const Icon(Icons.add_rounded, color: AF.exercise, size: 22)
           else if (trailing != null)
-            Icon(trailing, color: Brand.textTertiary, size: 20),
+            Icon(trailing, color: AF.textTertiary, size: 20),
         ],
       ),
     );
@@ -618,19 +618,19 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = Row(
       children: [
-        IconPlate(icon: icon, color: color, iconColor: color, size: 34),
+        IconBadge(icon: icon, color: color, iconColor: color, size: 34),
         const SizedBox(width: 14),
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w500),
+            style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w500),
           ),
         ),
         if (value != null) ...[
-          Text(value!, style: TextStyle(color: Brand.textSecondary, fontSize: 15)),
+          Text(value!, style: TextStyle(color: AF.textSecondary, fontSize: 15)),
           const SizedBox(width: 6),
         ],
-        trailing ?? Icon(Icons.chevron_right_rounded, color: Brand.textTertiary, size: 22),
+        trailing ?? Icon(Icons.chevron_right_rounded, color: AF.textTertiary, size: 22),
       ],
     );
     return onTap == null
@@ -680,8 +680,8 @@ class _LogoutButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PressScale(
     child: Material(
-      color: Brand.red.withValues(alpha: 0.08),
-      shape: StadiumBorder(side: BorderSide(color: Brand.red.withValues(alpha: 0.2))),
+      color: AF.danger.withValues(alpha: 0.08),
+      shape: StadiumBorder(side: BorderSide(color: AF.danger.withValues(alpha: 0.2))),
       child: InkWell(
         key: const Key('profile-logout'),
         customBorder: const StadiumBorder(),
@@ -694,11 +694,11 @@ class _LogoutButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.logout_rounded, color: Brand.redText, size: 20),
+              const Icon(Icons.logout_rounded, color: AF.danger, size: 20),
               const SizedBox(width: 10),
               Text(
                 AppLocalizations.of(context).logoutAccount,
-                style: const TextStyle(color: Brand.redText, fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AF.danger, fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -721,7 +721,7 @@ class _DeleteAccountButton extends StatelessWidget {
         HapticFeedback.lightImpact();
         onPressed();
       },
-      style: TextButton.styleFrom(foregroundColor: Brand.redText, minimumSize: const Size(44, 44)),
+      style: TextButton.styleFrom(foregroundColor: AF.danger, minimumSize: const Size(44, 44)),
       child: Text(
         AppLocalizations.of(context).deleteAccount,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
@@ -735,7 +735,7 @@ Future<void> _deleteAccount(BuildContext context) async {
   final t = AppLocalizations.of(context);
   // The app-wide messenger outlives the client screens, so the message appears on the login screen.
   final messenger = ScaffoldMessenger.of(context);
-  final deleted = await showGlassSheet<bool>(context, builder: (_) => const _DeleteAccountSheet());
+  final deleted = await showAfSheet<bool>(context, builder: (_) => const _DeleteAccountSheet());
   if (deleted != true) return;
   messenger
     ..hideCurrentSnackBar()
@@ -793,10 +793,10 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: Brand.textTertiary),
+          Icon(icon, size: 18, color: AF.textTertiary),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(text, style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.35)),
+            child: Text(text, style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.35)),
           ),
         ],
       ),
@@ -811,7 +811,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
             Text(
               t.deleteAccountTitle,
               style: const TextStyle(
-                color: Brand.textPrimary,
+                color: AF.text,
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.4,
@@ -831,7 +831,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
               autocorrect: false,
               enableSuggestions: false,
               autofillHints: const [AutofillHints.password],
-              cursorColor: Brand.accent,
+              cursorColor: AF.exercise,
               onChanged: (_) => setState(() => _error = null),
               onSubmitted: (_) {
                 if (_canSubmit) _submit();
@@ -844,7 +844,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
                   icon: Icon(
                     _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                     size: 20,
-                    color: Brand.textTertiary,
+                    color: AF.textTertiary,
                   ),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
@@ -857,9 +857,9 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
                 key: const Key('delete-account-confirm'),
                 onPressed: _canSubmit ? _submit : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: Brand.red,
+                  backgroundColor: AF.danger,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: Brand.red.withValues(alpha: 0.22),
+                  disabledBackgroundColor: AF.danger.withValues(alpha: 0.22),
                   disabledForegroundColor: Colors.white.withValues(alpha: 0.5),
                   shape: const StadiumBorder(),
                 ),
@@ -874,7 +874,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
             const SizedBox(height: 6),
             TextButton(
               onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-              style: TextButton.styleFrom(foregroundColor: Brand.textSecondary, minimumSize: const Size(44, 48)),
+              style: TextButton.styleFrom(foregroundColor: AF.textSecondary, minimumSize: const Size(44, 48)),
               child: Text(t.cancel, style: const TextStyle(fontSize: 16)),
             ),
           ],
@@ -893,7 +893,7 @@ class _VersionLabel extends StatelessWidget {
     builder: (context, snap) => Text(
       snap.hasData ? AppLocalizations.of(context).appVersion(snap.data!.version) : '',
       textAlign: TextAlign.center,
-      style: TextStyle(color: Brand.textTertiary, fontSize: 12),
+      style: TextStyle(color: AF.textTertiary, fontSize: 12),
     ),
   );
 }
@@ -910,16 +910,16 @@ class _SettingsSheet extends StatelessWidget {
       children: [
         Text(
           t.settings,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 16),
-        Text(t.language, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+        Text(t.language, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
         const SizedBox(height: 8),
         const LanguageSwitch(),
         const SizedBox(height: 16),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.lock_outline_rounded, color: Brand.textPrimary),
+          leading: const Icon(Icons.lock_outline_rounded, color: AF.text),
           title: Text(t.changePassword),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () {
@@ -946,7 +946,7 @@ class _LanguageSheet extends StatelessWidget {
           ListTile(
             title: Text(names[l.languageCode] ?? l.languageCode),
             trailing: l.languageCode == controller.locale.languageCode
-                ? const Icon(Icons.check_rounded, color: Brand.accent)
+                ? const Icon(Icons.check_rounded, color: AF.exercise)
                 : null,
             onTap: () {
               controller.set(l);
@@ -965,15 +965,15 @@ InputDecoration _decoration(String label, {String? error, Widget? suffix}) => In
   suffixIcon: suffix,
   filled: true,
   fillColor: Colors.white.withValues(alpha: 0.06),
-  labelStyle: TextStyle(color: Brand.textTertiary),
-  floatingLabelStyle: const TextStyle(color: Brand.accent),
+  labelStyle: TextStyle(color: AF.textTertiary),
+  floatingLabelStyle: const TextStyle(color: AF.exercise),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide(color: Brand.glassStroke),
+    borderSide: BorderSide(color: AF.sep),
   ),
   focusedBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: Brand.accent, width: 1.5),
+    borderSide: const BorderSide(color: AF.exercise, width: 1.5),
   ),
   disabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
@@ -981,11 +981,11 @@ InputDecoration _decoration(String label, {String? error, Widget? suffix}) => In
   ),
   errorBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: Brand.redText),
+    borderSide: const BorderSide(color: AF.danger),
   ),
   focusedErrorBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: Brand.redText, width: 1.5),
+    borderSide: const BorderSide(color: AF.danger, width: 1.5),
   ),
 );
 
@@ -1053,7 +1053,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
       lastDate: today.subtract(const Duration(days: 1)),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(primary: Brand.accent, onPrimary: Colors.white),
+          colorScheme: Theme.of(context).colorScheme.copyWith(primary: AF.exercise, onPrimary: Colors.white),
         ),
         child: child!,
       ),
@@ -1105,14 +1105,14 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               children: [
                 TextButton(
                   onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-                  style: TextButton.styleFrom(foregroundColor: Brand.textSecondary, minimumSize: const Size(64, 44)),
+                  style: TextButton.styleFrom(foregroundColor: AF.textSecondary, minimumSize: const Size(64, 44)),
                   child: Text(t.cancel),
                 ),
                 Expanded(
                   child: Text(
                     t.editTitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w600),
                   ),
                 ),
                 SizedBox(
@@ -1121,15 +1121,15 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                       ? const Center(
                           child: SizedBox.square(
                             dimension: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2.5, color: Brand.accent),
+                            child: CircularProgressIndicator(strokeWidth: 2.5, color: AF.exercise),
                           ),
                         )
                       : TextButton(
                           key: const Key('profile-edit-done'),
                           onPressed: _canSave ? _save : null,
                           style: TextButton.styleFrom(
-                            foregroundColor: Brand.accent,
-                            disabledForegroundColor: Brand.textTertiary,
+                            foregroundColor: AF.exercise,
+                            disabledForegroundColor: AF.textTertiary,
                             minimumSize: const Size(64, 44),
                           ),
                           child: Text(t.done, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -1141,15 +1141,15 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           Flexible(
             child: ListView(
               shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(Brand.sidePadding, 12, Brand.sidePadding, 24),
+              padding: const EdgeInsets.fromLTRB(AF.side, 12, AF.side, 24),
               children: [
                 if (_error != null) ...[
-                  Text(_error!, style: const TextStyle(color: Brand.redText)),
+                  Text(_error!, style: const TextStyle(color: AF.danger)),
                   const SizedBox(height: 12),
                 ],
                 TextField(
                   controller: _first,
-                  cursorColor: Brand.accent,
+                  cursorColor: AF.exercise,
                   autofocus: widget.focus == _Field.firstName,
                   textCapitalization: TextCapitalization.words,
                   decoration: _decoration(t.firstName, error: dirty ? _firstError : null),
@@ -1157,7 +1157,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _last,
-                  cursorColor: Brand.accent,
+                  cursorColor: AF.exercise,
                   autofocus: widget.focus == _Field.lastName,
                   textCapitalization: TextCapitalization.words,
                   decoration: _decoration(t.lastName, error: dirty ? _lastError : null),
@@ -1166,7 +1166,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 TextField(
                   key: const Key('profile-edit-email'),
                   controller: _email,
-                  cursorColor: Brand.accent,
+                  cursorColor: AF.exercise,
                   autofocus: widget.focus == _Field.email,
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
@@ -1179,18 +1179,18 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                   child: InputDecorator(
                     decoration: _decoration(
                       t.birthDate,
-                      suffix: Icon(Icons.calendar_today_outlined, size: 20, color: Brand.textTertiary),
+                      suffix: Icon(Icons.calendar_today_outlined, size: 20, color: AF.textTertiary),
                     ),
                     child: Text(
                       _birthDate == null ? t.notSpecified : fmt.numericDate(_birthDate!),
-                      style: TextStyle(color: _birthDate == null ? Brand.textSecondary : Brand.textPrimary),
+                      style: TextStyle(color: _birthDate == null ? AF.textSecondary : AF.text),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(t.gender, style: TextStyle(color: Brand.textTertiary, fontSize: 13)),
+                Text(t.gender, style: TextStyle(color: AF.textTertiary, fontSize: 13)),
                 const SizedBox(height: 8),
-                GlassSegmentedControl(
+                Segmented(
                   segments: [t.notSpecified, t.genderMale, t.genderFemale],
                   index: genders.indexOf(_gender).clamp(0, 2),
                   onChanged: (i) => setState(() => _gender = genders[i]),
@@ -1201,12 +1201,12 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                   isEmpty: false,
                   decoration: _decoration(
                     t.phone,
-                    suffix: Icon(Icons.lock_outline_rounded, size: 18, color: Brand.textTertiary),
+                    suffix: Icon(Icons.lock_outline_rounded, size: 18, color: AF.textTertiary),
                   ),
-                  child: Text(Fmt.phone(widget.profile.phone), style: TextStyle(color: Brand.textSecondary)),
+                  child: Text(Fmt.phone(widget.profile.phone), style: TextStyle(color: AF.textSecondary)),
                 ),
                 const SizedBox(height: 6),
-                Text(t.phoneChangeHintShort, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+                Text(t.phoneChangeHintShort, style: TextStyle(color: AF.textTertiary, fontSize: 12)),
               ],
             ),
           ),
@@ -1222,20 +1222,20 @@ class _LoadingSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     physics: const NeverScrollableScrollPhysics(),
-    padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+    padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
     children: const [
       Row(
         children: [
           Expanded(
-            child: Align(alignment: Alignment.centerLeft, child: GlassSkeleton(height: 34, width: 150, radius: 10)),
+            child: Align(alignment: Alignment.centerLeft, child: AfSkeleton(height: 34, width: 150, radius: 10)),
           ),
-          GlassSkeleton(height: 44, width: 44, radius: 22),
+          AfSkeleton(height: 44, width: 44, radius: 22),
         ],
       ),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 380, radius: Brand.radiusHero),
-      SizedBox(height: Brand.sectionGap + 30),
-      GlassSkeleton(height: 330, radius: Brand.radiusCard),
+      SizedBox(height: AF.gap),
+      AfSkeleton(height: 380, radius: AF.radiusHero),
+      SizedBox(height: AF.gap + 30),
+      AfSkeleton(height: 330, radius: AF.radiusCard),
     ],
   );
 }
@@ -1257,7 +1257,7 @@ Future<void> confirmLogout(BuildContext context) async {
           : TextButton(key: key, onPressed: () => Navigator.pop(ctx, value), child: Text(label));
       // The Cupertino dialog takes its action color from the brand accent, not the legacy Material primary.
       return CupertinoTheme(
-        data: const CupertinoThemeData(primaryColor: Brand.accent, brightness: Brightness.dark),
+        data: const CupertinoThemeData(primaryColor: AF.exercise, brightness: Brightness.dark),
         child: AlertDialog.adaptive(
           title: Text(t.logoutConfirm),
           actions: [

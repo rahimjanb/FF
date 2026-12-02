@@ -8,7 +8,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../formatters.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'ai_consent.dart';
 import 'nutrition_format.dart';
 import 'nutrition_widgets.dart';
@@ -133,7 +133,7 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
     return NutritionPage(
       title: t.nutritionProfileTitle,
       subtitle: t.nutritionProfileSubtitle,
-      bottom: GradientPillButton(
+      bottom: PrimaryButton(
         key: const Key('nutrition-profile-save'),
         label: t.save,
         icon: Icons.check_rounded,
@@ -144,14 +144,14 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
       children: [
         if (target != null) ...[
           _TargetCard(target: target),
-          const SizedBox(height: Brand.sectionGap),
+          const SizedBox(height: AF.gap),
         ],
         Form(
           key: _form,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GlassSectionHeader(t.nutritionGoal),
+              SectionHeader(t.nutritionGoal),
               _Chips<NutritionGoal>(
                 keyPrefix: 'goal',
                 values: NutritionGoal.values,
@@ -162,10 +162,10 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
               if (_goal == null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6, left: 4),
-                  child: Text(t.nutritionGoalPick, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+                  child: Text(t.nutritionGoalPick, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
                 ),
-              const SizedBox(height: Brand.sectionGap),
-              GlassSectionHeader(t.aboutYou),
+              const SizedBox(height: AF.gap),
+              SectionHeader(t.aboutYou),
               _Chips<Sex>(
                 keyPrefix: 'sex',
                 values: Sex.values,
@@ -174,22 +174,22 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
                 onSelected: (s) => setState(() => _sex = s),
               ),
               const SizedBox(height: 12),
-              GlassCard(
+              AfCard(
                 key: const Key('nutrition-birthdate'),
                 radius: 16,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 onTap: _pickBirthDate,
                 child: Row(
                   children: [
-                    Icon(Icons.cake_outlined, color: Brand.textSecondary, size: 20),
+                    Icon(Icons.cake_outlined, color: AF.textSecondary, size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         _birthDate == null ? t.birthDate : '${t.birthDate}: ${fmt.numericDate(_birthDate!)}',
-                        style: const TextStyle(color: Brand.textPrimary, fontSize: 15),
+                        style: const TextStyle(color: AF.text, fontSize: 15),
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: Brand.textSecondary),
+                    Icon(Icons.chevron_right_rounded, color: AF.textSecondary),
                   ],
                 ),
               ),
@@ -219,9 +219,9 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: Brand.sectionGap),
-              GlassSectionHeader(t.activityLevel),
-              GlassList(
+              const SizedBox(height: AF.gap),
+              SectionHeader(t.activityLevel),
+              InsetList(
                 children: [
                   for (final a in ActivityLevel.values)
                     _ChoiceRow(
@@ -233,8 +233,8 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: Brand.sectionGap),
-              GlassSectionHeader(t.customTarget),
+              const SizedBox(height: AF.gap),
+              SectionHeader(t.customTarget),
               TextFormField(
                 key: const Key('nutrition-custom-kcal'),
                 controller: _custom,
@@ -243,8 +243,8 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
                 decoration: InputDecoration(labelText: t.customTargetHint, suffixText: t.unitKcal),
                 validator: (v) => _range(v ?? '', 800, 6000),
               ),
-              const SizedBox(height: Brand.sectionGap),
-              GlassSectionHeader(t.restrictions),
+              const SizedBox(height: AF.gap),
+              SectionHeader(t.restrictions),
               TextFormField(
                 key: const Key('nutrition-restrictions'),
                 controller: _restrictions,
@@ -254,7 +254,7 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
                 decoration: InputDecoration(labelText: t.restrictionsHint),
               ),
               const SizedBox(height: 8),
-              GlassSectionHeader(t.allergies),
+              SectionHeader(t.allergies),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -266,29 +266,29 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
                       selected: _allergies.contains(a),
                       showCheckmark: false,
                       labelStyle: TextStyle(
-                        color: _allergies.contains(a) ? Colors.white : Brand.textSecondary,
+                        color: _allergies.contains(a) ? Colors.white : AF.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                       backgroundColor: Colors.white.withValues(alpha: 0.06),
-                      selectedColor: Brand.red.withValues(alpha: 0.35),
+                      selectedColor: AF.danger.withValues(alpha: 0.35),
                       side: BorderSide(
-                        color: _allergies.contains(a) ? Brand.red.withValues(alpha: 0.6) : Brand.glassStroke,
+                        color: _allergies.contains(a) ? AF.danger.withValues(alpha: 0.6) : AF.sep,
                       ),
                       shape: const StadiumBorder(),
                       onSelected: (on) => setState(() => on ? _allergies.add(a) : _allergies.remove(a)),
                     ),
                 ],
               ),
-              const SizedBox(height: Brand.sectionGap),
-              GlassSectionHeader(t.aiAnalysis),
-              GlassCard(
+              const SizedBox(height: AF.gap),
+              SectionHeader(t.aiAnalysis),
+              AfCard(
                 radius: 20,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const IconPlate(icon: Icons.auto_awesome_rounded, color: Brand.accent, iconColor: Brand.clock),
+                        const IconBadge(icon: Icons.auto_awesome_rounded, color: AF.exercise, iconColor: AF.stand),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -297,14 +297,14 @@ class _NutritionProfileScreenState extends State<NutritionProfileScreen> {
                                 : _profile.hasAiConsent
                                 ? t.aiConsentGiven(fmt.numericDate(_profile.aiConsentAt!.toLocal()))
                                 : t.aiConsentNotGiven,
-                            style: TextStyle(color: Brand.textSecondary, fontSize: 13, height: 1.35),
+                            style: TextStyle(color: AF.textSecondary, fontSize: 13, height: 1.35),
                           ),
                         ),
                       ],
                     ),
                     if (_profile.aiAvailable) ...[
                       const SizedBox(height: 12),
-                      GlassPillButton(
+                      SecondaryButton(
                         key: const Key('ai-consent-toggle'),
                         label: _profile.hasAiConsent ? t.aiConsentRevoke : t.aiConsentGive,
                         icon: _profile.hasAiConsent ? Icons.block_rounded : Icons.check_rounded,
@@ -330,24 +330,23 @@ class _TargetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final fmt = NutritionFmt(t, Localizations.localeOf(context).languageCode);
-    return GlassCard(
-      radius: Brand.radiusHero,
-      glow: true,
+    return AfCard(
+      radius: AF.radiusHero,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(t.dailyTarget, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+          Text(t.dailyTarget, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
           const SizedBox(height: 4),
           Text(
             '${fmt.kcalExact(target.kcal.toDouble())} ${t.unitKcal}',
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: -0.8),
+            style: const TextStyle(color: AF.text, fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: -0.8),
           ),
           const SizedBox(height: 4),
           Text(
             '${t.proteinShort} ${target.proteinG} ${t.unitG} · ${t.fatShort} ${target.fatG} ${t.unitG} · '
             '${t.carbsShort} ${target.carbsG} ${t.unitG}',
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Text(
@@ -357,7 +356,7 @@ class _TargetCard extends StatelessWidget {
                     fmt.kcalExact((target.bmr ?? 0).toDouble()),
                     fmt.kcalExact((target.tdee ?? 0).toDouble()),
                   ),
-            style: TextStyle(color: Brand.textSecondary, fontSize: 12, height: 1.35),
+            style: TextStyle(color: AF.textSecondary, fontSize: 12, height: 1.35),
           ),
         ],
       ),
@@ -391,10 +390,10 @@ class _Chips<T extends Enum> extends StatelessWidget {
           selected: v == selected,
           showCheckmark: false,
           label: Text(label(v)),
-          labelStyle: TextStyle(color: v == selected ? Colors.white : Brand.textSecondary, fontWeight: FontWeight.w600),
+          labelStyle: TextStyle(color: v == selected ? Colors.white : AF.textSecondary, fontWeight: FontWeight.w600),
           backgroundColor: Colors.white.withValues(alpha: 0.06),
-          selectedColor: Brand.accent.withValues(alpha: 0.35),
-          side: BorderSide(color: v == selected ? Brand.accent.withValues(alpha: 0.6) : Brand.glassStroke),
+          selectedColor: AF.exercise.withValues(alpha: 0.35),
+          side: BorderSide(color: v == selected ? AF.exercise.withValues(alpha: 0.6) : AF.sep),
           shape: const StadiumBorder(),
           onSelected: (_) => onSelected(v),
         ),
@@ -424,10 +423,10 @@ class _ChoiceRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+                  Text(subtitle, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
                 ],
               ),
             ),
@@ -437,8 +436,8 @@ class _ChoiceRow extends StatelessWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? Brand.accent : Colors.transparent,
-                border: Border.all(color: selected ? Brand.accent : Brand.glassStroke, width: 2),
+                color: selected ? AF.exercise : Colors.transparent,
+                border: Border.all(color: selected ? AF.exercise : AF.sep, width: 2),
               ),
               child: selected ? const Icon(Icons.check_rounded, size: 14, color: Colors.white) : null,
             ),

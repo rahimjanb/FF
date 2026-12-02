@@ -77,7 +77,7 @@ class NotificationsScreen extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 6, right: 12),
                             child: CircleAvatar(
                               radius: 4,
-                              backgroundColor: n.isRead ? Colors.transparent : AppColors.accent,
+                              backgroundColor: n.isRead ? Colors.transparent : AF.exercise,
                             ),
                           ),
                           Expanded(

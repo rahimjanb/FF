@@ -1,6 +1,9 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../theme.dart';
+import '../widgets/af.dart';
 import 'trainer_clients_screen.dart';
 import 'trainer_profile_screen.dart';
 import 'trainer_requests_screen.dart';
@@ -32,6 +35,7 @@ class _TrainerShellState extends State<TrainerShell> {
         if (!didPop) _go(0);
       },
       child: Scaffold(
+        backgroundColor: AF.bg,
         body: IndexedStack(
           index: _index,
           children: [
@@ -41,30 +45,14 @@ class _TrainerShellState extends State<TrainerShell> {
             TrainerProfileScreen(key: ValueKey('p$_generation')),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _go,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.inbox_outlined),
-              selectedIcon: const Icon(Icons.inbox_rounded),
-              label: t.tabRequests,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.people_outline_rounded),
-              selectedIcon: const Icon(Icons.people_rounded),
-              label: t.tabClients,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.calendar_month_outlined),
-              selectedIcon: const Icon(Icons.calendar_month_rounded),
-              label: t.tabSchedule,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.person_outline_rounded),
-              selectedIcon: const Icon(Icons.person_rounded),
-              label: t.tabProfile,
-            ),
+        bottomNavigationBar: AfTabBar(
+          index: _index,
+          onSelected: _go,
+          items: [
+            AfTabItem(icon: CupertinoIcons.tray, label: t.tabRequests),
+            AfTabItem(icon: CupertinoIcons.person_2, label: t.tabClients),
+            AfTabItem(icon: CupertinoIcons.calendar, label: t.tabSchedule),
+            AfTabItem(icon: CupertinoIcons.person_crop_circle, label: t.tabProfile),
           ],
         ),
       ),

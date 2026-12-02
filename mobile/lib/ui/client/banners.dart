@@ -6,7 +6,7 @@ import '../../core/config.dart';
 import '../../data/models.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../theme.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 
 /// Club banners under the greeting on Home: a swipeable row of covers; a tap opens [BannerDetailScreen].
 class BannerCarousel extends StatefulWidget {
@@ -75,7 +75,7 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final radius = BorderRadius.circular(Brand.radiusHero);
+    final radius = BorderRadius.circular(AF.radiusHero);
     return Semantics(
       button: true,
       label: banner.title,
@@ -147,7 +147,7 @@ class _BannerCard extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: radius,
-                  border: Border.all(color: Brand.glassStroke),
+                  border: Border.all(color: AF.sep),
                 ),
               ),
             ),
@@ -168,7 +168,7 @@ class _Cover extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Brand.accentDark, Brand.glowBlue, Color(0xFF14102E)],
+        colors: [AF.exerciseDeep, AF.exerciseDeep, Color(0xFF14102E)],
       ),
     ),
   );
@@ -226,7 +226,7 @@ class _Dots extends StatelessWidget {
           width: i == index ? 18 : 6,
           height: 6,
           decoration: BoxDecoration(
-            color: i == index ? Brand.accent : Colors.white.withValues(alpha: 0.25),
+            color: i == index ? AF.exercise : Colors.white.withValues(alpha: 0.25),
             borderRadius: BorderRadius.circular(3),
           ),
         ),
@@ -252,22 +252,22 @@ class _BannerDetailScreenState extends State<BannerDetailScreen> {
     final b = widget.banner;
     final media = b.media;
     return Scaffold(
-      backgroundColor: Brand.background,
-      body: GlassBackground(
+      backgroundColor: AF.bg,
+      body: AfBackground(
         child: SafeArea(
           bottom: false,
           child: ListView(
             key: const Key('banner-detail'),
             padding: EdgeInsets.fromLTRB(
-              Brand.sidePadding,
+              AF.side,
               8,
-              Brand.sidePadding,
+              AF.side,
               MediaQuery.paddingOf(context).bottom + 24,
             ),
             children: [
               Row(
                 children: [
-                  GlassCircleButton(
+                  AfCircleButton(
                     icon: Icons.arrow_back_ios_new_rounded,
                     iconSize: 18,
                     tooltip: t.back,
@@ -278,7 +278,7 @@ class _BannerDetailScreenState extends State<BannerDetailScreen> {
               const SizedBox(height: 16),
               if (media.isNotEmpty) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Brand.radiusHero),
+                  borderRadius: BorderRadius.circular(AF.radiusHero),
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
                     child: Stack(
@@ -313,7 +313,7 @@ class _BannerDetailScreenState extends State<BannerDetailScreen> {
               Text(
                 b.title,
                 style: const TextStyle(
-                  color: Brand.textPrimary,
+                  color: AF.text,
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
@@ -390,9 +390,9 @@ class _BannerVideoState extends State<_BannerVideo> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.videocam_off_outlined, color: Brand.textTertiary, size: 32),
+              Icon(Icons.videocam_off_outlined, color: AF.textTertiary, size: 32),
               const SizedBox(height: 8),
-              Text(t.bannerVideoError, style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
+              Text(t.bannerVideoError, style: TextStyle(color: AF.textSecondary, fontSize: 14)),
             ],
           ),
         ),
@@ -404,7 +404,7 @@ class _BannerVideoState extends State<_BannerVideo> {
         valueListenable: _controller,
         builder: (context, v, _) {
           if (!v.isInitialized) {
-            return const Center(child: CircularProgressIndicator(color: Brand.accent, strokeWidth: 2.5));
+            return const Center(child: CircularProgressIndicator(color: AF.exercise, strokeWidth: 2.5));
           }
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -440,7 +440,7 @@ class _BannerVideoState extends State<_BannerVideo> {
                     allowScrubbing: true,
                     padding: const EdgeInsets.only(top: 12),
                     colors: VideoProgressColors(
-                      playedColor: Brand.accent,
+                      playedColor: AF.exercise,
                       bufferedColor: Colors.white.withValues(alpha: 0.3),
                       backgroundColor: Colors.white.withValues(alpha: 0.12),
                     ),

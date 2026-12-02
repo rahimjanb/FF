@@ -9,7 +9,7 @@ import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'ai_consent.dart';
 import 'food_photo.dart';
 import 'nutrition_format.dart';
@@ -190,7 +190,7 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
         subtitle: label ? t.labelPreviewSubtitle : t.scanPreviewSubtitle,
         bottom: _analyzing
             ? null
-            : GradientPillButton(
+            : PrimaryButton(
                 key: const Key('scan-analyze'),
                 label: label ? t.readLabel : t.analyzeFood,
                 icon: Icons.auto_awesome_rounded,
@@ -199,7 +199,7 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
               ),
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(Brand.radiusHero),
+            borderRadius: BorderRadius.circular(AF.radiusHero),
             child: AspectRatio(
               aspectRatio: 3 / 4,
               child: Stack(
@@ -213,12 +213,12 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
           ),
           const SizedBox(height: 16),
           if (error != null) ...[
-            GlassCard(
+            AfCard(
               key: const Key('scan-error'),
               radius: 20,
               child: InfoRow(
                 icon: Icons.error_outline_rounded,
-                color: Brand.redText,
+                color: AF.danger,
                 text: error is _LabelUnreadable ? (error.question ?? t.labelUnreadable) : errorText(t, error),
               ),
             ),
@@ -236,7 +236,7 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
             Row(
               children: [
                 Expanded(
-                  child: GlassPillButton(
+                  child: SecondaryButton(
                     key: const Key('scan-retake'),
                     label: t.retakePhoto,
                     icon: Icons.photo_camera_outlined,
@@ -245,7 +245,7 @@ class _ScanPreviewScreenState extends State<ScanPreviewScreen> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GlassPillButton(
+                  child: SecondaryButton(
                     key: const Key('scan-regallery'),
                     label: t.fromGallery,
                     icon: Icons.photo_library_outlined,
@@ -326,10 +326,10 @@ class _AnalyzingOverlayState extends State<AnalyzingOverlay> with SingleTickerPr
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Brand.accent.withValues(alpha: 0),
-                              Brand.accent.withValues(alpha: 0.35),
-                              Brand.clock.withValues(alpha: 0.9),
-                              Brand.accent.withValues(alpha: 0),
+                              AF.exercise.withValues(alpha: 0),
+                              AF.exercise.withValues(alpha: 0.35),
+                              AF.stand.withValues(alpha: 0.9),
+                              AF.exercise.withValues(alpha: 0),
                             ],
                             stops: const [0, 0.6, 0.62, 1],
                           ),
@@ -345,14 +345,14 @@ class _AnalyzingOverlayState extends State<AnalyzingOverlay> with SingleTickerPr
             left: 16,
             right: 16,
             bottom: 16,
-            child: GlassCard(
+            child: AfCard(
               radius: 18,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
                   const SizedBox.square(
                     dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2.2, color: Brand.clock),
+                    child: CircularProgressIndicator(strokeWidth: 2.2, color: AF.stand),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -361,7 +361,7 @@ class _AnalyzingOverlayState extends State<AnalyzingOverlay> with SingleTickerPr
                       child: Text(
                         text,
                         key: ValueKey(text),
-                        style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),

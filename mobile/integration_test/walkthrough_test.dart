@@ -245,7 +245,7 @@ void main() {
       });
 
       await step('nutrition-hub', () async {
-        await tapText('Главная');
+        await tapText('Сводка');
         final card = find.byKey(const Key('home-nutrition'));
         await tester.scrollUntilVisible(card, 300, scrollable: vertical().last);
         await settle(tester, 1);

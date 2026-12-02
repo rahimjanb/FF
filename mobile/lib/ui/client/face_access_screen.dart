@@ -14,7 +14,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../formatters.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Photo preparation
@@ -108,7 +108,7 @@ Future<void> offerFaceAfterRequest(BuildContext context, {Future<void> Function(
     return; // the offer is optional
   }
   if (face.status != FaceAccessStatus.none || !context.mounted) return;
-  final add = await showGlassSheet<bool>(context, builder: (_) => const _FaceOfferView());
+  final add = await showAfSheet<bool>(context, builder: (_) => const _FaceOfferView());
   if (add != true || !context.mounted) return;
   await openFaceAccess(context);
   await onReturn?.call();
@@ -126,10 +126,10 @@ class _FaceOfferView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Center(
-          child: IconPlate(
+          child: IconBadge(
             icon: Icons.face_retouching_natural_rounded,
-            color: Brand.accent,
-            iconColor: Brand.clock,
+            color: AF.exercise,
+            iconColor: AF.stand,
             size: 56,
           ),
         ),
@@ -137,16 +137,16 @@ class _FaceOfferView extends StatelessWidget {
         Text(
           t.faceOfferTitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Text(
           t.faceOfferBody,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.35),
+          style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.35),
         ),
         const SizedBox(height: 20),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('face-offer-add'),
           label: t.faceOfferAdd,
           icon: Icons.photo_camera_front_rounded,
@@ -157,7 +157,7 @@ class _FaceOfferView extends StatelessWidget {
         TextButton(
           key: const Key('face-offer-later'),
           onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(foregroundColor: Brand.textSecondary, minimumSize: const Size(44, 44)),
+          style: TextButton.styleFrom(foregroundColor: AF.textSecondary, minimumSize: const Size(44, 44)),
           child: Text(t.later),
         ),
       ],
@@ -167,11 +167,11 @@ class _FaceOfferView extends StatelessWidget {
 
 /// Short status for the membership screen and its badge.
 (String, String, Color) faceShortStatus(AppLocalizations t, FaceAccessStatus? s) => switch (s) {
-  FaceAccessStatus.ready => (t.faceShortReady, '✓', Brand.successText),
-  FaceAccessStatus.rejected => (t.faceShortRejected, '!', Brand.redText),
-  FaceAccessStatus.pending => (t.faceShortPending, '…', Brand.clock),
-  FaceAccessStatus.waiting => (t.faceShortWaiting, '…', Brand.warningText),
-  FaceAccessStatus.none || null => (t.faceShortNone, '+', Brand.clock),
+  FaceAccessStatus.ready => (t.faceShortReady, '✓', AF.green),
+  FaceAccessStatus.rejected => (t.faceShortRejected, '!', AF.danger),
+  FaceAccessStatus.pending => (t.faceShortPending, '…', AF.stand),
+  FaceAccessStatus.waiting => (t.faceShortWaiting, '…', AF.warning),
+  FaceAccessStatus.none || null => (t.faceShortNone, '+', AF.stand),
 };
 
 /// Row on the membership screen: entry by face and its state. [access] null: the state could not be loaded.
@@ -188,17 +188,17 @@ class FaceAccessTile extends StatelessWidget {
       button: true,
       label: '${t.faceAccessTitle}, $label',
       excludeSemantics: true,
-      child: GlassCard(
+      child: AfCard(
         key: const Key('face-access-tile'),
         radius: 20,
         padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
         onTap: onTap,
         child: Row(
           children: [
-            const IconPlate(
+            const IconBadge(
               icon: Icons.face_retouching_natural_rounded,
-              color: Brand.accent,
-              iconColor: Brand.clock,
+              color: AF.exercise,
+              iconColor: AF.stand,
               size: 38,
             ),
             const SizedBox(width: 12),
@@ -208,14 +208,14 @@ class FaceAccessTile extends StatelessWidget {
                 children: [
                   Text(
                     t.faceAccessTitle,
-                    style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     access == null ? t.faceAccessSubtitle : label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: access == null ? Brand.textSecondary : color, fontSize: 12),
+                    style: TextStyle(color: access == null ? AF.textSecondary : color, fontSize: 12),
                   ),
                 ],
               ),
@@ -237,7 +237,7 @@ class FaceAccessTile extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, color: Brand.textSecondary),
+            Icon(Icons.chevron_right_rounded, color: AF.textSecondary),
           ],
         ),
       ),
@@ -253,18 +253,17 @@ class FaceHomePrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return GlassCard(
+    return AfCard(
       key: const Key('home-face-prompt'),
       radius: 20,
-      glow: true,
       padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
       onTap: onTap,
       child: Row(
         children: [
-          const IconPlate(
+          const IconBadge(
             icon: Icons.face_retouching_natural_rounded,
-            color: Brand.accent,
-            iconColor: Brand.clock,
+            color: AF.exercise,
+            iconColor: AF.stand,
             size: 42,
           ),
           const SizedBox(width: 12),
@@ -274,14 +273,14 @@ class FaceHomePrompt extends StatelessWidget {
               children: [
                 Text(
                   t.faceHomePromptTitle,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
-                Text(t.faceHomePromptBody, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+                Text(t.faceHomePromptBody, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded, color: Brand.textSecondary),
+          Icon(Icons.chevron_right_rounded, color: AF.textSecondary),
         ],
       ),
     );
@@ -412,7 +411,7 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
 
   Future<void> _delete() async {
     final t = AppLocalizations.of(context);
-    final confirmed = await showGlassSheet<bool>(context, builder: (_) => const _DeleteSheet());
+    final confirmed = await showAfSheet<bool>(context, builder: (_) => const _DeleteSheet());
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     try {
@@ -437,26 +436,26 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
     final t = AppLocalizations.of(context);
     final access = _access;
     return Scaffold(
-      backgroundColor: Brand.background,
-      body: GlassBackground(
+      backgroundColor: AF.bg,
+      body: AfBackground(
         child: SafeArea(
           bottom: false,
           child: RefreshIndicator(
-            color: Brand.accent,
+            color: AF.exercise,
             onRefresh: _load,
             child: ListView(
               key: const Key('face-access-screen'),
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
-                Brand.sidePadding,
+                AF.side,
                 8,
-                Brand.sidePadding,
+                AF.side,
                 MediaQuery.paddingOf(context).bottom + 24,
               ),
               children: [
                 Row(
                   children: [
-                    GlassCircleButton(
+                    AfCircleButton(
                       icon: Icons.arrow_back_ios_new_rounded,
                       iconSize: 18,
                       tooltip: t.back,
@@ -468,20 +467,20 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
                 Text(
                   t.faceAccessTitle,
                   style: const TextStyle(
-                    color: Brand.textPrimary,
+                    color: AF.text,
                     fontSize: 30,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.6,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(t.faceAccessSubtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
-                const SizedBox(height: Brand.sectionGap),
+                Text(t.faceAccessSubtitle, style: TextStyle(color: AF.textSecondary, fontSize: 14)),
+                const SizedBox(height: AF.gap),
                 if (_error != null)
                   ErrorView(error: _error!, onRetry: _load)
                 else if (access == null)
                   // Static placeholder: the state arrives within a moment.
-                  const GlassCard(radius: 20, child: SizedBox(height: 64))
+                  const AfCard(radius: 20, child: SizedBox(height: 64))
                 else
                   ..._content(t, access),
               ],
@@ -496,12 +495,12 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
     final draft = _draft;
     if (draft != null) {
       return [
-        GlassSectionHeader(t.facePreviewTitle),
+        SectionHeader(t.facePreviewTitle),
         _PhotoFrame(key: const Key('face-draft'), bytes: draft),
         const SizedBox(height: 14),
         _ConsentRow(value: _consent, onChanged: (v) => setState(() => _consent = v)),
         const SizedBox(height: 14),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('face-send'),
           label: t.faceSend,
           icon: Icons.arrow_upward_rounded,
@@ -510,7 +509,7 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
           onPressed: _consent ? _send : null,
         ),
         const SizedBox(height: 10),
-        GlassPillButton(
+        SecondaryButton(
           key: const Key('face-retake'),
           label: t.faceRetake,
           icon: Icons.refresh_rounded,
@@ -524,9 +523,9 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
       _StatusCard(access: access),
       if (_photo != null) ...[const SizedBox(height: 16), _PhotoFrame(key: const Key('face-photo'), bytes: _photo!)],
       if (showTips) ...[
-        const SizedBox(height: Brand.sectionGap),
-        GlassSectionHeader(t.faceTipsTitle),
-        GlassList(
+        const SizedBox(height: AF.gap),
+        SectionHeader(t.faceTipsTitle),
+        InsetList(
           dividerIndent: 56,
           children: [
             _TipRow(icon: Icons.face_rounded, text: t.faceTipFront),
@@ -540,7 +539,7 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
         _ConsentRow(value: _consent, onChanged: (v) => setState(() => _consent = v)),
       ],
       const SizedBox(height: 16),
-      GradientPillButton(
+      PrimaryButton(
         key: const Key('face-camera'),
         label: access.hasPhoto && access.status != FaceAccessStatus.rejected ? t.faceReplace : t.faceTakeSelfie,
         icon: Icons.photo_camera_front_rounded,
@@ -548,7 +547,7 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
         onPressed: _busy ? null : () => _pick(FacePhotoSource.camera),
       ),
       const SizedBox(height: 10),
-      GlassPillButton(
+      SecondaryButton(
         key: const Key('face-gallery'),
         label: t.facePickGallery,
         icon: Icons.photo_library_outlined,
@@ -560,7 +559,7 @@ class _FaceAccessScreenState extends State<FaceAccessScreen> {
           child: TextButton.icon(
             key: const Key('face-delete'),
             onPressed: _busy ? null : _delete,
-            style: TextButton.styleFrom(foregroundColor: Brand.redText, minimumSize: const Size(44, 44)),
+            style: TextButton.styleFrom(foregroundColor: AF.danger, minimumSize: const Size(44, 44)),
             icon: const Icon(Icons.delete_outline_rounded, size: 20),
             label: Text(t.faceDelete),
           ),
@@ -583,29 +582,29 @@ class _StatusCard extends StatelessWidget {
     final (icon, color, iconColor, title, body) = switch (access.status) {
       FaceAccessStatus.none => (
         Icons.face_retouching_natural_rounded,
-        Brand.blue,
-        Brand.blueIcon,
+        AF.blue,
+        AF.blue,
         t.faceStatusNone,
         t.faceStatusNoneHint,
       ),
       FaceAccessStatus.waiting => (
         Icons.hourglass_top_rounded,
-        Brand.warning,
-        Brand.warningIcon,
+        AF.warning,
+        AF.warning,
         t.faceShortWaiting,
         access.hasAccess ? t.faceStatusWaitingNoTerminal : t.faceStatusWaitingNoAccess,
       ),
       FaceAccessStatus.pending => (
         Icons.sync_rounded,
-        Brand.accent,
-        Brand.clock,
+        AF.exercise,
+        AF.stand,
         t.faceStatusPending,
         t.faceStatusPendingHint,
       ),
-      FaceAccessStatus.ready => (Icons.verified_rounded, Brand.success, Brand.successText, t.faceStatusReady, period),
-      FaceAccessStatus.rejected => (Icons.error_outline_rounded, Brand.red, Brand.redText, t.faceStatusRejected, null),
+      FaceAccessStatus.ready => (Icons.verified_rounded, AF.green, AF.green, t.faceStatusReady, period),
+      FaceAccessStatus.rejected => (Icons.error_outline_rounded, AF.danger, AF.danger, t.faceStatusRejected, null),
     };
-    return GlassCard(
+    return AfCard(
       key: Key('face-status-${access.status.name}'),
       radius: 20,
       borderColor: color.withValues(alpha: 0.35),
@@ -613,7 +612,7 @@ class _StatusCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconPlate(icon: icon, color: color, iconColor: iconColor, size: 42),
+          IconBadge(icon: icon, color: color, iconColor: iconColor, size: 42),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -621,11 +620,11 @@ class _StatusCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 if (body != null) ...[
                   const SizedBox(height: 4),
-                  Text(body, style: TextStyle(color: Brand.textSecondary, fontSize: 13, height: 1.35)),
+                  Text(body, style: TextStyle(color: AF.textSecondary, fontSize: 13, height: 1.35)),
                 ],
               ],
             ),
@@ -646,7 +645,7 @@ class _PhotoFrame extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 260),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(Brand.radiusHero),
+        borderRadius: BorderRadius.circular(AF.radiusHero),
         child: AspectRatio(
           aspectRatio: 3 / 4,
           child: DecoratedBox(
@@ -655,7 +654,7 @@ class _PhotoFrame extends StatelessWidget {
               bytes,
               fit: BoxFit.cover,
               gaplessPlayback: true,
-              errorBuilder: (_, _, _) => Icon(Icons.face_rounded, color: Brand.textTertiary, size: 64),
+              errorBuilder: (_, _, _) => Icon(Icons.face_rounded, color: AF.textTertiary, size: 64),
             ),
           ),
         ),
@@ -672,7 +671,7 @@ class _ConsentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return GlassCard(
+    return AfCard(
       key: const Key('face-consent'),
       radius: 18,
       padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
@@ -682,15 +681,15 @@ class _ConsentRow extends StatelessWidget {
           Checkbox(
             value: value,
             onChanged: (v) => onChanged(v ?? false),
-            activeColor: Brand.accent,
-            side: BorderSide(color: Brand.textSecondary),
+            activeColor: AF.exercise,
+            side: BorderSide(color: AF.textSecondary),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 6),
-                Text(t.faceConsent, style: const TextStyle(color: Brand.textPrimary, fontSize: 13, height: 1.3)),
+                Text(t.faceConsent, style: const TextStyle(color: AF.text, fontSize: 13, height: 1.3)),
                 // What the photo is used for, where it is kept and how to withdraw: the privacy policy.
                 TextButton(
                   key: const Key('face-privacy-link'),
@@ -700,7 +699,7 @@ class _ConsentRow extends StatelessWidget {
                     minimumSize: const Size(0, 32),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     alignment: Alignment.centerLeft,
-                    foregroundColor: Brand.clock,
+                    foregroundColor: AF.stand,
                     textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                   child: Text(t.faceDataMore),
@@ -724,10 +723,10 @@ class _TipRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
     child: Row(
       children: [
-        Icon(icon, color: Brand.clock, size: 22),
+        Icon(icon, color: AF.stand, size: 22),
         const SizedBox(width: 18),
         Expanded(
-          child: Text(text, style: const TextStyle(color: Brand.textPrimary, fontSize: 14)),
+          child: Text(text, style: const TextStyle(color: AF.text, fontSize: 14)),
         ),
       ],
     ),
@@ -747,16 +746,16 @@ class _DeleteSheet extends StatelessWidget {
       children: [
         Text(
           t.faceDeleteTitle,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        Text(t.faceDeleteBody, style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.35)),
+        Text(t.faceDeleteBody, style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.35)),
         const SizedBox(height: 20),
         FilledButton(
           key: const Key('face-delete-confirm'),
           onPressed: () => Navigator.of(context).pop(true),
           style: FilledButton.styleFrom(
-            backgroundColor: Brand.red,
+            backgroundColor: AF.danger,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
           ),
@@ -765,7 +764,7 @@ class _DeleteSheet extends StatelessWidget {
         const SizedBox(height: 4),
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(foregroundColor: Brand.textSecondary, minimumSize: const Size(44, 44)),
+          style: TextButton.styleFrom(foregroundColor: AF.textSecondary, minimumSize: const Size(44, 44)),
           child: Text(t.cancel),
         ),
       ],

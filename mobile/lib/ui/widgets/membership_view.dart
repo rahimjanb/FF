@@ -5,11 +5,11 @@ import '../../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 
 Color membershipColor(MembershipEffectiveStatus s) => switch (s) {
-  MembershipEffectiveStatus.active => AppColors.accent,
-  MembershipEffectiveStatus.upcoming || MembershipEffectiveStatus.frozen => AppColors.blue,
-  MembershipEffectiveStatus.exhausted => AppColors.orange,
-  MembershipEffectiveStatus.cancelled => AppColors.red,
-  MembershipEffectiveStatus.expired => AppColors.textSecondary,
+  MembershipEffectiveStatus.active => AF.exercise,
+  MembershipEffectiveStatus.upcoming || MembershipEffectiveStatus.frozen => AF.stand,
+  MembershipEffectiveStatus.exhausted => AF.warning,
+  MembershipEffectiveStatus.cancelled => AF.danger,
+  MembershipEffectiveStatus.expired => AF.textSecondary,
 };
 
 String membershipStatusText(AppLocalizations t, MembershipEffectiveStatus s) => switch (s) {

@@ -12,7 +12,7 @@ import '../../state/login_history.dart';
 import '../../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 import '../widgets/language_switch.dart';
 import 'register_screen.dart';
 
@@ -21,12 +21,6 @@ abstract final class _Stub {
   /// Biometric sign-in needs a credential kept behind Face ID / Touch ID, which the app does not store yet.
   static void faceId(BuildContext context) => showSnack(context, AppLocalizations.of(context).faceIdSoon);
 }
-
-final _spots = [
-  GlassSpot(right: -70, top: 40, size: const Size(300, 280), color: Brand.accent.withValues(alpha: 0.42)),
-  GlassSpot(left: -150, top: 220, size: const Size(320, 320), color: Brand.glowBlue.withValues(alpha: 0.6)),
-  GlassSpot(right: -120, top: 420, size: const Size(280, 260), color: Brand.glowCyan.withValues(alpha: 0.35)),
-];
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -120,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     }
   }
 
-  void _forgotPassword() => showGlassSheet<void>(
+  void _forgotPassword() => showAfSheet<void>(
     context,
     builder: (context) {
       final t = AppLocalizations.of(context);
@@ -131,20 +125,20 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         children: [
           Row(
             children: [
-              const IconPlate(icon: Icons.lock_reset_rounded, color: Brand.accent, iconColor: Brand.clock),
+              const IconBadge(icon: Icons.lock_reset_rounded, color: AF.exercise, iconColor: AF.stand),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   t.forgotPasswordTitle,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Text(t.forgotPasswordText, style: TextStyle(color: Brand.textSecondary, fontSize: 15, height: 1.4)),
+          Text(t.forgotPasswordText, style: TextStyle(color: AF.textSecondary, fontSize: 15, height: 1.4)),
           const SizedBox(height: 22),
-          GradientPillButton(label: t.close, height: 52, onPressed: () => Navigator.of(context).pop()),
+          PrimaryButton(label: t.close, height: 52, onPressed: () => Navigator.of(context).pop()),
         ],
       );
     },
@@ -154,8 +148,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return GlassBackground(
-      spots: _spots,
+    return AfBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: GestureDetector(
@@ -179,7 +172,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       ),
                     ],
                   ),
-                  if (!keyboard) Positioned(top: top + 4, right: 20, child: const GlassLanguageSwitch()),
+                  if (!keyboard) Positioned(top: top + 4, right: 20, child: const LanguageSwitch()),
                 ],
               );
             },
@@ -191,9 +184,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
   Widget _form(AppLocalizations t, bool keyboard) {
     final bottom = keyboard ? 16.0 : math.max(MediaQuery.paddingOf(context).bottom, 20.0);
-    const fieldText = TextStyle(color: Brand.textPrimary, fontSize: 16, letterSpacing: 0);
+    const fieldText = TextStyle(color: AF.text, fontSize: 16, letterSpacing: 0);
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(Brand.sidePadding, keyboard ? 20 : 28, Brand.sidePadding, bottom),
+      padding: EdgeInsets.fromLTRB(AF.side, keyboard ? 20 : 28, AF.side, bottom),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -210,25 +203,25 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   Text(
                     t.loginTitle,
                     style: const TextStyle(
-                      color: Brand.textPrimary,
+                      color: AF.text,
                       fontSize: 30,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.6,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(t.loginSubtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 15)),
+                  Text(t.loginSubtitle, style: TextStyle(color: AF.textSecondary, fontSize: 15)),
                   const SizedBox(height: 22),
                   _GlassField(
                     focused: _phoneFocus.hasFocus,
                     invalid: _phoneError != null || _error != null,
                     error: _phoneError,
                     children: [
-                      Icon(Icons.phone_iphone_outlined, color: Brand.textSecondary, size: 22),
+                      Icon(Icons.phone_iphone_outlined, color: AF.textSecondary, size: 22),
                       const SizedBox(width: 12),
                       const Text(
                         '+998',
-                        style: TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(width: 12),
                       Container(width: 1, height: 22, color: Colors.white.withValues(alpha: 0.16)),
@@ -239,7 +232,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           controller: _phone,
                           focusNode: _phoneFocus,
                           style: fieldText,
-                          cursorColor: Brand.accent,
+                          cursorColor: AF.exercise,
                           keyboardType: TextInputType.phone,
                           inputFormatters: [UzPhoneFormatter()],
                           autofillHints: const [AutofillHints.telephoneNumber],
@@ -264,7 +257,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                     error: _error,
                     trailingInset: true,
                     children: [
-                      Icon(Icons.lock_outline_rounded, color: Brand.textSecondary, size: 22),
+                      Icon(Icons.lock_outline_rounded, color: AF.textSecondary, size: 22),
                       const SizedBox(width: 12),
                       Expanded(
                         child: TextField(
@@ -272,7 +265,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           controller: _password,
                           focusNode: _passwordFocus,
                           style: fieldText,
-                          cursorColor: Brand.accent,
+                          cursorColor: AF.exercise,
                           obscureText: _obscure,
                           autocorrect: false,
                           enableSuggestions: false,
@@ -287,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                         key: const Key('toggle-password'),
                         tooltip: _obscure ? t.showPassword : t.hidePassword,
                         icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                        color: Brand.textSecondary,
+                        color: AF.textSecondary,
                         onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ],
@@ -301,7 +294,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       onPressed: _forgotPassword,
                     ),
                   ),
-                  GradientPillButton(
+                  PrimaryButton(
                     key: const Key('login-submit'),
                     label: t.signIn,
                     icon: Icons.arrow_forward_rounded,
@@ -331,7 +324,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 alignment: WrapAlignment.center,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Text(t.noAccountQuestion, style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
+                                  Text(t.noAccountQuestion, style: TextStyle(color: AF.textSecondary, fontSize: 14)),
                                   _LinkButton(
                                     key: const Key('open-register'),
                                     label: t.registerLink,
@@ -356,7 +349,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
   InputDecoration _fieldDecoration(String hint) => InputDecoration(
     hintText: hint,
-    hintStyle: TextStyle(color: Brand.textTertiary, fontSize: 16, letterSpacing: 0),
+    hintStyle: TextStyle(color: AF.textTertiary, fontSize: 16, letterSpacing: 0),
     isCollapsed: true,
     filled: false,
     contentPadding: EdgeInsets.zero,
@@ -460,7 +453,7 @@ class _Hero extends StatelessWidget {
                   Text(
                     AppLocalizations.of(context).clubApp,
                     style: TextStyle(
-                      color: Brand.textTertiary,
+                      color: AF.textTertiary,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 2,
@@ -565,9 +558,9 @@ class _GlassField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final border = invalid
-        ? Brand.red
+        ? AF.danger
         : focused
-        ? Brand.accent.withValues(alpha: 0.6)
+        ? AF.exercise.withValues(alpha: 0.6)
         : Colors.white.withValues(alpha: 0.12);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -583,7 +576,7 @@ class _GlassField extends StatelessWidget {
             boxShadow: [
               if (focused)
                 BoxShadow(
-                  color: (invalid ? Brand.red : Brand.accent).withValues(alpha: 0.25),
+                  color: (invalid ? AF.danger : AF.exercise).withValues(alpha: 0.25),
                   blurRadius: 16,
                   blurStyle: BlurStyle.outer,
                 ),
@@ -598,7 +591,7 @@ class _GlassField extends StatelessWidget {
               ? const SizedBox(width: double.infinity)
               : Padding(
                   padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-                  child: Text(error!, style: const TextStyle(color: Brand.redText, fontSize: 12)),
+                  child: Text(error!, style: const TextStyle(color: AF.danger, fontSize: 12)),
                 ),
         ),
       ],
@@ -617,13 +610,13 @@ class _LinkButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
     onPressed: onPressed,
     style: TextButton.styleFrom(
-      foregroundColor: Brand.accent,
+      foregroundColor: AF.exercise,
       minimumSize: const Size(44, 44),
       padding: const EdgeInsets.symmetric(horizontal: 6),
     ),
     child: Text(
       label,
-      style: TextStyle(color: Brand.accent, fontSize: 14, fontWeight: weight),
+      style: TextStyle(color: AF.exercise, fontSize: 14, fontWeight: weight),
     ),
   );
 }
@@ -640,7 +633,7 @@ class _OrDivider extends StatelessWidget {
         line,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text(label, style: TextStyle(color: Brand.textTertiary, fontSize: 13)),
+          child: Text(label, style: TextStyle(color: AF.textTertiary, fontSize: 13)),
         ),
         line,
       ],
@@ -656,7 +649,7 @@ class _FaceIdButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PressScale(
-    child: GlassCard(
+    child: AfCard(
       key: const Key('face-id'),
       radius: 26,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -676,7 +669,7 @@ class _FaceIdButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -694,7 +687,7 @@ class _FaceIdGlyph extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 24);
     final p = Paint()
-      ..color = Brand.textPrimary
+      ..color = AF.text
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round

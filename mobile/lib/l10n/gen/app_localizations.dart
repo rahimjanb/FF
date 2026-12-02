@@ -407,7 +407,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabHome.
   ///
   /// In ru, this message translates to:
-  /// **'Главная'**
+  /// **'Сводка'**
   String get tabHome;
 
   /// No description provided for @tabMembership.

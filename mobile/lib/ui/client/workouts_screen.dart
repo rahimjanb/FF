@@ -12,7 +12,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../formatters.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 import 'qr_pass_sheet.dart';
 import 'trainers_screen.dart' show showTrainerSheet;
 
@@ -54,14 +54,14 @@ class WorkoutsScreen extends StatelessWidget {
       );
     }
 
-    return GlassBackground(
+    return AfBackground(
       child: SafeArea(
         bottom: false,
         child: AsyncView<_WorkoutsData>(
           load: load,
           loading: (_) => const _LoadingSkeleton(),
           builder: (context, d, reload) => RefreshIndicator(
-            color: Brand.accent,
+            color: AF.exercise,
             onRefresh: reload,
             child: _WorkoutsContent(data: d, onNavigate: onNavigate, reload: reload),
           ),
@@ -85,7 +85,7 @@ abstract final class _Stub {
   static void booking(BuildContext context) => _snack(context, AppLocalizations.of(context).workoutsByTrainerHint);
 }
 
-double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + Brand.tabBarReserve + 8;
+double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + AF.tabBarReserve + 8;
 
 void _snack(BuildContext context, String text) {
   final messenger = ScaffoldMessenger.of(context);
@@ -174,10 +174,10 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+      padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
       children: [
         _Header(onCalendar: AppConfig.showUpcoming ? () => _Stub.calendar(context) : null),
-        const SizedBox(height: Brand.sectionGap),
+        const SizedBox(height: AF.gap),
         if (!d.hasUsableMembership) ...[
           _MembershipWarning(
             key: const Key('membership-warning'),
@@ -211,7 +211,7 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
             }
           },
         ),
-        const SizedBox(height: Brand.sectionGap),
+        const SizedBox(height: AF.gap),
         _CountHeader(title: t.upcoming, count: shown.length),
         if (shown.isEmpty)
           _EmptyCard(
@@ -224,7 +224,7 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
           _NextSessionCard(session: shown.first, trainer: d.trainer, fmt: fmt),
           if (shown.length > 1) ...[
             const SizedBox(height: 12),
-            GlassList(
+            InsetList(
               dividerIndent: 78,
               children: [
                 for (final s in shown.skip(1))
@@ -235,7 +235,7 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
         ],
         if (book != null) ...[
           const SizedBox(height: 16),
-          GradientPillButton(
+          PrimaryButton(
             key: const Key('book-workout'),
             label: d.solo ? t.startWorkout : t.bookWorkout,
             icon: d.solo ? Icons.qr_code_2_rounded : Icons.add_rounded,
@@ -244,8 +244,8 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
           ),
         ],
         if (d.history.items.isNotEmpty) ...[
-          const SizedBox(height: Brand.sectionGap + 6),
-          GlassSectionHeader(t.history),
+          const SizedBox(height: AF.gap + 6),
+          SectionHeader(t.history),
           LoadMoreList<TrainingSession>(
             key: ObjectKey(d.history),
             first: d.history,
@@ -253,7 +253,7 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
             idOf: (s) => s.id,
             itemBuilder: (context, s) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: GlassCard(
+              child: AfCard(
                 radius: 20,
                 padding: EdgeInsets.zero,
                 child: WorkoutRow(
@@ -289,20 +289,20 @@ class _Header extends StatelessWidget {
               Text(
                 t.workoutsTitle,
                 style: const TextStyle(
-                  color: Brand.textPrimary,
+                  color: AF.text,
                   fontSize: 30,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6,
                 ),
               ),
               const SizedBox(height: 2),
-              Text(t.workoutsSubtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
+              Text(t.workoutsSubtitle, style: TextStyle(color: AF.textSecondary, fontSize: 14)),
             ],
           ),
         ),
         if (onCalendar != null) ...[
           const SizedBox(width: 12),
-          GlassCircleButton(icon: Icons.calendar_month_outlined, tooltip: t.openCalendar, onTap: onCalendar!),
+          AfCircleButton(icon: Icons.calendar_month_outlined, tooltip: t.openCalendar, onTap: onCalendar!),
         ],
       ],
     );
@@ -324,9 +324,9 @@ class _MembershipWarning extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Brand.warning.withValues(alpha: 0.15), Brand.warning.withValues(alpha: 0.08)],
+          colors: [AF.warning.withValues(alpha: 0.15), AF.warning.withValues(alpha: 0.08)],
         ),
-        border: Border.all(color: Brand.warning.withValues(alpha: 0.28)),
+        border: Border.all(color: AF.warning.withValues(alpha: 0.28)),
       ),
       child: Row(
         children: [
@@ -334,10 +334,10 @@ class _MembershipWarning extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: Brand.warning.withValues(alpha: 0.15),
+              color: AF.warning.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.warning_amber_rounded, color: Brand.warningIcon, size: 21),
+            child: const Icon(Icons.warning_amber_rounded, color: AF.warning, size: 21),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -349,7 +349,7 @@ class _MembershipWarning extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Brand.warningText,
+                    color: AF.warning,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     height: 1.25,
@@ -358,7 +358,7 @@ class _MembershipWarning extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   t.renewAtReception,
-                  style: TextStyle(color: Brand.warningText.withValues(alpha: 0.7), fontSize: 12),
+                  style: TextStyle(color: AF.warning.withValues(alpha: 0.7), fontSize: 12),
                 ),
               ],
             ),
@@ -383,12 +383,12 @@ class _MembershipWarning extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Brand.warning.withValues(alpha: 0.2),
+                          color: AF.warning.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text(
                           t.getMembership,
-                          style: const TextStyle(color: Brand.warningText, fontSize: 13, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: AF.warning, fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -421,7 +421,7 @@ class _TrainerCard extends StatelessWidget {
     final tr = trainer;
     return PressScale(
       enabled: onOpen != null,
-      child: GlassCard(
+      child: AfCard(
         radius: 24,
         onTap: onOpen == null
             ? null
@@ -431,7 +431,7 @@ class _TrainerCard extends StatelessWidget {
               },
         child: Row(
           children: [
-            GlassRingAvatar(
+            AfAvatar(
               size: 60,
               photoUrl: tr?.photoUrl,
               initials: tr == null ? '' : _initials(tr.firstName, tr.lastName),
@@ -443,7 +443,7 @@ class _TrainerCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (tr != null) ...[
-                    Text(t.yourTrainer, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
+                    Text(t.yourTrainer, style: TextStyle(color: AF.textTertiary, fontSize: 12)),
                     const SizedBox(height: 2),
                   ],
                   Text(
@@ -451,7 +451,7 @@ class _TrainerCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Brand.textPrimary,
+                      color: AF.text,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.2,
@@ -461,7 +461,7 @@ class _TrainerCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       t.chooseTrainer,
-                      style: const TextStyle(color: Brand.accent, fontSize: 14, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: AF.exercise, fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                   ] else if (tr.specialization != null) ...[
                     const SizedBox(height: 2),
@@ -469,7 +469,7 @@ class _TrainerCard extends StatelessWidget {
                       tr.specialization!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                      style: TextStyle(color: AF.textSecondary, fontSize: 13),
                     ),
                   ],
                 ],
@@ -477,16 +477,16 @@ class _TrainerCard extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             if (tr != null && onChat != null)
-              GlassCircleButton(
+              AfCircleButton(
                 key: const Key('trainer-chat'),
                 icon: Icons.chat_bubble_outline_rounded,
-                iconColor: Brand.accent,
+                iconColor: AF.exercise,
                 iconSize: 20,
                 tooltip: t.chatWithTrainer,
                 onTap: onChat!,
               )
             else
-              Icon(Icons.chevron_right_rounded, color: Brand.textTertiary),
+              Icon(Icons.chevron_right_rounded, color: AF.textTertiary),
           ],
         ),
       ),
@@ -521,7 +521,7 @@ class _WeekStrip extends StatelessWidget {
         final v = e.primaryVelocity ?? 0;
         if (v.abs() > 150) onWeek(v < 0 ? 1 : -1);
       },
-      child: GlassCard(
+      child: AfCard(
         radius: 28,
         padding: const EdgeInsets.all(6),
         child: AnimatedSwitcher(
@@ -581,9 +581,9 @@ class _DayCell extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: selected ? Brand.buttonGradient : null,
+          color: selected ? AF.exercise : null,
           boxShadow: selected
-              ? [BoxShadow(color: Brand.accent.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 5))]
+              ? [BoxShadow(color: AF.exercise.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 5))]
               : const [],
         ),
         child: Column(
@@ -592,7 +592,7 @@ class _DayCell extends StatelessWidget {
               weekday,
               maxLines: 1,
               style: TextStyle(
-                color: selected ? Colors.white : Brand.textTertiary,
+                color: selected ? Colors.white : AF.textTertiary,
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
               ),
@@ -601,7 +601,7 @@ class _DayCell extends StatelessWidget {
             Text(
               '${day.day}',
               style: TextStyle(
-                color: selected ? Colors.white : (isToday ? Brand.accent : Brand.textPrimary),
+                color: selected ? Colors.white : (isToday ? AF.exercise : AF.text),
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -612,7 +612,7 @@ class _DayCell extends StatelessWidget {
               height: 5,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: busy ? (selected ? Colors.white : Brand.accent) : Colors.transparent,
+                color: busy ? (selected ? Colors.white : AF.exercise) : Colors.transparent,
               ),
             ),
           ],
@@ -635,7 +635,7 @@ class _CountHeader extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            color: Brand.textPrimary,
+            color: AF.text,
             fontSize: 20,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.4,
@@ -646,12 +646,12 @@ class _CountHeader extends StatelessWidget {
           key: const Key('upcoming-count'),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
           decoration: BoxDecoration(
-            color: Brand.accent.withValues(alpha: 0.2),
+            color: AF.exercise.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(99),
           ),
           child: Text(
             '$count',
-            style: const TextStyle(color: Brand.accent, fontSize: 13, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.exercise, fontSize: 13, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -664,23 +664,23 @@ class _EmptyCard extends StatelessWidget {
   final String title, hint;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
+  Widget build(BuildContext context) => AfCard(
     radius: 24,
     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
     child: Column(
       children: [
-        const IconPlate(icon: Icons.event_available_rounded, color: Brand.accent, iconColor: Brand.accent, size: 52),
+        const IconBadge(icon: Icons.event_available_rounded, color: AF.exercise, iconColor: AF.exercise, size: 52),
         const SizedBox(height: 14),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+          style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
         Text(
           hint,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.35),
+          style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.35),
         ),
       ],
     ),
@@ -700,12 +700,10 @@ class _NextSessionCard extends StatelessWidget {
     final s = session;
     final photo = _photoFor(s.trainer, trainer);
     return PressScale(
-      child: GlassCard(
+      child: AfCard(
         key: const Key('next-session'),
         radius: 24,
-        glow: true,
-        glowCenter: const Alignment(-1.1, -1.1),
-        borderColor: Brand.accent.withValues(alpha: 0.4),
+        borderColor: AF.exercise.withValues(alpha: 0.4),
         onTap: () {
           HapticFeedback.selectionClick();
           _showDetails(context, s, trainer, fmt);
@@ -719,9 +717,9 @@ class _NextSessionCard extends StatelessWidget {
                   width: 76,
                   height: 76,
                   decoration: BoxDecoration(
-                    color: Brand.accent.withValues(alpha: 0.15),
+                    color: AF.exercise.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Brand.accent.withValues(alpha: 0.3)),
+                    border: Border.all(color: AF.exercise.withValues(alpha: 0.3)),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -731,7 +729,7 @@ class _NextSessionCard extends StatelessWidget {
                         child: Text(
                           fmt.time(s.startsAt),
                           maxLines: 1,
-                          style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -740,7 +738,7 @@ class _NextSessionCard extends StatelessWidget {
                         child: Text(
                           t.minutes(s.durationMinutes),
                           maxLines: 1,
-                          style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                          style: TextStyle(color: AF.textSecondary, fontSize: 12),
                         ),
                       ),
                     ],
@@ -756,7 +754,7 @@ class _NextSessionCard extends StatelessWidget {
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(color: Brand.accent, shape: BoxShape.circle),
+                            decoration: const BoxDecoration(color: AF.exercise, shape: BoxShape.circle),
                           ),
                           const SizedBox(width: 6),
                           Flexible(
@@ -764,7 +762,7 @@ class _NextSessionCard extends StatelessWidget {
                               _relativeLabel(t, fmt, s, DateTime.now()),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Brand.accent, fontSize: 13, fontWeight: FontWeight.w600),
+                              style: const TextStyle(color: AF.exercise, fontSize: 13, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -775,7 +773,7 @@ class _NextSessionCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Brand.textPrimary,
+                          color: AF.text,
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
@@ -784,7 +782,7 @@ class _NextSessionCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          GlassRingAvatar(
+                          AfAvatar(
                             size: 20,
                             photoUrl: photo,
                             initials: s.trainer.firstName.isEmpty ? '' : s.trainer.firstName.characters.first,
@@ -795,7 +793,7 @@ class _NextSessionCard extends StatelessWidget {
                               s.trainer.fullName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                              style: TextStyle(color: AF.textSecondary, fontSize: 13),
                             ),
                           ),
                         ],
@@ -816,14 +814,14 @@ class _NextSessionCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.sticky_note_2_outlined, size: 18, color: Brand.textSecondary),
+                    Icon(Icons.sticky_note_2_outlined, size: 18, color: AF.textSecondary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         s.notes!,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Brand.textPrimary, fontSize: 13, height: 1.35),
+                        style: const TextStyle(color: AF.text, fontSize: 13, height: 1.35),
                       ),
                     ),
                   ],
@@ -839,7 +837,7 @@ class _NextSessionCard extends StatelessWidget {
                       key: const Key('next-session-reschedule'),
                       label: t.reschedule,
                       icon: Icons.edit_calendar_outlined,
-                      color: Brand.textPrimary,
+                      color: AF.text,
                       enabled: _Stub.sessionActionsEnabled,
                     ),
                   ),
@@ -849,8 +847,8 @@ class _NextSessionCard extends StatelessWidget {
                       key: const Key('next-session-cancel'),
                       label: t.cancelShort,
                       icon: Icons.close_rounded,
-                      color: Brand.redText,
-                      tint: Brand.red,
+                      color: AF.danger,
+                      tint: AF.danger,
                       enabled: _Stub.sessionActionsEnabled,
                     ),
                   ),
@@ -890,7 +888,7 @@ class _SessionActionButton extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(21),
         color: tint?.withValues(alpha: 0.08) ?? Colors.white.withValues(alpha: 0.07),
-        border: Border.all(color: tint?.withValues(alpha: 0.2) ?? Brand.glassStroke),
+        border: Border.all(color: tint?.withValues(alpha: 0.2) ?? AF.sep),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -966,11 +964,11 @@ class WorkoutRow extends StatelessWidget {
                     Text(
                       DateFormat('EEE', fmt.locale).format(club).replaceAll('.', '').toUpperCase(),
                       maxLines: 1,
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: AF.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
                     ),
                     Text(
                       '${club.day}',
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -984,7 +982,7 @@ class WorkoutRow extends StatelessWidget {
                       t.personalWorkout,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 3),
                     // History rows lead with the status so the title is not squeezed by a trailing label.
@@ -1003,13 +1001,13 @@ class WorkoutRow extends StatelessWidget {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                      style: TextStyle(color: AF.textSecondary, fontSize: 12),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: Brand.textTertiary, size: 22),
+              Icon(Icons.chevron_right_rounded, color: AF.textTertiary, size: 22),
             ],
           ),
         ),
@@ -1019,10 +1017,10 @@ class WorkoutRow extends StatelessWidget {
 }
 
 (String, Color)? _statusStyle(AppLocalizations t, TrainingSession s) => switch (s.status) {
-  TrainingSessionStatus.scheduled when s.hasEndedUnmarked(DateTime.now()) => (t.sessionEnded, Brand.textSecondary),
+  TrainingSessionStatus.scheduled when s.hasEndedUnmarked(DateTime.now()) => (t.sessionEnded, AF.textSecondary),
   TrainingSessionStatus.scheduled => null,
-  TrainingSessionStatus.completed => (t.sessionCompleted, Brand.successText),
-  TrainingSessionStatus.cancelled => (t.sessionCancelled, Brand.redText),
+  TrainingSessionStatus.completed => (t.sessionCompleted, AF.green),
+  TrainingSessionStatus.cancelled => (t.sessionCancelled, AF.danger),
 };
 
 /// Read-only session details.
@@ -1034,15 +1032,15 @@ void _showDetails(BuildContext context, TrainingSession s, Trainer? trainer, Fmt
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: Brand.accent),
+        Icon(icon, size: 20, color: AF.exercise),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(text, style: const TextStyle(color: Brand.textPrimary, fontSize: 15, height: 1.35)),
+          child: Text(text, style: const TextStyle(color: AF.text, fontSize: 15, height: 1.35)),
         ),
       ],
     ),
   );
-  showGlassSheet<void>(
+  showAfSheet<void>(
     context,
     builder: (_) => Column(
       key: const Key('session-details'),
@@ -1055,7 +1053,7 @@ void _showDetails(BuildContext context, TrainingSession s, Trainer? trainer, Fmt
               child: Text(
                 t.personalWorkout,
                 style: const TextStyle(
-                  color: Brand.textPrimary,
+                  color: AF.text,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
@@ -1084,7 +1082,7 @@ class _LoadingSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     physics: const NeverScrollableScrollPhysics(),
-    padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+    padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
     children: const [
       Row(
         children: [
@@ -1092,25 +1090,25 @@ class _LoadingSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GlassSkeleton(height: 34, width: 190, radius: 10),
+                AfSkeleton(height: 34, width: 190, radius: 10),
                 SizedBox(height: 8),
-                GlassSkeleton(height: 16, width: 220, radius: 8),
+                AfSkeleton(height: 16, width: 220, radius: 8),
               ],
             ),
           ),
-          GlassSkeleton(height: 44, width: 44, radius: 22),
+          AfSkeleton(height: 44, width: 44, radius: 22),
         ],
       ),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 92, radius: 24),
+      SizedBox(height: AF.gap),
+      AfSkeleton(height: 92, radius: 24),
       SizedBox(height: 16),
-      GlassSkeleton(height: 76, radius: 28),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 24, width: 150, radius: 8),
+      AfSkeleton(height: 76, radius: 28),
+      SizedBox(height: AF.gap),
+      AfSkeleton(height: 24, width: 150, radius: 8),
       SizedBox(height: 12),
-      GlassSkeleton(height: 210, radius: 24),
+      AfSkeleton(height: 210, radius: 24),
       SizedBox(height: 16),
-      GlassSkeleton(height: 54, radius: 27),
+      AfSkeleton(height: 54, radius: 27),
     ],
   );
 }
@@ -1139,10 +1137,10 @@ class SessionTile extends StatelessWidget {
     final s = session;
     final ended = s.hasEndedUnmarked(now ?? DateTime.now());
     final (String? label, Color color) = switch (s.status) {
-      TrainingSessionStatus.scheduled when ended => (t.sessionEnded, AppColors.textSecondary),
-      TrainingSessionStatus.scheduled => (null, AppColors.accent),
-      TrainingSessionStatus.completed => (t.sessionCompleted, AppColors.blue),
-      TrainingSessionStatus.cancelled => (t.sessionCancelled, AppColors.red),
+      TrainingSessionStatus.scheduled when ended => (t.sessionEnded, AF.textSecondary),
+      TrainingSessionStatus.scheduled => (null, AF.exercise),
+      TrainingSessionStatus.completed => (t.sessionCompleted, AF.stand),
+      TrainingSessionStatus.cancelled => (t.sessionCancelled, AF.danger),
     };
     return AppCard(
       onTap: onTap,
@@ -1151,7 +1149,7 @@ class SessionTile extends StatelessWidget {
           Container(
             width: 62,
             padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AF.card2, borderRadius: BorderRadius.circular(14)),
             child: Column(
               children: [
                 Text(fmt.time(s.startsAt), style: Theme.of(context).textTheme.titleMedium),
@@ -1184,7 +1182,7 @@ class SessionTile extends StatelessWidget {
                 ],
                 if (ended && onTap != null) ...[
                   const SizedBox(height: 4),
-                  Text(t.markResultHint, style: const TextStyle(color: AppColors.orange, fontSize: 12)),
+                  Text(t.markResultHint, style: const TextStyle(color: AF.warning, fontSize: 12)),
                 ],
               ],
             ),

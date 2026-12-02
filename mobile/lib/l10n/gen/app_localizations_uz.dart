@@ -170,7 +170,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get language => 'Til';
 
   @override
-  String get tabHome => 'Asosiy';
+  String get tabHome => 'Umumiy';
 
   @override
   String get tabMembership => 'Abonement';

@@ -6,7 +6,7 @@ import 'package:fitness_formulasi/core/config.dart';
 import 'package:fitness_formulasi/ui/client/face_access_screen.dart';
 import 'package:fitness_formulasi/ui/client/home_screen.dart';
 import 'package:fitness_formulasi/ui/client/membership_screen.dart';
-import 'package:fitness_formulasi/ui/widgets/glass.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -141,7 +141,7 @@ void main() {
       expect(sources, [FacePhotoSource.camera]);
       expect(find.byKey(const Key('face-draft')), findsOneWidget);
       // Nothing is sent without consent.
-      expect(tester.widget<GradientPillButton>(find.byKey(const Key('face-send'))).onPressed, isNull);
+      expect(tester.widget<PrimaryButton>(find.byKey(const Key('face-send'))).onPressed, isNull);
       await tapKey(tester, 'face-consent');
       expect(find.text('Согласен на обработку фото лица для прохода через турникет клуба'), findsOneWidget);
       await tapKey(tester, 'face-send');
@@ -253,7 +253,7 @@ void main() {
 
       await tapKey(tester, 'face-privacy-link');
       expect(urls, [AppConfig.privacyPolicyUrl]);
-      expect(tester.widget<GradientPillButton>(find.byKey(const Key('face-send'))).onPressed, isNull);
+      expect(tester.widget<PrimaryButton>(find.byKey(const Key('face-send'))).onPressed, isNull);
     });
   });
 

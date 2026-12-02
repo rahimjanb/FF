@@ -168,7 +168,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get language => 'Язык';
 
   @override
-  String get tabHome => 'Главная';
+  String get tabHome => 'Сводка';
 
   @override
   String get tabMembership => 'Абонемент';

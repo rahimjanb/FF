@@ -60,7 +60,7 @@ class TrainerClientsScreen extends StatelessWidget {
                                       membershipStatusText(t, c.currentMembership!.effectiveStatus),
                                       color: membershipColor(c.currentMembership!.effectiveStatus),
                                     )
-                                  : StatusPill(t.noMembership, color: AppColors.textSecondary),
+                                  : StatusPill(t.noMembership, color: AF.textSecondary),
                             ),
                           ],
                         ),

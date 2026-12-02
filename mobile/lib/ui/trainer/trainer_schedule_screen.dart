@@ -90,13 +90,13 @@ class _TrainerScheduleScreenState extends State<TrainerScheduleScreen> {
             if (s.startsAt.isBefore(DateTime.now()))
               ListTile(
                 key: const Key('session-complete'),
-                leading: const Icon(Icons.check_circle_outline_rounded, color: AppColors.accent),
+                leading: const Icon(Icons.check_circle_outline_rounded, color: AF.exercise),
                 title: Text(t.markCompleted),
                 onTap: () => Navigator.pop(ctx, true),
               ),
             ListTile(
               key: const Key('session-cancel'),
-              leading: const Icon(Icons.cancel_outlined, color: AppColors.red),
+              leading: const Icon(Icons.cancel_outlined, color: AF.danger),
               title: Text(t.cancelSession),
               onTap: () => Navigator.pop(ctx, false),
             ),
@@ -129,7 +129,7 @@ class _TrainerScheduleScreenState extends State<TrainerScheduleScreen> {
           TextButton(
             key: const Key('session-cancel-confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(t.cancelSession, style: const TextStyle(color: AppColors.red)),
+            child: Text(t.cancelSession, style: const TextStyle(color: AF.danger)),
           ),
         ],
       ),
@@ -222,7 +222,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                   Padding(
                     key: const Key('client-membership-warning'),
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(t.clientNoActiveMembership, style: const TextStyle(color: AppColors.orange)),
+                    child: Text(t.clientNoActiveMembership, style: const TextStyle(color: AF.warning)),
                   ),
                 const SizedBox(height: 12),
                 Row(
@@ -273,7 +273,7 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                   maxLines: 2,
                   decoration: InputDecoration(labelText: t.notes),
                 ),
-                if (_error != null) Text(_error!, style: const TextStyle(color: AppColors.red)),
+                if (_error != null) Text(_error!, style: const TextStyle(color: AF.danger)),
                 const SizedBox(height: 8),
                 FilledButton(onPressed: _busy || _clientId == null ? null : _submit, child: Text(t.create)),
               ],

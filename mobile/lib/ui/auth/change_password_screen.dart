@@ -76,7 +76,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (widget.forced) ...[
-                      const Icon(Icons.lock_reset_rounded, size: 44, color: AppColors.accent),
+                      const Icon(Icons.lock_reset_rounded, size: 44, color: AF.exercise),
                       const SizedBox(height: 16),
                       Text(t.changePasswordForcedTitle, style: Theme.of(context).textTheme.headlineMedium),
                       const SizedBox(height: 8),
@@ -119,7 +119,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     if (_error != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 14),
-                        child: Text(_error!, style: const TextStyle(color: AppColors.red)),
+                        child: Text(_error!, style: const TextStyle(color: AF.danger)),
                       ),
                     const SizedBox(height: 22),
                     FilledButton(

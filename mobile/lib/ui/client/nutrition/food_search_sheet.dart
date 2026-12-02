@@ -10,7 +10,7 @@ import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'nutrition_format.dart';
 import 'nutrition_widgets.dart';
 
@@ -34,7 +34,7 @@ Future<FoodPick?> showFoodSearch(
   String? initialQuery,
   bool productsOnly = false,
   bool askGrams = true,
-}) => showGlassSheet<FoodPick>(
+}) => showAfSheet<FoodPick>(
   context,
   builder: (_) =>
       FoodSearchView(title: title, initialQuery: initialQuery, productsOnly: productsOnly, askGrams: askGrams),
@@ -74,7 +74,7 @@ Future<bool> saveFoodPick(BuildContext context, FoodPick pick, {MealType? meal, 
 
 /// Asks which meal something belongs to.
 Future<MealType?> showMealTypeSheet(BuildContext context, MealType initial) =>
-    showGlassSheet<MealType>(context, builder: (_) => _MealTypeSheet(initial: initial));
+    showAfSheet<MealType>(context, builder: (_) => _MealTypeSheet(initial: initial));
 
 class _MealTypeSheet extends StatefulWidget {
   const _MealTypeSheet({required this.initial});
@@ -98,12 +98,12 @@ class _MealTypeSheetState extends State<_MealTypeSheet> {
         Text(
           t.mealTypeTitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 16),
         Center(child: MealTypeSelector(value: _value, onChanged: (m) => setState(() => _value = m))),
         const SizedBox(height: 18),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('meal-sheet-ok'),
           label: t.addToDiary,
           icon: Icons.add_rounded,
@@ -258,7 +258,7 @@ class _FoodSearchViewState extends State<FoodSearchView> {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -269,7 +269,7 @@ class _FoodSearchViewState extends State<FoodSearchView> {
             onChanged: _onChanged,
             onSubmitted: (_) => _search(),
             decoration: InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded, color: Brand.textSecondary),
+              prefixIcon: Icon(Icons.search_rounded, color: AF.textSecondary),
               labelText: t.searchFoodHint,
               suffixIcon: _loading
                   ? const Padding(
@@ -287,7 +287,7 @@ class _FoodSearchViewState extends State<FoodSearchView> {
                     child: Text(
                       errorText(t, _error!),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Brand.redText),
+                      style: const TextStyle(color: AF.danger),
                     ),
                   )
                 : r == null
@@ -295,7 +295,7 @@ class _FoodSearchViewState extends State<FoodSearchView> {
                     child: Text(
                       t.searchFoodStart,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 14),
+                      style: TextStyle(color: AF.textSecondary, fontSize: 14),
                     ),
                   )
                 : recipes.isEmpty && products.isEmpty
@@ -303,7 +303,7 @@ class _FoodSearchViewState extends State<FoodSearchView> {
                     child: Text(
                       t.searchFoodNothing,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 14),
+                      style: TextStyle(color: AF.textSecondary, fontSize: 14),
                     ),
                   )
                 : ListView(
@@ -314,9 +314,9 @@ class _FoodSearchViewState extends State<FoodSearchView> {
                           title: rec.localName(lang),
                           subtitle: '${fmt.kcalExact(rec.per100.kcal)} ${t.unitKcal} / 100 ${t.unitG}',
                           badge: rec.isTraditional
-                              ? SoftTag(t.traditionalDish, color: Brand.purple)
+                              ? SoftTag(t.traditionalDish, color: AF.purple)
                               : rec.isOwn
-                              ? SoftTag(t.sourceUser, color: Brand.blueIcon)
+                              ? SoftTag(t.sourceUser, color: AF.blue)
                               : null,
                           icon: Icons.ramen_dining_outlined,
                           onTap: () => _pickRecipe(rec),
@@ -337,7 +337,7 @@ class _FoodSearchViewState extends State<FoodSearchView> {
                   ),
           ),
           const SizedBox(height: 10),
-          GlassPillButton(
+          SecondaryButton(
             key: const Key('food-create'),
             label: t.createOwnProduct,
             icon: Icons.add_rounded,
@@ -371,7 +371,7 @@ class _ResultRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
       child: Row(
         children: [
-          IconPlate(icon: icon, size: 38, color: Brand.accent, iconColor: Brand.clock),
+          IconBadge(icon: icon, size: 38, color: AF.exercise, iconColor: AF.stand),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -381,14 +381,14 @@ class _ResultRow extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                  style: TextStyle(color: AF.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -498,7 +498,7 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
     return NutritionPage(
       title: t.createOwnProduct,
       subtitle: t.createProductSubtitle,
-      bottom: GradientPillButton(
+      bottom: PrimaryButton(
         key: const Key('product-save'),
         label: t.save,
         icon: Icons.check_rounded,
@@ -529,9 +529,9 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
                 contentPadding: EdgeInsets.zero,
                 value: _perMl,
                 onChanged: (v) => setState(() => _perMl = v),
-                title: Text(t.per100MlSwitch, style: const TextStyle(color: Brand.textPrimary, fontSize: 15)),
+                title: Text(t.per100MlSwitch, style: const TextStyle(color: AF.text, fontSize: 15)),
               ),
-              GlassSectionHeader(_perMl ? t.per100Ml : t.per100g),
+              SectionHeader(_perMl ? t.per100Ml : t.per100g),
               _field('product-kcal', _kcal, t.unitKcal, 900, required: true),
               gap,
               Row(
@@ -559,8 +559,8 @@ class _CreateProductScreenState extends State<CreateProductScreen> {
                   Expanded(child: _field('product-sodium', _sodium, t.sodium, 40000, suffix: t.unitMg)),
                 ],
               ),
-              const SizedBox(height: Brand.sectionGap),
-              GlassSectionHeader(t.portionSizes),
+              const SizedBox(height: AF.gap),
+              SectionHeader(t.portionSizes),
               Row(
                 children: [
                   Expanded(child: _field('product-serving', _serving, t.servingSize, 5000, suffix: t.unitG)),
