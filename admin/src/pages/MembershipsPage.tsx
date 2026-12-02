@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api, qs } from '../api/client'
 import type { Membership, MembershipFilter, MembershipStatus, Paged } from '../api/types'
-import { Badge, Button, DataState, Field, Modal, PageHeader, Pagination } from '../components/ui'
+import { Badge, Button, DataState, Field, Modal, PageHeader, Pagination, Table } from '../components/ui'
 import { fmtDate, membershipStatusLabel, membershipStatusTone, todayInClub } from '../lib/format'
 import { errorMessage, useAsync } from '../lib/useAsync'
 
@@ -20,7 +20,13 @@ const filters: { value: MembershipFilter | ''; label: string }[] = [
 export function MembershipsPage() {
   const [params, setParams] = useSearchParams()
   const status = (params.get('status') ?? '') as MembershipFilter | ''
-  const [page, setPage] = useState(1)
+  // The page is in the address too, so «Назад» from a client card returns to it.
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  const setPage = (n: number) => setParams(prev => {
+    const p = new URLSearchParams(prev)
+    if (n > 1) p.set('page', String(n)); else p.delete('page')
+    return p
+  })
   const { data, error, loading, reload } = useAsync(
     () => api<Paged<Membership>>(`/api/admin/memberships${qs({ status, page, pageSize: 20 })}`), [status, page])
 
@@ -30,13 +36,13 @@ export function MembershipsPage() {
       <div className="tabs">
         {filters.map(f => (
           <button key={f.value} className={`tab ${status === f.value ? 'active' : ''}`}
-            onClick={() => { setPage(1); setParams(f.value ? { status: f.value } : {}) }}>{f.label}</button>
+            onClick={() => setParams(f.value ? { status: f.value } : {})}>{f.label}</button>
         ))}
       </div>
       <DataState loading={loading} error={error} empty={!!data && data.items.length === 0} onRetry={reload}>
         {data && (
           <>
-            <table className="table">
+            <Table>
               <thead><tr><th>Клиент</th><th>План</th><th>Начало</th><th>Окончание</th><th>Осталось</th><th>Посещения</th><th>Статус</th><th /></tr></thead>
               <tbody>
                 {data.items.map(m => (
@@ -52,7 +58,7 @@ export function MembershipsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
             <Pagination page={data.page} totalPages={data.totalPages} totalCount={data.totalCount} onChange={setPage} />
           </>
         )}

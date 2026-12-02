@@ -3,9 +3,11 @@ import { api } from '../api/client'
 import type { AiCheckStep, AiProviderOption, AiSettings, AuditEntry } from '../api/types'
 import { Badge, Button, DataState, ErrorBanner, Field, Modal } from '../components/ui'
 import { fmtDateTime } from '../lib/format'
-import { errorMessage, useAsync } from '../lib/useAsync'
+import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 
 const CUSTOM = '__custom'
+/** Highest monthly limit the API accepts (AiSettingsUpdate.MonthlyBudgetUsd). */
+const MAX_BUDGET_USD = 100_000
 
 const providerTitle: Record<string, string> = { OpenAI: 'ChatGPT (OpenAI)', Anthropic: 'Claude (Anthropic)' }
 const keyHint: Record<string, string> = {
@@ -36,6 +38,7 @@ function AiCard({ initial }: { initial: AiSettings }) {
   const [current, setCurrent] = useState(initial)
   const [form, setForm] = useState(() => toForm(initial))
   const [error, setError] = useState<string | null>(null)
+  const [budgetError, setBudgetError] = useState<string | undefined>()
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
   const [checking, setChecking] = useState(false)
@@ -54,7 +57,7 @@ function AiCard({ initial }: { initial: AiSettings }) {
 
   async function save(e: FormEvent) {
     e.preventDefault()
-    setBusy(true); setError(null); setSaved(false)
+    setBusy(true); setError(null); setBudgetError(undefined); setSaved(false)
     try {
       apply(await api<AiSettings>('/api/admin/ai', {
         method: 'PUT',
@@ -65,7 +68,10 @@ function AiCard({ initial }: { initial: AiSettings }) {
         },
       }))
       setSaved(true)
-    } catch (err) { setError(errorMessage(err)) } finally { setBusy(false) }
+    } catch (err) {
+      setError(errorMessage(err))
+      setBudgetError(fieldErrors(err).monthlyBudgetUsd)
+    } finally { setBusy(false) }
   }
 
   async function check() {
@@ -137,9 +143,9 @@ function AiCard({ initial }: { initial: AiSettings }) {
           <ModelField key={`c-${provider.id}`} label="Модель для консультанта и отчётов" provider={provider} value={form.chatModel} kind="chat"
             onChange={v => setForm({ ...form, chatModel: v })} />
         </div>
-        <Field label="Лимит расходов в месяц, $"
+        <Field label="Лимит расходов в месяц, $" error={budgetError}
           hint={`Пусто — как в настройках сервера ($${current.serverMonthlyBudgetUsd}); 0 — без лимита. При достижении лимита анализ ставится на паузу до следующего месяца.`}>
-          <input type="number" min={0} step={1} value={form.budget} placeholder={String(current.serverMonthlyBudgetUsd)}
+          <input type="number" min={0} max={MAX_BUDGET_USD} step={1} value={form.budget} placeholder={String(current.serverMonthlyBudgetUsd)}
             onChange={e => setForm({ ...form, budget: e.target.value })} style={{ maxWidth: 200 }} />
         </Field>
         <p className="muted small" data-testid="ai-usage">

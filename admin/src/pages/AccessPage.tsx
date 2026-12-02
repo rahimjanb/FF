@@ -3,8 +3,9 @@ import { Link } from 'react-router'
 import { absoluteApiUrl, api, qs } from '../api/client'
 import type { AccessDevice, AccessDeviceCheck, AccessEvent, AccessIssue, AccessSyncResult, Paged } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
-import { Badge, Button, Card, DataState, Empty, ErrorBanner, Field, Modal, PageHeader, Pagination } from '../components/ui'
+import { Badge, Button, Card, DataState, Empty, ErrorBanner, Field, Modal, PageHeader, Pagination, Table } from '../components/ui'
 import { fmtDateTime, fullName, type Tone } from '../lib/format'
+import { terminalErrorText } from '../lib/terminalErrors'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 
 /** A device that answered or sent an event this recently is shown as online. */
@@ -92,7 +93,7 @@ function DeviceCard({ device: d, onEdit, onChanged }: { device: AccessDevice; on
     setBusy('check'); setMessage(null)
     try {
       const r = await api<AccessDeviceCheck>(`/api/admin/access/devices/${d.id}/check`, { method: 'POST' })
-      if (!r.ok) setMessage({ ok: false, text: `Нет связи: ${r.error}` })
+      if (!r.ok) setMessage({ ok: false, text: `Проверка не прошла. ${terminalErrorText(r.error ?? '')}` })
       else {
         const warnings = [
           r.timeZoneMatches === false && 'часовой пояс терминала не совпадает с клубом (UTC+5)',
@@ -113,7 +114,7 @@ function DeviceCard({ device: d, onEdit, onChanged }: { device: AccessDevice; on
     setBusy('sync'); setMessage(null)
     try {
       const { report: r } = await api<AccessSyncResult>(`/api/admin/access/devices/${d.id}/sync`, { method: 'POST' })
-      if (r.deviceError) setMessage({ ok: false, text: `Синхронизация прервана: ${r.deviceError}` })
+      if (r.deviceError) setMessage({ ok: false, text: `Синхронизация прервана. ${terminalErrorText(r.deviceError)}` })
       else {
         const parts = [
           r.written && `записано клиентов: ${r.written}`, r.facesUploaded && `фото: ${r.facesUploaded}`,
@@ -147,7 +148,9 @@ function DeviceCard({ device: d, onEdit, onChanged }: { device: AccessDevice; on
           <Button variant="ghost" disabled={!!busy} onClick={remove}>Удалить</Button>
         </div>
       </div>
-      {d.lastError && <ErrorBanner message={`${d.lastError}${d.lastErrorAt ? ` (${fmtDateTime(d.lastErrorAt)})` : ''}`} />}
+      {/* The result of a check or sync just run already explains the same failure. */}
+      {d.lastError && !(message && !message.ok) &&
+        <ErrorBanner message={`${terminalErrorText(d.lastError)}${d.lastErrorAt ? ` (${fmtDateTime(d.lastErrorAt)})` : ''}`} />}
       {message && <div className={`banner ${message.ok ? 'banner-success' : 'banner-error'}`} role="status">{message.text}</div>}
 
       <div className="access-stats">
@@ -210,7 +213,7 @@ function Issues({ deviceId, version }: { deviceId: string; version: string }) {
     <div className="access-issues">
       <div className="field-label">Клиенты с проблемами</div>
       <DataState loading={loading} error={error} empty={!!data && data.length === 0}>
-        <table className="table">
+        <Table>
           <thead><tr><th>Клиент</th><th>№ на терминале</th><th>Проблема</th><th>Ответ терминала</th><th>Попыток</th></tr></thead>
           <tbody>
             {data?.map(i => (
@@ -220,12 +223,12 @@ function Issues({ deviceId, version }: { deviceId: string; version: string }) {
                 <td>{i.state === 'PhotoRejected'
                   ? <Badge tone="red">Фото не подошло</Badge>
                   : <><Badge tone="orange">Ошибка</Badge>{i.retryAt && <div className="muted small">повтор {fmtDateTime(i.retryAt)}</div>}</>}</td>
-                <td className="muted small">{i.lastError ?? '—'}</td>
+                <td className="muted small">{i.lastError ? terminalErrorText(i.lastError) : '—'}</td>
                 <td>{i.failedAttempts || '—'}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </DataState>
     </div>
   )
@@ -234,7 +237,7 @@ function Issues({ deviceId, version }: { deviceId: string; version: string }) {
 function DeviceModal({ device, onClose, onSaved }: { device: AccessDevice | null; onClose(): void; onSaved(): void }) {
   const [form, setForm] = useState({
     name: device?.name ?? 'Вход', address: device?.baseUrl ?? '', username: device?.username ?? 'admin', password: '',
-    doorNo: device?.doorNo ?? 1, recordsVisits: device?.recordsVisits ?? true, isActive: device?.isActive ?? true,
+    doorNo: String(device?.doorNo ?? 1), recordsVisits: device?.recordsVisits ?? true, isActive: device?.isActive ?? true,
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
@@ -243,7 +246,7 @@ function DeviceModal({ device, onClose, onSaved }: { device: AccessDevice | null
   async function submit(e: FormEvent) {
     e.preventDefault()
     setBusy(true); setError(null); setErrors({})
-    const body = { ...form, password: form.password || null }
+    const body = { ...form, doorNo: Number(form.doorNo), password: form.password || null }
     try {
       if (device) await api(`/api/admin/access/devices/${device.id}`, { method: 'PUT', body })
       else await api('/api/admin/access/devices', { method: 'POST', body })
@@ -273,7 +276,7 @@ function DeviceModal({ device, onClose, onSaved }: { device: AccessDevice | null
           </Field>
         </div>
         <Field label="Номер двери" error={errors.doorNo} hint="1 — для терминала с одним турникетом.">
-          <input type="number" min={1} max={8} value={form.doorNo} onChange={e => setForm({ ...form, doorNo: Number(e.target.value) })} required />
+          <input type="number" min={1} max={8} value={form.doorNo} onChange={e => setForm({ ...form, doorNo: e.target.value })} required />
         </Field>
         <label className="check">
           <input type="checkbox" checked={form.recordsVisits} onChange={e => setForm({ ...form, recordsVisits: e.target.checked })} />
@@ -303,7 +306,7 @@ function Journal() {
       <DataState loading={loading} error={error} empty={!!data && data.items.length === 0} onRetry={reload}>
         {data && (
           <>
-            <table className="table">
+            <Table>
               <thead><tr><th>Время</th><th>Терминал</th><th>Клиент</th><th>Событие</th><th>Посещение</th></tr></thead>
               <tbody>
                 {data.items.map(e => (
@@ -323,7 +326,7 @@ function Journal() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
             <Pagination page={data.page} totalPages={data.totalPages} totalCount={data.totalCount} onChange={setPage} />
           </>
         )}

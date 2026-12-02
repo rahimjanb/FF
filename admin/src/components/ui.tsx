@@ -89,6 +89,11 @@ export function Modal({ title, onClose, children }: { title: string; onClose(): 
   )
 }
 
+/** A data table that scrolls sideways inside its own box on a narrow screen instead of widening the page. */
+export function Table({ children }: { children: ReactNode }) {
+  return <div className="table-wrap"><table className="table">{children}</table></div>
+}
+
 /** Wraps a table with loading / error / empty states so every list behaves the same. */
 export function DataState({ loading, error, empty, onRetry, children }:
   { loading: boolean; error: string | null; empty: boolean; onRetry?: () => void; children: ReactNode }) {

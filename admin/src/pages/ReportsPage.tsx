@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api, qs } from '../api/client'
 import type { CountByKey, Report } from '../api/types'
-import { Card, ErrorBanner, Field, PageHeader, Spinner } from '../components/ui'
+import { Card, ErrorBanner, Field, PageHeader, Spinner, Table } from '../components/ui'
 import { fmtDate, requestStatusLabel, sessionStatusLabel, todayInClub } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
@@ -9,7 +9,10 @@ export function ReportsPage() {
   const today = todayInClub()
   const [from, setFrom] = useState(today.slice(0, 8) + '01')
   const [to, setTo] = useState(today)
-  const { data, error, loading, reload } = useAsync(() => api<Report>(`/api/admin/reports/summary${qs({ from, to })}`), [from, to])
+  const rangeError = periodError(from, to)
+  // An invalid period is explained here instead of asking the API (which would answer with its own default period).
+  const { data, error, loading, reload } = useAsync(
+    () => (rangeError ? Promise.resolve(null) : api<Report>(`/api/admin/reports/summary${qs({ from, to })}`)), [from, to])
   const maxDay = Math.max(1, ...(data?.visitsByDay.map(d => d.count) ?? [1]))
 
   return (
@@ -20,8 +23,9 @@ export function ReportsPage() {
         <Field label="По"><input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></Field>
       </div>
       <p className="muted small">Показатели рассчитываются только по данным, внесённым в систему. Платежи не учитываются (этап 2).</p>
-      <ErrorBanner message={error} onRetry={reload} />
-      {loading && !data ? <Spinner /> : data && (
+      <ErrorBanner message={rangeError} />
+      <ErrorBanner message={rangeError ? null : error} onRetry={reload} />
+      {rangeError ? null : loading && !data ? <Spinner /> : data && (
         <>
           <div className="stats">
             <div className="stat"><div className="stat-value">{data.newClients}</div><div className="stat-label">Новых клиентов</div></div>
@@ -52,16 +56,27 @@ export function ReportsPage() {
           </div>
           <Card title="Нагрузка тренеров">
             {data.trainers.length === 0 ? <p className="muted">Нет активных тренеров</p> : (
-              <table className="table">
+              <Table>
                 <thead><tr><th>Тренер</th><th>Клиентов сейчас</th><th>Проведено тренировок</th><th>Получено заявок</th></tr></thead>
                 <tbody>{data.trainers.map(t => <tr key={t.trainerId}><td>{t.name}</td><td>{t.clients}</td><td>{t.sessionsCompleted}</td><td>{t.requestsReceived}</td></tr>)}</tbody>
-              </table>
+              </Table>
             )}
           </Card>
         </>
       )}
     </>
   )
+}
+
+/** Longest period the API reports on: `to` at most 366 days after `from` (AdminReportsController.Summary). */
+const MAX_PERIOD_DAYS = 366
+
+function periodError(from: string, to: string): string | null {
+  if (!from || !to) return 'Укажите обе даты периода.'
+  if (from > to) return 'Дата «С» позже даты «По». Исправьте период.'
+  const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000
+  if (days > MAX_PERIOD_DAYS) return 'Период длиннее года. Выберите период не больше года.'
+  return null
 }
 
 function CountTable({ rows }: { rows: CountByKey[] }) {

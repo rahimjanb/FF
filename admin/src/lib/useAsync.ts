@@ -80,16 +80,70 @@ const codeMessages: Record<string, string> = {
   device_password_required: 'Укажите пароль учётной записи терминала.',
   invalid_device_address: 'Укажите IP-адрес или имя терминала, например 192.168.1.64.',
   device_inactive: 'Терминал выключен. Включите его в настройках, чтобы синхронизировать.',
+  client_deleted: 'Аккаунт клиента удалён — изменить его нельзя. Обновите страницу.',
+  invalid_range: 'Неверный период: дата «С» должна быть не позже даты «По», период — не длиннее 366 дней.',
+  visit_in_future: 'Время посещения не может быть в будущем.',
+  unknown_id: 'Список изменился. Обновите страницу и повторите.',
+  invalid_status: 'Удалить клиента можно только кнопкой «Удалить аккаунт».',
+  trainer_not_accepting: 'Тренер сейчас не принимает новых клиентов.',
+  already_assigned: 'Этот тренер уже закреплён за клиентом.',
+  trainer_assigned: 'За клиентом уже закреплён тренер.',
+  invalid_code: 'Код не распознан. Это не QR-пропуск клуба или он повреждён.',
 }
 
+/**
+ * The API describes errors in English for developers (`title`); the panel shows a Russian text by the stable `code`,
+ * or, for a code it does not know, by the HTTP status — never the English text.
+ */
+const statusMessages: Record<number, string> = {
+  400: 'Проверьте правильность заполнения полей.',
+  401: 'Сессия истекла. Войдите снова.',
+  403: 'Недостаточно прав для этого действия.',
+  404: 'Не найдено: запись могла быть удалена. Обновите страницу.',
+  409: 'Данные изменились или конфликтуют с уже существующими. Обновите страницу и повторите.',
+  413: 'Файл слишком большой.',
+  429: 'Слишком много запросов. Подождите минуту.',
+}
+
+const hasCyrillic = (s: string) => /[А-Яа-яЁё]/.test(s)
+
 export function errorMessage(e: unknown): string {
-  if (e instanceof ApiError) return codeMessages[e.code] ?? e.message
+  if (e instanceof ApiError) {
+    const known = codeMessages[e.code]
+    if (known) return known
+    // Errors composed by the panel itself (network failure, "only for administrators") are already in Russian.
+    if (hasCyrillic(e.message)) return e.message
+    if (e.status >= 500) return 'Ошибка на сервере. Повторите попытку позже.'
+    return statusMessages[e.status] ?? `Ошибка ${e.status}. Повторите попытку.`
+  }
   return 'Непредвиденная ошибка.'
 }
 
+/** Russian text for a field message of the API's model validation (DataAnnotations, always in English). */
+export function fieldMessage(message: string): string {
+  if (hasCyrillic(message)) return message
+  let m: RegExpMatchArray | null
+  if (/^Invalid phone number/i.test(message)) return 'Неверный номер телефона. Пример: +998 90 123 45 67.'
+  if (/^Password must be/i.test(message)) return 'Пароль: от 8 до 128 символов, обязательно буквы и цифры.'
+  if (/^Date must be in the past/i.test(message)) return 'Дата должна быть в прошлом.'
+  if (/^Unlimited plans must not have a visit limit/i.test(message)) return 'У безлимитного плана не бывает лимита посещений.'
+  if (/^Visit limit is required/i.test(message)) return 'Укажите количество посещений.'
+  if (/field is required/i.test(message)) return 'Заполните это поле.'
+  if (/not a valid e-?mail/i.test(message)) return 'Неверный формат email, пример: name@mail.uz.'
+  if ((m = message.match(/minimum length of '?(\d+)'? and a maximum length of '?(\d+)'?/i))) return `От ${m[1]} до ${m[2]} символов.`
+  if ((m = message.match(/maximum length of '?(\d+)'?/i))) return `Не длиннее ${m[1]} символов.`
+  if ((m = message.match(/minimum length of '?(\d+)'?/i))) return `Не короче ${m[1]} символов.`
+  if ((m = message.match(/must be between (\S+) and (\S+?)\.?$/i))) return `Допустимо от ${m[1]} до ${m[2]}.`
+  return 'Значение в неверном формате.'
+}
+
+/** Per-field messages keyed by the camelCase field name (JSON paths like `$.experienceYears` are reduced to the name). */
 export function fieldErrors(e: unknown): Record<string, string> {
   if (!(e instanceof ApiError)) return {}
   const out: Record<string, string> = {}
-  for (const [k, v] of Object.entries(e.fields)) out[k.charAt(0).toLowerCase() + k.slice(1)] = v[0]
+  for (const [k, v] of Object.entries(e.fields)) {
+    const name = k.replace(/^\$\./, '').split('.').pop() ?? k
+    out[name.charAt(0).toLowerCase() + name.slice(1)] = fieldMessage(v[0] ?? '')
+  }
   return out
 }

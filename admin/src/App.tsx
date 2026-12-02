@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { Button, Spinner } from './components/ui'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
@@ -37,8 +37,10 @@ const nav = [
 
 function Layout() {
   const { user, loading, logout } = useAuth()
+  const location = useLocation()
   if (loading) return <div className="center"><Spinner /></div>
-  if (!user) return <Navigate to="/login" replace />
+  // Remember the requested page (a deep link or the page where the session ended) to return to it after signing in.
+  if (!user) return <Navigate to="/login" replace state={{ from: location }} />
   if (user.mustChangePassword) return <ChangePasswordPage forced />
   return (
     <div className="shell">

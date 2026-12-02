@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import type { AuditEntry, Integration, IntegrationMode, IntegrationProvider, IntegrationStatus } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Badge, Button, Card, DataState, ErrorBanner, Field, Modal } from '../components/ui'
@@ -22,6 +22,20 @@ function fieldLabel(provider: IntegrationProvider, name: string, mode: Integrati
   if (provider === 'Payme' && name === 'key') return mode === 'Test' ? 'Ключ песочницы (TEST_KEY)' : 'Ключ кассы (key)'
   if (provider === 'Payme' && name === 'merchantId') return 'ID кассы (Merchant ID)'
   return ({ serviceId: 'Service ID', merchantId: 'Merchant ID', merchantUserId: 'Merchant User ID', secretKey: 'Secret key' } as Record<string, string>)[name] ?? name
+}
+
+/** Formats the API checks (IntegrationCatalog), to say what is wrong with a rejected value. */
+function fieldFormat(provider: IntegrationProvider, name: string): string {
+  if (provider === 'Payme' && name === 'merchantId') return '24 символа: цифры и латинские буквы a–f'
+  return 'только цифры, до 12 знаков'
+}
+
+/** Names the field the API rejected (its code `invalid_field` carries the field only in the technical text). */
+function saveError(err: unknown, provider: IntegrationProvider): string {
+  const m = err instanceof ApiError && err.code === 'invalid_field' ? err.message.match(/Field '(Test|Production)\.(\w+)'/i) : null
+  if (!m) return errorMessage(err)
+  const mode: IntegrationMode = m[1].toLowerCase() === 'test' ? 'Test' : 'Production'
+  return `${fieldLabel(provider, m[2], mode)} (${modeLabel[mode].toLowerCase()} режим): неверный формат — ${fieldFormat(provider, m[2])}.`
 }
 
 const statusView: Record<IntegrationStatus, { label: string; tone: 'gray' | 'blue' | 'orange' | 'green'; hint: string }> = {
@@ -93,7 +107,7 @@ function IntegrationCard({ integration }: { integration: Integration }) {
         body: { isEnabled: form.isEnabled, mode: form.mode, test: form.test, production: form.production, version: current.version },
       }))
       setSaved(true)
-    } catch (err) { setError(errorMessage(err)) } finally { setBusy(false) }
+    } catch (err) { setError(saveError(err, provider)) } finally { setBusy(false) }
   }
 
   const setValue = (name: string) => (e: React.ChangeEvent<HTMLInputElement>) =>

@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 // Test data is created with unique "E2E" names; nothing is deleted. Requires ADMIN_PHONE / ADMIN_PASSWORD.
 const adminPhone = process.env.ADMIN_PHONE
 const adminPassword = process.env.ADMIN_PASSWORD
-const api = 'http://localhost:5080'
+const api = process.env.E2E_API_URL ?? 'http://localhost:5080'
 
 test.skip(!adminPhone || !adminPassword, 'Set ADMIN_PHONE and ADMIN_PASSWORD')
 

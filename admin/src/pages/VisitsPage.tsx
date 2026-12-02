@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, qs } from '../api/client'
 import type { Paged, Visit } from '../api/types'
-import { DataState, PageHeader, Pagination } from '../components/ui'
+import { DataState, PageHeader, Pagination, Table } from '../components/ui'
 import { fmtDateTime, visitSourceLabel } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
@@ -19,7 +19,7 @@ export function VisitsPage() {
       <DataState loading={loading} error={error} empty={!!data && data.items.length === 0} onRetry={reload}>
         {data && (
           <>
-            <table className="table">
+            <Table>
               <thead><tr><th>Время</th><th>Клиент</th><th>Источник</th></tr></thead>
               <tbody>
                 {data.items.map(v => (
@@ -30,7 +30,7 @@ export function VisitsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
             <Pagination page={data.page} totalPages={data.totalPages} totalCount={data.totalCount} onChange={setPage} />
           </>
         )}

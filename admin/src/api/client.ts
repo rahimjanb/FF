@@ -60,6 +60,17 @@ export async function refreshSession(): Promise<boolean> {
   return refreshing
 }
 
+/** Signs out a session that the panel must not keep (e.g. a trainer who tried to sign in), without storing it. */
+export async function revokeSession(auth: Pick<AuthResponse, 'accessToken' | 'refreshToken'>): Promise<void> {
+  try {
+    await fetch(`${BASE}/api/auth/logout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.accessToken}` },
+      body: JSON.stringify({ refreshToken: auth.refreshToken }),
+    })
+  } catch { /* the session expires by itself */ }
+}
+
 /** Sends an authorised request; on 401 refreshes the session once and repeats. Throws ApiError for non-2xx answers. */
 async function request(path: string, init: { method?: string; body?: unknown } = {}): Promise<Response> {
   // FormData (file uploads) is sent as multipart; the browser sets its Content-Type with the boundary.
