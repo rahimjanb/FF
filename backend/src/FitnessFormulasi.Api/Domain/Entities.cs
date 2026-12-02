@@ -112,7 +112,10 @@ public class TrainerProfile : Entity
     public int? ExperienceYears { get; set; }
     public bool IsAcceptingClients { get; set; } = true;
     public bool IsActive { get; set; } = true;
-    /// <summary>Bumped on every photo change; 0 means no photo. Part of the photo URL so clients can cache it.</summary>
+    /// <summary>
+    /// Bumped on every photo change; 0 or less means no photo. Part of the photo URL so clients can cache it. Removing
+    /// the photo negates the version instead of resetting it, so a later upload never gets a URL that was used before.
+    /// </summary>
     public int PhotoVersion { get; set; }
     /// <summary>Telegram username without "@". A client sees it after sending a request to the trainer.</summary>
     public string? Telegram { get; set; }

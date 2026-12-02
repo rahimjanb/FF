@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fitness_formulasi/ui/client/trainers_screen.dart';
 import 'package:fitness_formulasi/ui/client/workouts_screen.dart';
+import 'package:fitness_formulasi/ui/formatters.dart';
 import 'package:fitness_formulasi/ui/trainer/trainer_requests_screen.dart';
 import 'package:fitness_formulasi/ui/trainer/trainer_schedule_screen.dart';
 import 'package:fitness_formulasi/ui/trainer/trainer_shell.dart';
@@ -381,6 +382,48 @@ void main() {
       expect(create.onPressed, isNotNull);
     });
 
+    testWidgets('new session: only dates the schedule shows can be picked; a refusal by the API is explained', (
+      tester,
+    ) async {
+      final b = FakeBackend();
+      b.routes['/api/trainer/sessions'] = (req) => req.method == 'POST'
+          ? http.Response('{"code":"start_too_far","title":"x"}', 400)
+          : <Object>[];
+      b.routes['/api/trainer/clients'] = (_) => paged([
+        {
+          'id': 'c1',
+          'firstName': 'Aziz',
+          'lastName': 'Karimov',
+          'phone': '+998901234567',
+          'birthDate': null,
+          'currentMembership': FakeBackend.membership(),
+          'lastVisitAt': null,
+        },
+      ]);
+      await pumpScreen(tester, const TrainerScheduleScreen(), role: 'Trainer', backend: b);
+      await tester.tap(find.text('Новая тренировка'));
+      await settle(tester);
+
+      // The schedule (and the API) reach 30 days ahead; before the fix the picker allowed 120 and such a session
+      // was created but never shown to the trainer.
+      await tester.tap(find.ancestor(of: find.text('Дата'), matching: find.byType(InkWell)).first);
+      await tester.pumpAndSettle();
+      final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      final today = Fmt('ru').clubToday();
+      expect(picker.firstDate, today);
+      expect(picker.lastDate, today.add(const Duration(days: 30)));
+      await tester.tap(find.text('Отмена'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Aziz Karimov').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Создать'));
+      await settle(tester);
+      expect(find.text('Тренировку можно назначить не дальше чем на 30 дней вперёд'), findsOneWidget);
+    });
+
     testWidgets('schedule reloads when the app returns to the foreground', (tester) async {
       final b = FakeBackend();
       b.routes['/api/trainer/sessions'] = (_) => <Object>[];
@@ -465,6 +508,7 @@ void main() {
       await tester.tap(find.text('Клиенты'));
       await settle(tester);
       expect(find.text('Aziz Karimov'), findsOneWidget);
+      expect(find.text('+998 90 123 45 67'), findsOneWidget, reason: 'formatted like everywhere else in the app');
       expect(find.text('Закреплённых клиентов пока нет'), findsNothing);
     });
   });

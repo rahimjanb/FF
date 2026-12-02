@@ -165,6 +165,24 @@ public class TrainingSessionTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Sessions_are_scheduled_only_within_the_30_days_the_trainer_sees()
+    {
+        var (trainer, _, _, clientId) = await PairAsync();
+        var today = Scenario.Today(factory);
+        // Club-local 10:00 on the last day of the window is still visible in the default schedule.
+        var lastDay = today.AddDays(TrainerCabinetController.FutureDays);
+        var edge = new DateTimeOffset(lastDay.ToDateTime(new TimeOnly(10, 0)), TimeSpan.FromHours(5));
+        var ok = await ScheduleAsync(trainer, clientId, edge);
+        Assert.Contains((await trainer.GetFromJsonAsync<List<TrainingSessionDto>>("/api/trainer/sessions", Json))!, x => x.Id == ok.Id);
+
+        // Before the fix such a session was created, then missing from the trainer's schedule (and impossible to cancel).
+        var beyond = await trainer.PostAsJsonAsync("/api/trainer/sessions",
+            new { clientId, startsAt = edge.AddDays(1), durationMinutes = 60 }, Json);
+        Assert.Equal(HttpStatusCode.BadRequest, beyond.StatusCode);
+        Assert.Equal("start_too_far", await Scenario.ErrorCodeAsync(beyond));
+    }
+
+    [Fact]
     public async Task Reassigned_client_cannot_be_scheduled_by_previous_trainer()
     {
         var (trainerA, _, client, clientId) = await PairAsync();

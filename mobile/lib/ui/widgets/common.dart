@@ -137,6 +137,7 @@ String errorText(AppLocalizations t, Object error) {
     'membership_request_pending' => t.requestAlreadyPending,
     'session_overlap' => t.errorSessionOverlap,
     'start_in_past' => t.errorStartInPast,
+    'start_too_far' => t.errorStartTooFar,
     'session_not_scheduled' => t.errorSessionNotScheduled,
     'session_not_started' => t.errorSessionNotStarted,
     'not_found' => t.errorNotFound,

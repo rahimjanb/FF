@@ -38,6 +38,7 @@
   "errorRequestNotPending": "Заявка уже обработана",
   "errorSessionOverlap": "На это время уже есть тренировка",
   "errorStartInPast": "Выберите время в будущем",
+  "errorStartTooFar": "Тренировку можно назначить не дальше чем на 30 дней вперёд",
   "errorAdminUseWeb": "Администраторы работают в веб-панели",
   "retry": "Повторить",
   "save": "Сохранить",

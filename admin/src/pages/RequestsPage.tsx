@@ -9,6 +9,12 @@ import { RequestsTabs } from './MembershipRequestsPage'
 
 const tabs: (TrainerRequestStatus | '')[] = ['Pending', 'Accepted', 'Rejected', 'Cancelled', '']
 
+/** A comment written when the request was accepted or rejected. Cancelled requests have none of their own: older ones
+ * closed automatically carry a technical English note from the server, which is not shown. */
+function hasAnswer(r: TrainerRequest): boolean {
+  return !!r.responseComment && (r.status === 'Accepted' || r.status === 'Rejected')
+}
+
 export function RequestsPage() {
   const [status, setStatus] = useState<TrainerRequestStatus | ''>('Pending')
   const [page, setPage] = useState(1)
@@ -46,7 +52,7 @@ export function RequestsPage() {
                     <td>{fmtDateTime(r.createdAt)}</td>
                     <td><Link to={`/clients/${r.client.id}`}>{fullName(r.client)}</Link></td>
                     <td>{fullName(r.trainer)}</td>
-                    <td>{r.message ?? '—'}{r.responseComment && <div className="muted small">Ответ: {r.responseComment}</div>}</td>
+                    <td>{r.message ?? '—'}{hasAnswer(r) && <div className="muted small">Ответ: {r.responseComment}</div>}</td>
                     <td><Badge tone={requestStatusTone[r.status]}>{requestStatusLabel[r.status]}</Badge></td>
                     <td className="row-actions">{r.status === 'Pending' && <>
                       <Button variant="ghost" onClick={() => respond(r, 'accept')}>Принять</Button>

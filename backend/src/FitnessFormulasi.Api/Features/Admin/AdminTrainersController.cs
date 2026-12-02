@@ -43,7 +43,7 @@ public class AdminUpdateTrainerRequest
 [Route("api/admin/trainers")]
 [Authorize(Roles = RoleNames.Admin)]
 [Produces("application/json")]
-public class AdminTrainersController(AppDbContext db, AuthService auth, TokenService tokens) : ControllerBase
+public class AdminTrainersController(AppDbContext db, AuthService auth, TokenService tokens, TrainerRequestService requests) : ControllerBase
 {
     [HttpGet]
     public async Task<PagedResult<TrainerAdminDto>> List([FromQuery] PageQuery paging, [FromQuery] string? search, [FromQuery] bool? isActive, CancellationToken ct)
@@ -106,9 +106,12 @@ public class AdminTrainersController(AppDbContext db, AuthService auth, TokenSer
         trainer.Telegram = telegram;
         trainer.Instagram = instagram;
         trainer.IsAcceptingClients = req.IsAcceptingClients;
+        var wasAvailable = TrainerRequestService.IsAvailable(trainer);
         trainer.IsActive = req.IsActive;
         var blocked = trainer.User.Status != UserStatus.Blocked && req.Status == UserStatus.Blocked;
         trainer.User.Status = req.Status;
+        if (wasAvailable && !TrainerRequestService.IsAvailable(trainer))
+            await requests.CloseRequestsToUnavailableTrainerAsync(trainer.Id, ct);
         await db.SaveChangesAsync(ct);
         if (blocked) await tokens.RevokeAllAsync(trainer.UserId, ct);
         return await Get(id, ct);
@@ -123,7 +126,7 @@ public class AdminTrainersController(AppDbContext db, AuthService auth, TokenSer
     public async Task<TrainerAdminDto> SetPhoto(Guid id, IFormFile file, CancellationToken ct)
     {
         var trainer = await db.TrainerProfiles.SingleOrDefaultAsync(t => t.Id == id, ct) ?? throw ApiException.NotFound("Trainer");
-        if (file.Length == 0 || file.Length > MaxPhotoBytes)
+        if (file.Length > MaxPhotoBytes)
             throw ApiException.BadRequest("photo_too_large", "The photo must be up to 2 MB.");
         using var buffer = new MemoryStream();
         await file.CopyToAsync(buffer, ct);
@@ -133,7 +136,8 @@ public class AdminTrainersController(AppDbContext db, AuthService auth, TokenSer
         var photo = await db.TrainerPhotos.SingleOrDefaultAsync(p => p.TrainerProfileId == id, ct);
         if (photo is null) db.TrainerPhotos.Add(new TrainerPhoto { TrainerProfileId = id, Data = data, ContentType = type });
         else (photo.Data, photo.ContentType) = (data, type);
-        trainer.PhotoVersion++;
+        // A removed photo leaves its version negated: the new photo never reuses a URL that may be cached as immutable.
+        trainer.PhotoVersion = Math.Abs(trainer.PhotoVersion) + 1;
         await db.SaveChangesAsync(ct);
         return await Get(id, ct);
     }
@@ -143,7 +147,7 @@ public class AdminTrainersController(AppDbContext db, AuthService auth, TokenSer
     {
         var trainer = await db.TrainerProfiles.SingleOrDefaultAsync(t => t.Id == id, ct) ?? throw ApiException.NotFound("Trainer");
         await db.TrainerPhotos.Where(p => p.TrainerProfileId == id).ExecuteDeleteAsync(ct);
-        trainer.PhotoVersion = 0;
+        trainer.PhotoVersion = -Math.Abs(trainer.PhotoVersion);
         await db.SaveChangesAsync(ct);
         return await Get(id, ct);
     }

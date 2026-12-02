@@ -271,6 +271,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('own trainer the club hid from the directory is still shown as yours; «Без тренера» is not offered', (
+    tester,
+  ) async {
+    final b = backendWith();
+    // Deactivated in the panel: not in /api/trainers, but still assigned to the client.
+    b.routes['/api/trainers'] = (_) => club.where((tr) => tr['id'] != 't1').toList();
+    await pump(tester, b);
+
+    final card = find.byKey(const Key('my-trainer'));
+    expect(find.descendant(of: card, matching: find.text('Dilshod Rashidov')), findsOneWidget);
+    // Before the fix: «choose your trainer» and «Без тренера», which the API refuses with trainer_assigned.
+    expect(find.byKey(const Key('choose-trainer-hint')), findsNothing);
+    expect(find.byKey(const Key('without-trainer-option')), findsNothing);
+    expect(rowNames(tester), ['Dilshod Rashidov', 'Alina Kim', 'Rustam Yusupov']);
+  });
+
+  testWidgets('my requests: the trainer comment is shown for answered requests only', (tester) async {
+    Map<String, dynamic> request(String id, String status, String trainerId, String name, String? comment) => {
+      'id': id,
+      'status': status,
+      'responseComment': comment,
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'trainer': {'id': trainerId, 'firstName': name, 'lastName': 'X'},
+      'client': {'id': 'c1', 'firstName': 'Aziz', 'lastName': 'Karimov'},
+    };
+    await pump(
+      tester,
+      backendWith(
+        requests: [
+          request('r1', 'Accepted', 't1', 'Dilshod', 'Добро пожаловать'),
+          // Closed automatically when another trainer accepted; older servers stored an English note here.
+          request('r2', 'Cancelled', 't2', 'Alina', 'Closed automatically: another trainer was assigned.'),
+        ],
+      ),
+    );
+    await tester.scrollUntilVisible(find.text('Мои заявки'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Комментарий: Добро пожаловать'), findsOneWidget);
+    expect(find.textContaining('Closed automatically'), findsNothing);
+    expect(find.text('Отменена'), findsOneWidget);
+  });
+
   testWidgets('API error shows retry, retry loads the trainers', (tester) async {
     final b = backendWith();
     b.routes['/api/trainers'] = (_) => http.Response('{"code":"internal_error","title":"x"}', 500);

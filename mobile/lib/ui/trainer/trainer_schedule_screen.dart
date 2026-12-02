@@ -237,7 +237,8 @@ class _NewSessionSheetState extends State<_NewSessionSheet> {
                             context: context,
                             initialDate: _date,
                             firstDate: today,
-                            lastDate: today.add(const Duration(days: 120)),
+                            // Further ahead the session would not be in the schedule; the API refuses it too.
+                            lastDate: today.add(const Duration(days: TrainerRepository.scheduleDaysAhead)),
                           );
                           if (d != null) setState(() => _date = d);
                         },

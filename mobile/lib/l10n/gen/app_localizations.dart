@@ -326,6 +326,12 @@ abstract class AppLocalizations {
   /// **'Выберите время в будущем'**
   String get errorStartInPast;
 
+  /// No description provided for @errorStartTooFar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренировку можно назначить не дальше чем на 30 дней вперёд'**
+  String get errorStartTooFar;
+
   /// No description provided for @errorAdminUseWeb.
   ///
   /// In ru, this message translates to:

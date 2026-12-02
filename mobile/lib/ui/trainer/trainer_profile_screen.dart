@@ -7,6 +7,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../auth/change_password_screen.dart';
 import '../client/profile_screen.dart' show LogoutAction, confirmLogout;
 import '../client/trainers_screen.dart' show TrainerAvatar;
+import '../formatters.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/language_switch.dart';
@@ -83,7 +84,7 @@ class _TrainerProfileFormState extends State<_TrainerProfileForm> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(p.fullName, style: Theme.of(context).textTheme.titleLarge),
-                    Text(p.phone, style: Theme.of(context).textTheme.bodySmall),
+                    Text(Fmt.phone(p.phone), style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 6),
                     StatusPill(t.clientsCount(p.clientsCount), color: AppColors.blue),
                   ],
