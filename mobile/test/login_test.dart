@@ -81,6 +81,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the keyboard opening keeps the field focused (Android closed it at once)', (tester) async {
+    await pumpLogin(tester);
+    await tester.tap(find.byKey(_phone));
+    await tester.pump();
+    EditableTextState field() =>
+        tester.state<EditableTextState>(find.descendant(of: find.byKey(_phone), matching: find.byType(EditableText)));
+    final editable = field();
+    expect(editable.widget.focusNode.hasFocus, isTrue);
+
+    // Android reports the keyboard height in steps while it slides in; the layout changes with it.
+    for (final inset in [80.0, 200.0, 336.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: inset * tester.view.devicePixelRatio);
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+
+    expect(identical(field(), editable), isTrue, reason: 'the field must not be rebuilt from scratch');
+    expect(field().widget.focusNode.hasFocus, isTrue);
+    expect(find.byKey(_phone).hitTestable(), findsOneWidget);
+    await tester.enterText(find.byKey(_phone), '90 123 45 67');
+    expect(fieldText(tester, _phone), '90 123 45 67');
+
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(identical(field(), editable), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('phone mask: groups digits, drops an autofilled +998, a full number moves on to the password', (
     tester,
   ) async {
