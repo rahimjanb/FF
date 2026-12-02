@@ -212,12 +212,6 @@ abstract class AppLocalizations {
   /// **'Нет аккаунта? Зарегистрируйтесь'**
   String get noAccount;
 
-  /// No description provided for @haveAccount.
-  ///
-  /// In ru, this message translates to:
-  /// **'Уже есть аккаунт? Войти'**
-  String get haveAccount;
-
   /// No description provided for @smsNotice.
   ///
   /// In ru, this message translates to:
@@ -631,12 +625,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Заявка тренеру {name} на рассмотрении'**
   String pendingRequestTo(String name);
-
-  /// No description provided for @trainersTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Тренеры клуба'**
-  String get trainersTitle;
 
   /// No description provided for @noTrainers.
   ///
@@ -1628,18 +1616,6 @@ abstract class AppLocalizations {
   /// **'В этот день тренировок нет'**
   String get noWorkoutsOnDay;
 
-  /// No description provided for @trainersCount.
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, one{{count} тренер} few{{count} тренера} many{{count} тренеров} other{{count} тренера}} · выберите своего'**
-  String trainersCount(int count);
-
-  /// No description provided for @searchTrainersHint.
-  ///
-  /// In ru, this message translates to:
-  /// **'Поиск по имени или направлению'**
-  String get searchTrainersHint;
-
   /// No description provided for @clearSearch.
   ///
   /// In ru, this message translates to:
@@ -1735,12 +1711,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тренер получит заявку и подтвердит её'**
   String get requestExplain;
-
-  /// No description provided for @clubApp.
-  ///
-  /// In ru, this message translates to:
-  /// **'Клубное приложение'**
-  String get clubApp;
 
   /// No description provided for @phoneNumberHint.
   ///
@@ -4945,6 +4915,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Специализацию и рассказ о себе клиенты видят в списке тренеров'**
   String get trainerCabinetPublicProfileHint;
+
+  /// No description provided for @trainersOverline.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} тренер} few{{count} тренера} many{{count} тренеров} other{{count} тренера}}'**
+  String trainersOverline(int count);
+
+  /// No description provided for @trainersSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя или направление'**
+  String get trainersSearchHint;
+
+  /// No description provided for @trainersFilterAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get trainersFilterAll;
+
+  /// No description provided for @trainersPendingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренер ответит в приложении — мы пришлём уведомление'**
+  String get trainersPendingHint;
+
+  /// No description provided for @loginHaveAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже есть аккаунт?'**
+  String get loginHaveAccount;
 }
 
 class _AppLocalizationsDelegate

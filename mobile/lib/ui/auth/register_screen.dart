@@ -7,9 +7,12 @@ import '../../core/validators.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../state/session.dart';
 import '../theme.dart';
+import '../widgets/af.dart';
 import '../widgets/common.dart';
 import 'login_screen.dart';
 
+/// Registration in the style of the sign-in screen: large title on black, the fields in inset groups (name, phone
+/// with the +998 mask, password), the sign-up capsule, the privacy consent and the way back to sign-in.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
   @override
@@ -24,6 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _busy = false;
+  bool _obscure = true;
   String? _error;
   Map<String, List<String>> _fieldErrors = {};
 
@@ -67,84 +71,193 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _form,
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(t.registerTitle, style: Theme.of(context).textTheme.displaySmall),
-                      const SizedBox(height: 6),
-                      Text(t.registerSubtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 15)),
-                      const SizedBox(height: 24),
-                      TextFormField(
-                        controller: _first,
-                        textCapitalization: TextCapitalization.words,
-                        autofillHints: const [AutofillHints.givenName],
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(labelText: t.firstName),
-                        validator: (v) => (v == null || v.trim().isEmpty) ? t.validationRequired : _server('FirstName'),
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: _last,
-                        textCapitalization: TextCapitalization.words,
-                        autofillHints: const [AutofillHints.familyName],
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(labelText: t.lastName),
-                        validator: (v) => (v == null || v.trim().isEmpty) ? t.validationRequired : _server('LastName'),
-                      ),
-                      const SizedBox(height: 12),
-                      PhoneField(controller: _phone),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: _password,
-                        obscureText: true,
-                        autofillHints: const [AutofillHints.newPassword],
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(labelText: t.password, helperText: t.validationPassword),
-                        validator: (v) =>
-                            !Validators.isStrongPassword(v ?? '') ? t.validationPassword : _server('Password'),
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: _confirm,
-                        obscureText: true,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _submit(),
-                        decoration: InputDecoration(labelText: t.confirmPassword),
-                        validator: (v) => v != _password.text ? t.validationPasswordMatch : null,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(t.smsNotice, style: Theme.of(context).textTheme.bodySmall),
-                      if (_error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 14),
-                          child: Text(_error!, style: const TextStyle(color: AF.danger)),
-                        ),
-                      const SizedBox(height: 20),
-                      FilledButton(
-                        onPressed: _busy ? null : _submit,
-                        child: _busy
-                            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                            : Text(t.signUp),
-                      ),
-                      const SizedBox(height: 12),
-                      const _PolicyConsent(),
-                      const SizedBox(height: 4),
-                      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.haveAccount)),
-                    ],
+    return AfBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AF.side - 3, 4, AF.side, 0),
+                  child: AfCircleButton(
+                    key: const Key('register-back'),
+                    icon: Icons.arrow_back_ios_new_rounded,
+                    iconSize: 17,
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    onTap: () => Navigator.of(context).maybePop(),
                   ),
                 ),
-              ),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(AF.side, 8, AF.side, 20),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Form(
+                          key: _form,
+                          child: AutofillGroup(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(t.registerTitle, style: AF.largeTitle),
+                                const SizedBox(height: 6),
+                                Text(t.registerSubtitle, style: const TextStyle(color: AF.textSecondary, fontSize: 16)),
+                                const SizedBox(height: 28),
+                                AuthFieldGroup(
+                                  children: [
+                                    AuthFieldRow(
+                                      icon: Icons.person_outline_rounded,
+                                      child: TextFormField(
+                                        controller: _first,
+                                        style: authFieldText,
+                                        cursorColor: AF.exercise,
+                                        textCapitalization: TextCapitalization.words,
+                                        autofillHints: const [AutofillHints.givenName],
+                                        textInputAction: TextInputAction.next,
+                                        decoration: authFieldDecoration(t.firstName),
+                                        validator: (v) =>
+                                            (v == null || v.trim().isEmpty) ? t.validationRequired : _server('FirstName'),
+                                      ),
+                                    ),
+                                    AuthFieldRow(
+                                      icon: Icons.badge_outlined,
+                                      child: TextFormField(
+                                        controller: _last,
+                                        style: authFieldText,
+                                        cursorColor: AF.exercise,
+                                        textCapitalization: TextCapitalization.words,
+                                        autofillHints: const [AutofillHints.familyName],
+                                        textInputAction: TextInputAction.next,
+                                        decoration: authFieldDecoration(t.lastName),
+                                        validator: (v) =>
+                                            (v == null || v.trim().isEmpty) ? t.validationRequired : _server('LastName'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                AuthFieldGroup(
+                                  children: [
+                                    AuthFieldRow(
+                                      icon: Icons.smartphone_rounded,
+                                      prefix: '+998',
+                                      child: TextFormField(
+                                        key: const Key('register-phone'),
+                                        controller: _phone,
+                                        style: authFieldText,
+                                        cursorColor: AF.exercise,
+                                        keyboardType: TextInputType.phone,
+                                        inputFormatters: [UzPhoneFormatter()],
+                                        autofillHints: const [AutofillHints.telephoneNumber],
+                                        textInputAction: TextInputAction.next,
+                                        decoration: authFieldDecoration(t.phoneNumberHint),
+                                        validator: (v) {
+                                          if (v == null || v.trim().isEmpty) return t.validationRequired;
+                                          return Validators.normalizePhone(v) == null
+                                              ? t.validationPhone
+                                              : _server('Phone');
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                AuthFieldGroup(
+                                  children: [
+                                    AuthFieldRow(
+                                      icon: Icons.lock_outline_rounded,
+                                      trailing: IconButton(
+                                        tooltip: _obscure ? t.showPassword : t.hidePassword,
+                                        icon: Icon(
+                                          _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                          size: 22,
+                                        ),
+                                        color: AF.textSecondary,
+                                        onPressed: () => setState(() => _obscure = !_obscure),
+                                      ),
+                                      child: TextFormField(
+                                        controller: _password,
+                                        style: authFieldText,
+                                        cursorColor: AF.exercise,
+                                        obscureText: _obscure,
+                                        autocorrect: false,
+                                        enableSuggestions: false,
+                                        autofillHints: const [AutofillHints.newPassword],
+                                        textInputAction: TextInputAction.next,
+                                        decoration: authFieldDecoration(t.password),
+                                        validator: (v) =>
+                                            !Validators.isStrongPassword(v ?? '') ? t.validationPassword : _server('Password'),
+                                      ),
+                                    ),
+                                    AuthFieldRow(
+                                      icon: Icons.lock_outline_rounded,
+                                      child: TextFormField(
+                                        controller: _confirm,
+                                        style: authFieldText,
+                                        cursorColor: AF.exercise,
+                                        obscureText: _obscure,
+                                        autocorrect: false,
+                                        enableSuggestions: false,
+                                        textInputAction: TextInputAction.done,
+                                        onFieldSubmitted: (_) => _submit(),
+                                        decoration: authFieldDecoration(t.confirmPassword),
+                                        validator: (v) => v != _password.text ? t.validationPasswordMatch : null,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Text(t.validationPassword, style: AF.caption),
+                                ),
+                                const SizedBox(height: 4),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Text(t.smsNotice, style: AF.caption),
+                                ),
+                                if (_error != null)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(4, 14, 4, 0),
+                                    child: Text(_error!, style: const TextStyle(color: AF.danger, fontSize: 14)),
+                                  ),
+                                const SizedBox(height: 24),
+                                PrimaryButton(
+                                  key: const Key('register-submit'),
+                                  label: t.signUp,
+                                  height: 54,
+                                  loading: _busy,
+                                  onPressed: _submit,
+                                ),
+                                const SizedBox(height: 14),
+                                const _PolicyConsent(),
+                                const SizedBox(height: 6),
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(t.loginHaveAccount, style: const TextStyle(color: AF.textSecondary, fontSize: 15)),
+                                    AuthLink(
+                                      key: const Key('register-sign-in'),
+                                      label: t.signIn,
+                                      bold: true,
+                                      onPressed: () => Navigator.of(context).pop(),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -173,16 +286,15 @@ class _PolicyConsentState extends State<_PolicyConsent> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final style = Theme.of(context).textTheme.bodySmall;
     return Text.rich(
       key: const Key('register-privacy-consent'),
       TextSpan(
-        style: style,
+        style: const TextStyle(color: AF.textSecondary, fontSize: 13, height: 1.4),
         children: [
           TextSpan(text: t.registerConsentPrefix),
           TextSpan(
             text: t.registerConsentLink,
-            style: const TextStyle(color: AF.stand, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: AF.exercise, fontWeight: FontWeight.w600),
             recognizer: _open,
           ),
           TextSpan(text: t.registerConsentSuffix),

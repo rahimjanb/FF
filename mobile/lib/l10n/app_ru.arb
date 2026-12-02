@@ -19,7 +19,6 @@
   "signIn": "Войти",
   "signUp": "Зарегистрироваться",
   "noAccount": "Нет аккаунта? Зарегистрируйтесь",
-  "haveAccount": "Уже есть аккаунт? Войти",
   "smsNotice": "Подтверждение номера по SMS появится в следующем обновлении.",
   "validationRequired": "Обязательное поле",
   "validationPhone": "Введите номер в формате +998 90 123 45 67",
@@ -127,7 +126,6 @@
       }
     }
   },
-  "trainersTitle": "Тренеры клуба",
   "noTrainers": "Тренеров пока нет",
   "experienceYears": "{count, plural, one{Опыт {count} год} few{Опыт {count} года} many{Опыт {count} лет} other{Опыт {count} года}}",
   "@experienceYears": {
@@ -467,15 +465,6 @@
   "happeningNow": "Идёт сейчас",
   "bookWorkout": "Записаться на тренировку",
   "noWorkoutsOnDay": "В этот день тренировок нет",
-  "trainersCount": "{count, plural, one{{count} тренер} few{{count} тренера} many{{count} тренеров} other{{count} тренера}} · выберите своего",
-  "@trainersCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "searchTrainersHint": "Поиск по имени или направлению",
   "clearSearch": "Очистить",
   "filters": "Фильтры",
   "sortTitle": "Сортировка",
@@ -499,7 +488,6 @@
   },
   "chooseAsTrainer": "Выбрать тренером",
   "requestExplain": "Тренер получит заявку и подтвердит её",
-  "clubApp": "Клубное приложение",
   "phoneNumberHint": "Номер телефона",
   "showPassword": "Показать пароль",
   "hidePassword": "Скрыть пароль",
@@ -1185,5 +1173,11 @@
   "trainerCabinetPendingOverline": "{count, plural, one{{count} новая заявка} few{{count} новые заявки} many{{count} новых заявок} other{{count} новой заявки}}",
   "@trainerCabinetPendingOverline": {"placeholders": {"count": {"type": "int"}}},
   "trainerCabinetPublicProfile": "Анкета для клиентов",
-  "trainerCabinetPublicProfileHint": "Специализацию и рассказ о себе клиенты видят в списке тренеров"
+  "trainerCabinetPublicProfileHint": "Специализацию и рассказ о себе клиенты видят в списке тренеров",
+  "trainersOverline": "{count, plural, one{{count} тренер} few{{count} тренера} many{{count} тренеров} other{{count} тренера}}",
+  "@trainersOverline": {"placeholders": {"count": {"type": "int"}}},
+  "trainersSearchHint": "Имя или направление",
+  "trainersFilterAll": "Все",
+  "trainersPendingHint": "Тренер ответит в приложении — мы пришлём уведомление",
+  "loginHaveAccount": "Уже есть аккаунт?"
 }

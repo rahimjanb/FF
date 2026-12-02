@@ -67,9 +67,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get noAccount => 'Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting';
 
   @override
-  String get haveAccount => 'Hisobingiz bormi? Kirish';
-
-  @override
   String get smsNotice =>
       'SMS orqali raqamni tasdiqlash keyingi yangilanishda paydo bo‘ladi.';
 
@@ -300,9 +297,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String pendingRequestTo(String name) {
     return '$name murabbiyiga ariza ko‘rib chiqilmoqda';
   }
-
-  @override
-  String get trainersTitle => 'Klub murabbiylari';
 
   @override
   String get noTrainers => 'Hozircha murabbiylar yo‘q';
@@ -862,14 +856,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get noWorkoutsOnDay => 'Bu kunda mashg‘ulot yo‘q';
 
   @override
-  String trainersCount(int count) {
-    return '$count ta murabbiy · o‘zingiznikini tanlang';
-  }
-
-  @override
-  String get searchTrainersHint => 'Ism yoki yo‘nalish bo‘yicha qidirish';
-
-  @override
   String get clearSearch => 'Tozalash';
 
   @override
@@ -919,9 +905,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get requestExplain => 'Murabbiy arizani oladi va tasdiqlaydi';
-
-  @override
-  String get clubApp => 'Klub ilovasi';
 
   @override
   String get phoneNumberHint => 'Telefon raqami';
@@ -2722,4 +2705,22 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get trainerCabinetPublicProfileHint =>
       'Mutaxassislik va o‘zingiz haqingizdagi ma’lumotni mijozlar murabbiylar ro‘yxatida ko‘radi';
+
+  @override
+  String trainersOverline(int count) {
+    return '$count ta murabbiy';
+  }
+
+  @override
+  String get trainersSearchHint => 'Ism yoki yo‘nalish';
+
+  @override
+  String get trainersFilterAll => 'Barchasi';
+
+  @override
+  String get trainersPendingHint =>
+      'Murabbiy ilovada javob beradi — biz bildirishnoma yuboramiz';
+
+  @override
+  String get loginHaveAccount => 'Hisobingiz bormi?';
 }

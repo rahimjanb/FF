@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:fitness_formulasi/ui/client/trainers_screen.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -56,7 +57,8 @@ void main() {
   testWidgets('own trainer is on top and not repeated in the list; data the API lacks is hidden', (tester) async {
     await pump(tester, backendWith());
 
-    expect(find.text('3 тренера · выберите своего'), findsOneWidget);
+    expect(find.text('3 ТРЕНЕРА'), findsOneWidget, reason: 'the number of trainers from the API over the title');
+    expect(find.text('Тренеры'), findsOneWidget);
     final card = find.byKey(const Key('my-trainer'));
     expect(find.descendant(of: card, matching: find.text('Dilshod Rashidov')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('Ваш тренер')), findsOneWidget);
@@ -65,11 +67,96 @@ void main() {
     // The card first, then the list sorted by name; a trainer who is not taking clients says so.
     expect(rowNames(tester), ['Dilshod Rashidov', 'Alina Kim', 'Rustam Yusupov']);
     expect(find.text('Набор закрыт'), findsOneWidget);
-    // No rating, clients count, directions or availability in the API: nothing is invented.
-    for (final text in ['Рейтинг', 'Клиентов', 'Свободен сегодня', 'По рейтингу', 'Все']) {
+    // No rating, clients count or availability in the API: nothing is invented.
+    for (final text in ['Рейтинг', 'Клиентов', 'Свободен сегодня', 'По рейтингу']) {
       expect(find.text(text), findsNothing);
     }
     expect(find.byKey(const Key('choose-trainer-hint')), findsNothing);
+    // Direction chips are the specializations of the trainers in the list, not a fixed set.
+    final chips = find.descendant(of: find.byKey(const Key('trainer-directions')), matching: find.byType(AfChip));
+    expect([for (final e in chips.evaluate()) (e.widget as AfChip).label], ['Все', 'Бокс и ММА', 'Йога и растяжка']);
+  });
+
+  testWidgets('direction chips filter the list together with the search; reset clears them', (tester) async {
+    final b = backendWith(withTrainer: false);
+    b.routes['/api/trainers'] = (_) => [
+      ...club,
+      trainer('t4', 'Sardor', 'Aliev', specialization: 'силовые ', years: 8),
+      trainer('t5', 'Bekzod', 'Nurov'),
+    ];
+    await pump(tester, b);
+    final chips = find.descendant(of: find.byKey(const Key('trainer-directions')), matching: find.byType(AfChip));
+    // The most common direction first; the same direction typed differently is one chip.
+    expect([for (final e in chips.evaluate()) (e.widget as AfChip).label], [
+      'Все',
+      'Силовые',
+      'Бокс и ММА',
+      'Йога и растяжка',
+    ]);
+    bool selected(String key) => tester.widget<AfChip>(find.byKey(Key(key))).selected;
+    expect(selected('direction-all'), isTrue);
+
+    await tester.tap(find.byKey(const Key('direction-силовые')));
+    await tester.pumpAndSettle();
+    expect(selected('direction-силовые'), isTrue);
+    expect(selected('direction-all'), isFalse);
+    expect(find.text('Sardor Aliev'), findsOneWidget);
+    expect(find.text('Dilshod Rashidov'), findsOneWidget);
+    expect(find.text('Alina Kim'), findsNothing);
+    expect(find.text('Bekzod Nurov'), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('trainer-search')), 'sardor');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Sardor Aliev'), findsOneWidget);
+    expect(find.text('Dilshod Rashidov'), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('trainer-search')), 'alina');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('nothing-found')), findsOneWidget);
+    await tester.tap(find.text('Сбросить фильтры'));
+    await tester.pumpAndSettle();
+    expect(selected('direction-all'), isTrue);
+    expect(find.text('Bekzod Nurov'), findsOneWidget);
+
+    // Tapping the selected chip again shows everyone.
+    await tester.tap(find.byKey(const Key('direction-бокс и мма')));
+    await tester.pumpAndSettle();
+    expect(find.text('Alina Kim'), findsNothing);
+    await tester.tap(find.byKey(const Key('direction-бокс и мма')));
+    await tester.pumpAndSettle();
+    expect(find.text('Alina Kim'), findsOneWidget);
+  });
+
+  testWidgets('no chips or sort by experience when the data cannot tell trainers apart', (tester) async {
+    final b = backendWith(withTrainer: false);
+    b.routes['/api/trainers'] = (_) => [
+      trainer('t1', 'Dilshod', 'Rashidov', specialization: 'Силовые'),
+      trainer('t2', 'Alina', 'Kim', specialization: 'Силовые'),
+    ];
+    await pump(tester, b);
+    expect(find.text('2 ТРЕНЕРА'), findsOneWidget);
+    expect(find.byKey(const Key('trainer-directions')), findsNothing, reason: 'one direction filters nothing');
+    expect(find.byKey(const Key('trainer-sort')), findsNothing, reason: 'nobody has the experience filled in');
+
+    await tester.tap(find.byKey(const Key('trainer-filters-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('trainer-filters')), findsOneWidget);
+    expect(find.byType(Segmented), findsNothing);
+    expect(find.byKey(const Key('only-accepting')), findsOneWidget);
+  });
+
+  testWidgets('«Написать» opens the own trainer’s Telegram', (tester) async {
+    final urls = captureLaunchedUrls(tester);
+    final b = backendWith();
+    b.routes['/api/me/profile'] = (_) => {
+      ...profileJson(),
+      'assignedTrainer': {...trainerJson(), 'telegram': 'dilshod_coach', 'instagram': null},
+    };
+    await pump(tester, b);
+    await tester.tap(find.byKey(const Key('my-trainer-chat')));
+    await tester.pumpAndSettle();
+    expect(urls, ['https://t.me/dilshod_coach']);
+    expect(find.text('Чат с тренером скоро будет доступен'), findsNothing);
   });
 
   testWidgets('search filters by name or direction, can be cleared, and an empty result can be reset', (tester) async {
