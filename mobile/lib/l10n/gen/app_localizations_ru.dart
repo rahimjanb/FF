@@ -67,9 +67,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noAccount => 'Нет аккаунта? Зарегистрируйтесь';
 
   @override
-  String get haveAccount => 'Уже есть аккаунт? Войти';
-
-  @override
   String get smsNotice =>
       'Подтверждение номера по SMS появится в следующем обновлении.';
 
@@ -318,9 +315,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String pendingRequestTo(String name) {
     return 'Заявка тренеру $name на рассмотрении';
   }
-
-  @override
-  String get trainersTitle => 'Тренеры клуба';
 
   @override
   String get noTrainers => 'Тренеров пока нет';
@@ -933,22 +927,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noWorkoutsOnDay => 'В этот день тренировок нет';
 
   @override
-  String trainersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count тренера',
-      many: '$count тренеров',
-      few: '$count тренера',
-      one: '$count тренер',
-    );
-    return '$_temp0 · выберите своего';
-  }
-
-  @override
-  String get searchTrainersHint => 'Поиск по имени или направлению';
-
-  @override
   String get clearSearch => 'Очистить';
 
   @override
@@ -1006,9 +984,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get requestExplain => 'Тренер получит заявку и подтвердит её';
-
-  @override
-  String get clubApp => 'Клубное приложение';
 
   @override
   String get phoneNumberHint => 'Номер телефона';
@@ -2747,4 +2722,30 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get membershipRequestRejectedHint =>
       'Подробности можно уточнить на ресепшене клуба';
+
+  @override
+  String trainersOverline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count тренера',
+      many: '$count тренеров',
+      few: '$count тренера',
+      one: '$count тренер',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainersSearchHint => 'Имя или направление';
+
+  @override
+  String get trainersFilterAll => 'Все';
+
+  @override
+  String get trainersPendingHint =>
+      'Тренер ответит в приложении — мы пришлём уведомление';
+
+  @override
+  String get loginHaveAccount => 'Уже есть аккаунт?';
 }
