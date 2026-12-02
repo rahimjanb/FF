@@ -8,7 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/af.dart';
 
-/// Club banners under the greeting on Home: a swipeable row of covers; a tap opens [BannerDetailScreen].
+/// Club banners under the large title of «Сводка»: a swipeable row of covers; a tap opens [BannerDetailScreen].
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({super.key, required this.banners});
   final List<PromoBanner> banners;
@@ -75,83 +75,72 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final radius = BorderRadius.circular(AF.radiusHero);
+    final radius = BorderRadius.circular(AF.radiusCard);
     return Semantics(
       button: true,
       label: banner.title,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _Cover(url: banner.coverUrl),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.25, 1],
-                  colors: [Color(0x00000000), Color(0xB3000000)],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (banner.hasVideo)
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: _Chip(icon: Icons.play_arrow_rounded, label: t.bannerVideo),
-                    ),
-                  const Spacer(),
-                  Text(
-                    banner.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.4,
-                      height: 1.15,
-                      shadows: [Shadow(color: Color(0x66000000), blurRadius: 8)],
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Text(
-                        t.bannerDetails,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(Icons.chevron_right_rounded, size: 18, color: Colors.white.withValues(alpha: 0.85)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Positioned.fill(
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(onTap: onTap, borderRadius: radius),
-              ),
-            ),
-            IgnorePointer(
-              child: DecoratedBox(
+      child: PressScale(
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _Cover(url: banner.coverUrl),
+              const DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: radius,
-                  border: Border.all(color: AF.sep),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.2, 1],
+                    colors: [Color(0x00000000), Color(0xD9000000)],
+                  ),
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (banner.hasVideo)
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: _Chip(icon: Icons.play_arrow_rounded, label: t.bannerVideo),
+                      ),
+                    const Spacer(),
+                    Text(
+                      banner.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AF.text,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        height: 1.15,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          t.bannerDetails,
+                          style: const TextStyle(color: AF.exercise, fontSize: 15, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(width: 1),
+                        const Icon(Icons.chevron_right_rounded, size: 20, color: AF.exercise),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Positioned.fill(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(onTap: onTap, borderRadius: radius),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -192,11 +181,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
-    decoration: BoxDecoration(
-      color: Colors.black.withValues(alpha: 0.45),
-      borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-    ),
+    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(99)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -226,7 +211,7 @@ class _Dots extends StatelessWidget {
           width: i == index ? 18 : 6,
           height: 6,
           decoration: BoxDecoration(
-            color: i == index ? AF.exercise : Colors.white.withValues(alpha: 0.25),
+            color: i == index ? AF.exercise : AF.textTertiary,
             borderRadius: BorderRadius.circular(3),
           ),
         ),
@@ -258,12 +243,7 @@ class _BannerDetailScreenState extends State<BannerDetailScreen> {
           bottom: false,
           child: ListView(
             key: const Key('banner-detail'),
-            padding: EdgeInsets.fromLTRB(
-              AF.side,
-              8,
-              AF.side,
-              MediaQuery.paddingOf(context).bottom + 24,
-            ),
+            padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, MediaQuery.paddingOf(context).bottom + 24),
             children: [
               Row(
                 children: [
@@ -278,7 +258,7 @@ class _BannerDetailScreenState extends State<BannerDetailScreen> {
               const SizedBox(height: 16),
               if (media.isNotEmpty) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(AF.radiusHero),
+                  borderRadius: BorderRadius.circular(AF.radiusCard),
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
                     child: Stack(
@@ -314,7 +294,7 @@ class _BannerDetailScreenState extends State<BannerDetailScreen> {
                 b.title,
                 style: const TextStyle(
                   color: AF.text,
-                  fontSize: 26,
+                  fontSize: 28,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
                   height: 1.2,
@@ -322,10 +302,7 @@ class _BannerDetailScreenState extends State<BannerDetailScreen> {
               ),
               if (b.description != null) ...[
                 const SizedBox(height: 12),
-                SelectableText(
-                  b.description!,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 16, height: 1.5),
-                ),
+                SelectableText(b.description!, style: const TextStyle(color: AF.textMuted, fontSize: 16, height: 1.5)),
               ],
             ],
           ),

@@ -194,21 +194,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get tabSchedule => 'Jadval';
 
   @override
-  String greetingMorning(String name) {
-    return 'Xayrli tong, $name';
-  }
-
-  @override
-  String greetingDay(String name) {
-    return 'Xayrli kun, $name';
-  }
-
-  @override
-  String greetingEvening(String name) {
-    return 'Xayrli kech, $name';
-  }
-
-  @override
   String get membership => 'Abonement';
 
   @override
@@ -304,9 +289,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get visits => 'Tashriflar';
-
-  @override
-  String get visitsThisMonth => 'Shu oyda';
 
   @override
   String get visitsTotal => 'Jami';
@@ -2684,4 +2666,38 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get membershipRequestRejectedHint =>
       'Tafsilotlarni klub qabulxonasida aniqlashingiz mumkin';
+
+  @override
+  String get summaryActivity => 'Faollik';
+
+  @override
+  String get summaryRingVisits => 'Tashriflar';
+
+  @override
+  String get summaryRingSessions => 'Mashg‘ulotlar';
+
+  @override
+  String get summaryRingDays => 'Klubdagi kunlar';
+
+  @override
+  String get summaryUnitTimes => 'marta';
+
+  @override
+  String get summaryUnitSessions => 'ta';
+
+  @override
+  String get summaryUnitDays => 'kun';
+
+  @override
+  String get summaryNoMembershipHint =>
+      'Tarifni onlayn tanlang yoki klub qabulxonasida rasmiylashtiring';
+
+  @override
+  String get summaryChoosePlan => 'Tarifni tanlash';
+
+  @override
+  String get summaryTrends => 'Trendlar';
+
+  @override
+  String get summaryWeekVisits => 'Haftalik tashriflar';
 }

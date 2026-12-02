@@ -59,30 +59,6 @@
   "tabRequests": "Заявки",
   "tabClients": "Клиенты",
   "tabSchedule": "Расписание",
-  "greetingMorning": "Доброе утро, {name}",
-  "@greetingMorning": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "greetingDay": "Добрый день, {name}",
-  "@greetingDay": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "greetingEvening": "Добрый вечер, {name}",
-  "@greetingEvening": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "membership": "Абонемент",
   "noMembership": "Нет действующего абонемента",
   "noMembershipHint": "Оформите абонемент на ресепшене клуба",
@@ -141,7 +117,6 @@
   "noTrainer": "Тренер не выбран",
   "chooseTrainer": "Выбрать тренера",
   "visits": "Посещения",
-  "visitsThisMonth": "В этом месяце",
   "visitsTotal": "Всего",
   "lastVisit": "Последнее",
   "pendingRequestTo": "Заявка тренеру {name} на рассмотрении",
@@ -1205,5 +1180,16 @@
   "@membershipRequestRejectedTitle": {"placeholders": {"name": {"type": "String"}}},
   "membershipRequestRejectedReason": "Причина: {text}",
   "@membershipRequestRejectedReason": {"placeholders": {"text": {"type": "String"}}},
-  "membershipRequestRejectedHint": "Подробности можно уточнить на ресепшене клуба"
+  "membershipRequestRejectedHint": "Подробности можно уточнить на ресепшене клуба",
+  "summaryActivity": "Активность",
+  "summaryRingVisits": "Посещения",
+  "summaryRingSessions": "Тренировки",
+  "summaryRingDays": "Дни в клубе",
+  "summaryUnitTimes": "раз",
+  "summaryUnitSessions": "зан.",
+  "summaryUnitDays": "дн.",
+  "summaryNoMembershipHint": "Выберите тариф онлайн или оформите на ресепшене клуба",
+  "summaryChoosePlan": "Выбрать тариф",
+  "summaryTrends": "Тренды",
+  "summaryWeekVisits": "Посещения за неделю"
 }

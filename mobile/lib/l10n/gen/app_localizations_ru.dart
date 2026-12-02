@@ -192,21 +192,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tabSchedule => 'Расписание';
 
   @override
-  String greetingMorning(String name) {
-    return 'Доброе утро, $name';
-  }
-
-  @override
-  String greetingDay(String name) {
-    return 'Добрый день, $name';
-  }
-
-  @override
-  String greetingEvening(String name) {
-    return 'Добрый вечер, $name';
-  }
-
-  @override
   String get membership => 'Абонемент';
 
   @override
@@ -304,9 +289,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get visits => 'Посещения';
-
-  @override
-  String get visitsThisMonth => 'В этом месяце';
 
   @override
   String get visitsTotal => 'Всего';
@@ -2747,4 +2729,38 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get membershipRequestRejectedHint =>
       'Подробности можно уточнить на ресепшене клуба';
+
+  @override
+  String get summaryActivity => 'Активность';
+
+  @override
+  String get summaryRingVisits => 'Посещения';
+
+  @override
+  String get summaryRingSessions => 'Тренировки';
+
+  @override
+  String get summaryRingDays => 'Дни в клубе';
+
+  @override
+  String get summaryUnitTimes => 'раз';
+
+  @override
+  String get summaryUnitSessions => 'зан.';
+
+  @override
+  String get summaryUnitDays => 'дн.';
+
+  @override
+  String get summaryNoMembershipHint =>
+      'Выберите тариф онлайн или оформите на ресепшене клуба';
+
+  @override
+  String get summaryChoosePlan => 'Выбрать тариф';
+
+  @override
+  String get summaryTrends => 'Тренды';
+
+  @override
+  String get summaryWeekVisits => 'Посещения за неделю';
 }

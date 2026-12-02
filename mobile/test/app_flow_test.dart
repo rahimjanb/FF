@@ -77,12 +77,12 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Aziz'), findsWidgets);
+    expect(find.byKey(const Key('home-avatar')), findsOneWidget);
+    expect(find.text('Сводка'), findsNWidgets(2)); // large title and bottom navigation
     expect(find.text('Gold 30'), findsOneWidget);
     expect(find.text('Активен'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('17'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('17'), findsOneWidget); // total visits
-    expect(find.text('Сводка'), findsOneWidget); // bottom navigation
   });
 
   testWidgets('switching to Uzbek translates the login screen', (tester) async {

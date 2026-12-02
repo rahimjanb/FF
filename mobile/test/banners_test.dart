@@ -49,10 +49,10 @@ void main() {
 
     expect(find.byKey(const Key('home-banners')), findsOneWidget);
     expect(find.text('Скидка 20% на годовой'), findsOneWidget);
-    // Below the greeting, above the membership card.
-    final greeting = tester.getTopLeft(find.textContaining('Aziz')).dy;
+    // Below the large title, above the membership card.
+    final header = tester.getTopLeft(find.text('Сводка')).dy;
     final bannerTop = tester.getTopLeft(find.byKey(const Key('home-banners'))).dy;
-    expect(bannerTop, greaterThan(greeting));
+    expect(bannerTop, greaterThan(header));
     expect(bannerTop, lessThan(tester.getTopLeft(find.text('Мой абонемент')).dy));
 
     await tester.tap(find.text('Скидка 20% на годовой'));
@@ -85,7 +85,7 @@ void main() {
     final b = FakeBackend();
     b.routes['/api/me/dashboard'] = (_) => {...FakeBackend.dashboard(), 'withoutTrainer': true};
     await pumpHome(tester, b);
-    // The nutrition card sits above the trainer card, so it may be below the first screen.
+    // The trainer card sits under the activity and membership cards, so it may be below the first screen.
     await tester.scrollUntilVisible(find.text('Без тренера'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Без тренера'), findsOneWidget);
     expect(find.text('Самостоятельные тренировки'), findsWidgets);
