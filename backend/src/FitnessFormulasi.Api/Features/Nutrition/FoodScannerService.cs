@@ -177,7 +177,7 @@ public sealed class FoodScannerService(
                 var product = await foods.ProductAsync(clientId, productId, ct);
                 Snapshot(ingredient, product);
                 ingredient.Match = IngredientMatch.User;
-                if (input.Id is null || string.IsNullOrWhiteSpace(ingredient.Name)) ingredient.Name = product.Name;
+                if (input.Id is null || string.IsNullOrWhiteSpace(ingredient.Name)) ingredient.Name = NutritionMath.ItemName(product.Name);
             }
             if (!string.IsNullOrWhiteSpace(input.Name)) ingredient.Name = input.Name.Trim();
             ingredient.Grams = input.Grams;
@@ -327,8 +327,9 @@ public sealed class FoodScannerService(
     private static string? Hint(string? hint)
     {
         if (string.IsNullOrWhiteSpace(hint)) return null;
-        var clean = new string(hint.Where(c => !char.IsControl(c)).ToArray()).Trim();
-        return clean.Length <= 200 ? clean : clean[..200];
+        // A line break or tab separates words: it becomes a space, not nothing ("плов\nс салатом" → "плов с салатом").
+        var clean = FoodRecognitionService.OneLine(hint);
+        return clean.Length == 0 ? null : clean.Length <= 200 ? clean : clean[..200].TrimEnd();
     }
 
     // ---- Mapping --------------------------------------------------------------------------------------------------

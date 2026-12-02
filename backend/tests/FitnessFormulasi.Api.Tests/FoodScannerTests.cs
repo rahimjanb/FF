@@ -138,6 +138,10 @@ public class FoodScannerTests(ApiFactory factory)
         // A different hint is a different question.
         await AnalyzeAsync(http, Photo(marker), "без масла");
         Assert.Equal(2, Ai.JsonCallsFor(marker));
+        // Line breaks and repeated spaces in a hint are one space (was: "пловс салатом"), so it is the same question.
+        Assert.Equal("плов с салатом", (await AnalyzeAsync(http, Photo(marker), "плов\nс  салатом")).Hint);
+        Assert.True((await AnalyzeAsync(http, Photo(marker), " плов с салатом ")).Reused);
+        Assert.Equal(3, Ai.JsonCallsFor(marker));
     }
 
     [Fact]

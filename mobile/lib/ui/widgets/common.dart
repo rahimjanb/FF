@@ -164,7 +164,8 @@ String errorText(AppLocalizations t, Object error) {
     'ai_not_configured' => t.errAiNotConfigured,
     'ai_consent_required' => t.errAiConsentRequired,
     'ai_unavailable' => t.errAiUnavailable,
-    'ai_rate_limited' => t.errAiRateLimited,
+    // The API's own request limit (e.g. 6 AI requests a minute) reads the same to the client.
+    'ai_rate_limited' || 'too_many_requests' => t.errAiRateLimited,
     'ai_quota_exceeded' => t.errAiQuotaExceeded,
     'ai_budget_exceeded' => t.errAiBudgetExceeded,
     'ai_invalid_response' => t.errAiInvalidResponse,

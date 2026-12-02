@@ -226,6 +226,9 @@ public class NutritionEngineTests
         Assert.Empty(FoodRecognitionService.ParseVision(Vision(containsFood: false), Keys, Dishes).Dishes);
         var json = Vision(new[] { Dish("<b>Плов</b>\u0007", "plov", 0.8, 100, "low", "fried", Ingredient("Рис", "rice", "rice_white_cooked", 100)) });
         Assert.Equal("bПлов/b", FoodRecognitionService.ParseVision(json, Keys, Dishes).Dishes[0].Name);
+        // A line break separates words: it becomes a space, not nothing (was: "Пловташкентский").
+        json = Vision(new[] { Dish("Плов\nташкентский\t ", "plov", 0.8, 100, "low", "fried", Ingredient("Рис", "rice", "rice_white_cooked", 100)) });
+        Assert.Equal("Плов ташкентский", FoodRecognitionService.ParseVision(json, Keys, Dishes).Dishes[0].Name);
     }
 
     [Fact]

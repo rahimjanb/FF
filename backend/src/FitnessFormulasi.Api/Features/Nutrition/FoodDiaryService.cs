@@ -74,6 +74,7 @@ public sealed class FoodDiaryService(
     {
         var source = await LoadAsync(clientId, id, true, ct);
         var date = req.Date ?? clock.Today;
+        CheckDate(date);
         var copy = new FoodDiaryEntry
         {
             ClientProfileId = clientId, Date = date, MealType = req.MealType ?? source.MealType, EatenAt = EatenAt(date, null),
@@ -98,10 +99,8 @@ public sealed class FoodDiaryService(
 
     private async Task FillAsync(Guid clientId, FoodDiaryEntry entry, SaveDiaryEntryRequest req, CancellationToken ct)
     {
-        var today = clock.Today;
-        var date = req.Date ?? (req.EatenAt is { } at ? clock.ToClubDate(at) : today);
-        if (date > today.AddDays(1) || date < today.AddYears(-2))
-            throw ApiException.BadRequest("invalid_date", "The date must be within the last two years and not in the future.");
+        var date = req.Date ?? (req.EatenAt is { } at ? clock.ToClubDate(at) : clock.Today);
+        CheckDate(date);
 
         if (req.ScanId is { } scanId && !await db.FoodScans.AnyAsync(s => s.Id == scanId && s.ClientProfileId == clientId, ct))
             throw ApiException.NotFound("Scan");
@@ -134,7 +133,14 @@ public sealed class FoodDiaryService(
             items.Add(item);
         }
         foreach (var removed in previous.Values) db.FoodDiaryItems.Remove(removed);
-        foreach (var item in items.Where(i => !entry.Items.Contains(i))) entry.Items.Add(item);
+        foreach (var item in items.Where(i => !entry.Items.Contains(i)))
+        {
+            entry.Items.Add(item);
+            // Added explicitly: the key is set on construction, so an item found through the navigation of an entry
+            // that is already saved would be taken for an existing row (an UPDATE of nothing, a 409 on save).
+            item.FoodDiaryEntryId = entry.Id;
+            db.FoodDiaryItems.Add(item);
+        }
         foreach (var gone in entry.Items.Where(i => !items.Contains(i)).ToList()) entry.Items.Remove(gone);
 
         entry.Date = date;
@@ -149,13 +155,21 @@ public sealed class FoodDiaryService(
         ApplyTotals(entry);
     }
 
+    /// <summary>A diary day: within the last two years, at most tomorrow (a late dinner logged across midnight).</summary>
+    private void CheckDate(DateOnly date)
+    {
+        var today = clock.Today;
+        if (date > today.AddDays(1) || date < today.AddYears(-2))
+            throw ApiException.BadRequest("invalid_date", "The date must be within the last two years and not in the future.");
+    }
+
     private async Task SnapshotAsync(Guid clientId, FoodDiaryItem item, DiaryItemInput input, Guid? scanId, CancellationToken ct)
     {
         if (input.ProductId is { } productId)
         {
             var p = await foods.ProductAsync(clientId, productId, ct);
             item.FoodProductId = p.Id;
-            item.Name = p.Name;
+            item.Name = NutritionMath.ItemName(p.Name);
             Copy(item, NutritionMath.Nullable(p), p.Source, p.SourceRef);
             item.Uncertainty = p.Source is NutritionSource.OpenFoodFacts or NutritionSource.Label or NutritionSource.User
                 ? NutritionMath.PackagedUncertainty : NutritionMath.UserWeightUncertainty;
@@ -164,7 +178,7 @@ public sealed class FoodDiaryService(
         {
             var r = await foods.RecipeAsync(clientId, recipeId, ct);
             item.FoodRecipeId = r.Id;
-            item.Name = r.Name;
+            item.Name = NutritionMath.ItemName(r.Name);
             Copy(item, NutritionMath.Nullable(r), NutritionSource.Recipe, r.Key);
             item.Uncertainty = r.IsTraditional ? NutritionMath.RecipeUncertainty : NutritionMath.UserWeightUncertainty;
         }

@@ -110,6 +110,99 @@ public class NutritionDiaryTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task An_entry_edit_can_add_and_replace_items_and_a_repeat_keeps_to_the_diary_dates()
+    {
+        var http = await ClientAsync(consent: false);
+        var rice = await ProductAsync(http, "рис");
+        var samsa = (await http.GetFromJsonAsync<FoodSearchResultDto>("/api/nutrition/foods/search?q=самса", Json))!.Recipes[0];
+        var entry = await AddAsync(http, new { mealType = "Lunch", items = new[] { new { productId = rice.Id, grams = 100 } } });
+
+        // The diary entry screen adds a product to a saved entry (was: 409 concurrency_conflict, the new item was
+        // saved as an UPDATE of a row that does not exist).
+        var res = await http.PutAsJsonAsync($"/api/food-diary/{entry.Id}", new
+        {
+            mealType = "Lunch",
+            items = new object[] { new { diaryItemId = entry.Items[0].Id, grams = 100 }, new { productId = rice.Id, grams = 50 } },
+        }, Json);
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        var added = (await res.Content.ReadFromJsonAsync<DiaryEntryDto>(Json))!;
+        Assert.Equal(2, added.Items.Count);
+        Assert.Equal(195m, added.Totals.Values.Kcal);
+
+        // ...and replaces everything with a recipe.
+        res = await http.PutAsJsonAsync($"/api/food-diary/{entry.Id}", new
+        {
+            mealType = "Lunch", items = new[] { new { recipeId = samsa.Id, grams = 100 } },
+        }, Json);
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        var replaced = (await res.Content.ReadFromJsonAsync<DiaryEntryDto>(Json))!;
+        Assert.Equal(samsa.Id, Assert.Single(replaced.Items).RecipeId);
+        Assert.Equal(Math.Round(samsa.Per100.Kcal), replaced.Totals.Values.Kcal);
+        var day = (await http.GetFromJsonAsync<DiaryDayDto>($"/api/food-diary?date={Today:yyyy-MM-dd}", Json))!;
+        Assert.Equal(replaced.Totals.Values.Kcal, day.Totals.Values.Kcal);
+
+        // A repeat follows the same dates as a new entry: not years ahead, not before the last two years.
+        Assert.Equal("invalid_date", await Scenario.ErrorCodeAsync(await http.PostAsJsonAsync($"/api/food-diary/{entry.Id}/repeat",
+            new { date = Today.AddYears(3) }, Json)));
+        Assert.Equal("invalid_date", await Scenario.ErrorCodeAsync(await http.PostAsJsonAsync($"/api/food-diary/{entry.Id}/repeat",
+            new { date = Today.AddYears(-3) }, Json)));
+        Assert.Equal(HttpStatusCode.Created,
+            (await http.PostAsJsonAsync($"/api/food-diary/{entry.Id}/repeat", new { date = Today.AddDays(-1) }, Json)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_product_with_a_long_name_goes_into_the_diary_and_an_own_recipe_can_be_edited()
+    {
+        var http = await ClientAsync(consent: false);
+        // Product names may be up to 160 characters (labels, Open Food Facts); a diary item keeps 120 (was: a 500 error).
+        var longName = new string('й', 150);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.FoodProducts.Add(new FoodProduct
+            {
+                Name = longName, SearchText = FoodDatabaseService.SearchText(longName, null, null, null, []),
+                Source = NutritionSource.OpenFoodFacts, SourceRef = "4600000000017", Kcal = 100, Protein = 5, Fat = 5, Carbs = 8,
+            });
+            await db.SaveChangesAsync();
+        }
+        var longOne = await ProductAsync(http, longName);
+        var entry = await AddAsync(http, new { mealType = "Snack", items = new[] { new { productId = longOne.Id, grams = 100 } } });
+        Assert.Equal(120, entry.Items[0].Name.Length);
+        Assert.Equal(100m, entry.Totals.Values.Kcal);
+
+        // Editing the client's own recipe (was: 409 concurrency_conflict on every save).
+        var rice = await ProductAsync(http, "рис");
+        var recipe = (await (await http.PostAsJsonAsync("/api/nutrition/recipes", new
+        {
+            name = "Рис", portionGrams = 200, ingredients = new[] { new { productId = rice.Id, grams = 100 } },
+        }, Json)).Content.ReadFromJsonAsync<FoodRecipeDto>(Json))!;
+        var res = await http.PutAsJsonAsync($"/api/nutrition/recipes/{recipe.Id}", new
+        {
+            name = "Рис с продуктом", portionGrams = 250,
+            ingredients = new[] { new { productId = rice.Id, grams = 100 }, new { productId = longOne.Id, grams = 100 } },
+        }, Json);
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        var edited = (await res.Content.ReadFromJsonAsync<FoodRecipeDto>(Json))!;
+        Assert.Equal(("Рис с продуктом", 2, 115m), (edited.Name, edited.Ingredients.Count, edited.Per100.Kcal)); // (130 + 100) / 200 g
+        var reloaded = (await http.GetFromJsonAsync<FoodRecipeDto>($"/api/nutrition/recipes/{recipe.Id}", Json))!;
+        Assert.Equal(2, reloaded.Ingredients.Count);
+    }
+
+    [Theory]
+    [InlineData("go’sht")] // iPhone smart punctuation
+    [InlineData("goʼsht")] // modifier letter apostrophe
+    [InlineData("go'sht")]
+    [InlineData("go‘sht")]
+    public async Task Uzbek_search_accepts_every_apostrophe_keyboards_type(string query)
+    {
+        var http = await ClientAsync(consent: false);
+        var found = (await http.GetFromJsonAsync<FoodSearchResultDto>($"/api/nutrition/foods/search?q={Uri.EscapeDataString(query)}", Json))!;
+        Assert.NotEmpty(found.Products);
+        Assert.NotEmpty(found.Recipes);
+    }
+
+    [Fact]
     public async Task Own_products_and_recipes_are_computed_and_visible_only_to_their_owner()
     {
         var http = await ClientAsync(consent: false);
