@@ -50,4 +50,10 @@ abstract final class Upcoming {
   /// Booking a session from the client app: with a membership and a trainer, sessions appear once the trainer
   /// schedules one, so the button only says so.
   static void booking(BuildContext context) => show(context, AppLocalizations.of(context).workoutsByTrainerHint);
+
+  /// Guest visits on a membership: the API has no guests yet.
+  static void guestVisits(BuildContext context) => show(context, AppLocalizations.of(context).membershipGuestSoon);
+
+  /// Automatic renewal of a membership: needs online payment, which the API does not take yet.
+  static void autoRenewal(BuildContext context) => show(context, AppLocalizations.of(context).membershipAutoRenewSoon);
 }

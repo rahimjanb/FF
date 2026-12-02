@@ -263,9 +263,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get period => 'Срок действия';
 
   @override
-  String get type => 'Тип';
-
-  @override
   String get nextWorkout => 'Ближайшая тренировка';
 
   @override
@@ -623,9 +620,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get membershipPlansSubtitle => 'Выберите подходящий тариф';
-
-  @override
   String get membershipManageSubtitle => 'Управление и история';
 
   @override
@@ -733,18 +727,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusExpiring => 'Скоро истекает';
 
   @override
-  String ofTotal(int total) {
-    return 'из $total';
-  }
-
-  @override
   String get validTillLabel => 'Действует до';
 
   @override
   String get ownerLabel => 'Владелец';
-
-  @override
-  String get numberLabel => 'Номер';
 
   @override
   String get showQrPass => 'Показать QR-пропуск';
@@ -760,9 +746,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionChangePlan => 'Сменить';
-
-  @override
-  String get includedTitle => 'Включено в абонемент';
 
   @override
   String get startLabel => 'Начало';
@@ -2801,4 +2784,71 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loginHaveAccount => 'Уже есть аккаунт?';
+
+  @override
+  String get membershipPlansOverline => 'Выберите тариф';
+
+  @override
+  String get membershipIncluded => 'Включено';
+
+  @override
+  String get membershipIncludedVisits => 'Посещения клуба';
+
+  @override
+  String membershipRingOfDays(int total) {
+    return 'из $total дн.';
+  }
+
+  @override
+  String membershipFeatureFreeze(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Заморозка $count раза по $days',
+      many: 'Заморозка $count раз по $days',
+      few: 'Заморозка $count раза по $days',
+      one: 'Заморозка $count раз по $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membershipSavings(String amount) {
+    return 'Экономия $amount';
+  }
+
+  @override
+  String membershipFreezesLeftValue(int left, int total) {
+    return 'осталось $left из $total';
+  }
+
+  @override
+  String get membershipFreezeUnavailableValue => 'Недоступна';
+
+  @override
+  String membershipFrozenUntilValue(String date) {
+    return 'до $date';
+  }
+
+  @override
+  String get membershipChangeTitle => 'Смена тарифа';
+
+  @override
+  String get membershipChangeHint =>
+      'Выберите новый тариф и оплатите его на ресепшене. Администратор оформит его с сегодняшнего дня или после окончания текущего — как договоритесь.';
+
+  @override
+  String get membershipGuestSoon => 'Гостевые визиты скоро будут доступны';
+
+  @override
+  String get membershipAutoRenew => 'Автопродление';
+
+  @override
+  String get membershipAutoRenewHint => 'Появится вместе с онлайн-оплатой';
+
+  @override
+  String get membershipAutoRenewSoon => 'Автопродление скоро будет доступно';
+
+  @override
+  String get membershipIncludedFreeze => 'Заморозка';
 }

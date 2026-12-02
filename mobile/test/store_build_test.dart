@@ -106,14 +106,17 @@ void main() {
       expect(find.byKey(const Key('open-privacy-policy')), findsOneWidget);
     });
 
-    testWidgets('membership: freeze and renewal only, no menu of unpublished documents', (tester) async {
+    testWidgets('membership: freeze, renewal and plan change only, no menu of unpublished documents', (tester) async {
       await pumpScreen(tester, const Scaffold(body: MembershipScreen()), backend: client());
 
       expect(find.byKey(const Key('action-freeze')), findsOneWidget);
       expect(find.byKey(const Key('action-renew')), findsOneWidget);
+      expect(find.byKey(const Key('action-change')), findsOneWidget);
       expect(find.byKey(const Key('action-guest')), findsNothing);
       expect(find.byTooltip('Ещё'), findsNothing);
       expect(find.text('скоро'), findsNothing);
+      await tester.scrollUntilVisible(find.text('История абонементов'), 300);
+      expect(find.text('Автопродление'), findsNothing, reason: 'no auto-renewal without online payment');
     });
 
     testWidgets('plans: payment at the desk is stated, not offered as a button', (tester) async {
