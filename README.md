@@ -1,4 +1,4 @@
-# Fitness Formulasi
+# Fitness Formula
 
 Система фитнес-клуба. Этап 1 (MVP).
 

@@ -10,7 +10,7 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appName => 'Fitness Formulasi';
+  String get appName => 'Fitness Formula';
 
   @override
   String get loginTitle => 'С возвращением';

@@ -19,7 +19,7 @@ class FitnessApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.watch<LocaleController>().locale;
     return MaterialApp(
-      title: 'Fitness Formulasi',
+      title: 'Fitness Formula',
       debugShowCheckedModeBanner: false,
       theme: buildDarkTheme(),
       themeMode: ThemeMode.dark,

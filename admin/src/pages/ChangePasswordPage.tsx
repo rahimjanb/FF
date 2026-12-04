@@ -53,7 +53,7 @@ export function ChangePasswordPage({ forced = false }: { forced?: boolean }) {
     return (
       <div className="login">
         <div className="login-card">
-          <div className="brand brand-lg">Fitness <b>Formulasi</b></div>
+          <div className="brand brand-lg">Fitness <b>Formula</b></div>
           <h1>Задайте свой пароль</h1>
           <p className="muted">Вы вошли с временным паролем. Чтобы продолжить, задайте новый пароль, который знаете только вы.</p>
           {body}

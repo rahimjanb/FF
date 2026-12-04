@@ -161,7 +161,7 @@ public sealed class AuthService(
             ExpiresAt = now.Add(CodeLifetime),
         });
         await db.SaveChangesAsync(ct);
-        await sms.SendAsync(user.Phone, $"Fitness Formulasi: {code}", ct);
+        await sms.SendAsync(user.Phone, $"Fitness Formula: {code}", ct);
     }
 
     public async Task ConfirmPhoneAsync(Guid userId, string code, CancellationToken ct)

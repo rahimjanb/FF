@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In ru, this message translates to:
-  /// **'Fitness Formulasi'**
+  /// **'Fitness Formula'**
   String get appName;
 
   /// No description provided for @loginTitle.

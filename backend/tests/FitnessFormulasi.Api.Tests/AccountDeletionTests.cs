@@ -141,7 +141,8 @@ public class AccountDeletionTests(ApiFactory factory)
             var html = await res.Content.ReadAsStringAsync();
             Assert.DoesNotContain("{{", html);
             Assert.Contains("ООО &quot;Fitness &lt;Test&gt;&quot;", html); // configured in ApiFactory, HTML-encoded
-            Assert.Contains("Fitness Formulasi", html);
+            Assert.Contains("Fitness Formula", html);
+            Assert.DoesNotContain("Formulasi", html); // the app was renamed from "Fitness Formulasi"
         }
     }
 }

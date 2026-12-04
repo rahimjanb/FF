@@ -10,7 +10,7 @@ class AppLocalizationsUz extends AppLocalizations {
   AppLocalizationsUz([String locale = 'uz']) : super(locale);
 
   @override
-  String get appName => 'Fitness Formulasi';
+  String get appName => 'Fitness Formula';
 
   @override
   String get loginTitle => 'Xush kelibsiz';

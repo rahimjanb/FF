@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Emulator of a Hikvision MinMoe face recognition terminal (DS-K1T343MFWX) for development and QA of Fitness Formulasi.
+Emulator of a Hikvision MinMoe face recognition terminal (DS-K1T343MFWX) for development and QA of Fitness Formula.
 
 Serves the ISAPI calls the API makes (Features/Access/HikvisionTerminal.cs) behind HTTP Digest authentication, keeps
 persons, validity periods and face photos like the device, and sends access events to the API's HTTP Listening URL

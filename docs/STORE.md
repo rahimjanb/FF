@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Название | Fitness Formulasi |
+| Название | Fitness Formula |
 | iOS bundle ID / Android applicationId | `uz.fitnessformulasi` (одинаковый на обеих платформах) |
 | Версия первой публикации | 1.0.0, сборка 1 (`version: 1.0.0+1` в `mobile/pubspec.yaml`) |
 | Устройства | iOS: только iPhone, портретная ориентация. Android: телефоны |
@@ -123,7 +123,7 @@ scripts/build_release.sh https://api.<домен клуба>
 
 1. **Apps → «+» → New App.**
    - Platform: iOS.
-   - Name: Fitness Formulasi.
+   - Name: Fitness Formula.
    - Primary Language: Russian.
    - Bundle ID: `uz.fitnessformulasi`.
    - SKU: `fitnessformulasi-ios`.
@@ -158,7 +158,7 @@ Sign in with Apple не требуется. Правило 4.8 касается 
 ## 6. Google Play Console — по шагам
 
 1. **Create app.**
-   - Name: Fitness Formulasi.
+   - Name: Fitness Formula.
    - Default language: Russian (ru-RU).
    - App.
    - Free.
@@ -203,17 +203,17 @@ Sign in with Apple не требуется. Правило 4.8 касается 
 
 | Поле | Текст | Длина / лимит |
 |---|---|---|
-| Name | Fitness Formulasi | 17 / 30 |
+| Name | Fitness Formula | 15 / 30 |
 | Subtitle | Абонемент, тренер, вход в клуб | 30 / 30 |
 | Promotional Text | Добавьте фото лица и проходите в клуб через турникет без телефона. Абонемент, заморозка, QR-пропуск и тренировки с тренером — в одном приложении. | 145 / 170 |
 | Keywords | `фитнес,спортзал,зал,абонемент,тренер,тренировки,пропуск,турникет,qr,расписание,спорт,gym,fitness` | 96 / 100 |
 | Support URL | сайт клуба или `https://<адрес API>/legal/privacy` | |
 | Privacy Policy URL | `https://<адрес API>/legal/privacy` | |
 
-Description (1078 / 4000), этот же текст подходит для полного описания в Google Play:
+Description (1074 / 4000), этот же текст подходит для полного описания в Google Play:
 
 ```text
-Fitness Formulasi — приложение для клиентов и тренеров фитнес-клуба Fitness Formulasi.
+Fitness Formula — приложение для клиентов и тренеров фитнес-клуба Fitness Formula.
 
 АБОНЕМЕНТ ВСЕГДА ПОД РУКОЙ
 • Сколько дней и посещений осталось по абонементу
@@ -243,15 +243,15 @@ Fitness Formulasi — приложение для клиентов и трене
 
 | Поле | Текст | Длина / лимит |
 |---|---|---|
-| Name | Fitness Formulasi | 17 / 30 |
+| Name | Fitness Formula | 15 / 30 |
 | Subtitle | Abonement, murabbiy va kirish | 29 / 30 |
 | Promotional Text | Yuz rasmingizni qo‘shing va klubga turniket orqali telefonsiz kiring. Abonement, muzlatish, QR-ruxsatnoma va murabbiy bilan mashg‘ulotlar — bitta ilovada. | 154 / 170 |
 | Keywords | `fitnes,sport zal,zal,abonement,murabbiy,trener,mashg‘ulot,turniket,qr,jadval,sport,gym,fitness` | 94 / 100 |
 
-Description (1184 / 4000), этот же текст подходит для Google Play:
+Description (1180 / 4000), этот же текст подходит для Google Play:
 
 ```text
-Fitness Formulasi — Fitness Formulasi fitnes-klubi mijozlari va murabbiylari uchun ilova.
+Fitness Formula — Fitness Formula fitnes-klubi mijozlari va murabbiylari uchun ilova.
 
 ABONEMENT DOIM QO‘L OSTIDA
 • Abonement bo‘yicha qancha kun va tashrif qolgani
@@ -281,9 +281,9 @@ Ilova rus va o‘zbek tillarida. Hisob telefon raqami va parol orqali yaratiladi
 
 | Поле | Русский | Узбекский |
 |---|---|---|
-| App name (≤ 30) | Fitness Formulasi (17) | Fitness Formulasi (17) |
-| Short description (≤ 80) | Абонемент, тренер, QR-пропуск и вход по лицу в клуб Fitness Formulasi (69) | Abonement, murabbiy, QR-ruxsatnoma va klubga yuz orqali kirish (62) |
-| Full description (≤ 4000) | текст Description выше (1078) | текст Description выше (1184) |
+| App name (≤ 30) | Fitness Formula (15) | Fitness Formula (15) |
+| Short description (≤ 80) | Абонемент, тренер, QR-пропуск и вход по лицу в клуб Fitness Formula (67) | Abonement, murabbiy, QR-ruxsatnoma va klubga yuz orqali kirish (62) |
+| Full description (≤ 4000) | текст Description выше (1074) | текст Description выше (1180) |
 | Contact email | e-mail клуба | |
 | Privacy policy | `https://<адрес API>/legal/privacy` | |
 | Delete account URL (в Data safety) | `https://<адрес API>/legal/delete-account` | |
@@ -355,7 +355,7 @@ Ilova rus va o‘zbek tillarida. Hisob telefon raqami va parol orqali yaratiladi
 App Review Information (App Store) и App access (Google Play) — на английском, проверяющие читают на нём:
 
 ```text
-Fitness Formulasi is the members' app of a single fitness club in Uzbekistan.
+Fitness Formula is the members' app of a single fitness club in Uzbekistan.
 Members see their membership, request a new membership or a renewal, freeze a
 membership, show a rotating QR pass at the club entrance, choose a personal
 trainer and see their training schedule. Trainers of the club use the same app

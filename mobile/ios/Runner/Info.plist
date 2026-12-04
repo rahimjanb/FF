@@ -12,7 +12,7 @@
 		<string>uz</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Fitness Formulasi</string>
+	<string>Fitness Formula</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
