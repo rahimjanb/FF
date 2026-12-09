@@ -19,7 +19,6 @@
   "signIn": "Войти",
   "signUp": "Зарегистрироваться",
   "noAccount": "Нет аккаунта? Зарегистрируйтесь",
-  "haveAccount": "Уже есть аккаунт? Войти",
   "smsNotice": "Подтверждение номера по SMS появится в следующем обновлении.",
   "validationRequired": "Обязательное поле",
   "validationPhone": "Введите номер в формате +998 90 123 45 67",
@@ -51,7 +50,7 @@
   "logout": "Выйти",
   "logoutConfirm": "Выйти из аккаунта?",
   "language": "Язык",
-  "tabHome": "Главная",
+  "tabHome": "Сводка",
   "tabMembership": "Абонемент",
   "tabTrainers": "Тренеры",
   "tabWorkouts": "Тренировки",
@@ -59,30 +58,6 @@
   "tabRequests": "Заявки",
   "tabClients": "Клиенты",
   "tabSchedule": "Расписание",
-  "greetingMorning": "Доброе утро, {name}",
-  "@greetingMorning": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "greetingDay": "Добрый день, {name}",
-  "@greetingDay": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "greetingEvening": "Добрый вечер, {name}",
-  "@greetingEvening": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "membership": "Абонемент",
   "noMembership": "Нет действующего абонемента",
   "noMembershipHint": "Оформите абонемент на ресепшене клуба",
@@ -133,7 +108,6 @@
   "nextMembership": "Следующий абонемент",
   "membershipHistory": "История абонементов",
   "period": "Срок действия",
-  "type": "Тип",
   "nextWorkout": "Ближайшая тренировка",
   "noUpcomingWorkouts": "Запланированных тренировок нет",
   "noUpcomingWorkoutsHint": "Тренер назначит тренировку, и она появится здесь",
@@ -141,7 +115,6 @@
   "noTrainer": "Тренер не выбран",
   "chooseTrainer": "Выбрать тренера",
   "visits": "Посещения",
-  "visitsThisMonth": "В этом месяце",
   "visitsTotal": "Всего",
   "lastVisit": "Последнее",
   "pendingRequestTo": "Заявка тренеру {name} на рассмотрении",
@@ -152,7 +125,6 @@
       }
     }
   },
-  "trainersTitle": "Тренеры клуба",
   "noTrainers": "Тренеров пока нет",
   "experienceYears": "{count, plural, one{Опыт {count} год} few{Опыт {count} года} many{Опыт {count} лет} other{Опыт {count} года}}",
   "@experienceYears": {
@@ -191,22 +163,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "withTrainer": "Тренер: {name}",
-  "@withTrainer": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "withClient": "Клиент: {name}",
-  "@withClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
       }
     }
   },
@@ -328,7 +284,6 @@
       }
     }
   },
-  "membershipPlansSubtitle": "Выберите подходящий тариф",
   "membershipManageSubtitle": "Управление и история",
   "plansInfo": "О тарифах",
   "plansInfoText": "Тарифы и цены устанавливает клуб. Сейчас абонемент оформляется на ресепшене, онлайн-оплата появится позже.",
@@ -413,23 +368,13 @@
   "noPlansTitle": "Тарифы пока не опубликованы",
   "noPlansHint": "Уточните стоимость на ресепшене клуба",
   "statusExpiring": "Скоро истекает",
-  "ofTotal": "из {total}",
-  "@ofTotal": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "validTillLabel": "Действует до",
   "ownerLabel": "Владелец",
-  "numberLabel": "Номер",
   "showQrPass": "Показать QR-пропуск",
   "actionFreeze": "Заморозить",
   "actionRenew": "Продлить",
   "actionGuest": "Гость",
   "actionChangePlan": "Сменить",
-  "includedTitle": "Включено в абонемент",
   "startLabel": "Начало",
   "usedOfLimit": "{used} из {limit}",
   "@usedOfLimit": {
@@ -448,7 +393,6 @@
   "menuRules": "Правила клуба",
   "menuSupport": "Поддержка",
   "perMonth": "/ мес",
-  "editProfile": "Редактировать профиль",
   "phoneStatusConfirmed": "Подтверждён",
   "phoneStatusNotConfirmed": "Не подтверждён",
   "phoneChangeHintShort": "Номер меняется через администратора клуба",
@@ -465,7 +409,6 @@
       }
     }
   },
-  "addEmail": "Добавить email",
   "settings": "Настройки",
   "faceIdLogin": "Вход по Face ID",
   "logoutAccount": "Выйти из аккаунта",
@@ -482,11 +425,9 @@
   "changePhoto": "Сменить фото",
   "photoSoon": "Смена фото скоро будет доступна",
   "languageName": "Русский",
-  "workoutsSubtitle": "Расписание и история занятий",
   "openCalendar": "Календарь",
   "calendarSoon": "Полный календарь скоро будет доступен",
   "noActiveMembership": "Нет действующего абонемента",
-  "renewAtReception": "Продлите на ресепшене",
   "getMembership": "Оформить",
   "chatWithTrainer": "Написать тренеру",
   "chatSoon": "Чат с тренером скоро будет доступен",
@@ -512,15 +453,6 @@
   "happeningNow": "Идёт сейчас",
   "bookWorkout": "Записаться на тренировку",
   "noWorkoutsOnDay": "В этот день тренировок нет",
-  "trainersCount": "{count, plural, one{{count} тренер} few{{count} тренера} many{{count} тренеров} other{{count} тренера}} · выберите своего",
-  "@trainersCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "searchTrainersHint": "Поиск по имени или направлению",
   "clearSearch": "Очистить",
   "filters": "Фильтры",
   "sortTitle": "Сортировка",
@@ -544,7 +476,6 @@
   },
   "chooseAsTrainer": "Выбрать тренером",
   "requestExplain": "Тренер получит заявку и подтвердит её",
-  "clubApp": "Клубное приложение",
   "phoneNumberHint": "Номер телефона",
   "showPassword": "Показать пароль",
   "hidePassword": "Скрыть пароль",
@@ -1270,5 +1201,57 @@
   "phoneGateTextTelegram": "Клуб просит подтвердить номер {phone}: пришлём код в Telegram. Это нужно сделать один раз.",
   "@phoneGateTextTelegram": {"placeholders": {"phone": {"type": "String"}}},
   "phoneGateTextTelegramOrSms": "Клуб просит подтвердить номер {phone}: пришлём код в Telegram или по SMS. Это нужно сделать один раз.",
-  "@phoneGateTextTelegramOrSms": {"placeholders": {"phone": {"type": "String"}}}
+  "@phoneGateTextTelegramOrSms": {"placeholders": {"phone": {"type": "String"}}},
+  "summaryActivity": "Активность",
+  "summaryRingVisits": "Посещения",
+  "summaryRingSessions": "Тренировки",
+  "summaryRingDays": "Дни в клубе",
+  "summaryUnitTimes": "раз",
+  "summaryUnitSessions": "зан.",
+  "summaryUnitDays": "дн.",
+  "summaryNoMembershipHint": "Выберите тариф онлайн или оформите на ресепшене клуба",
+  "summaryChoosePlan": "Выбрать тариф",
+  "summaryTrends": "Тренды",
+  "summaryWeekVisits": "Посещения за неделю",
+  "profileAdd": "Добавить",
+  "profileEdit": "Редактировать",
+  "profileSupportSoon": "Связь с поддержкой клуба скоро появится в приложении",
+  "profileRulesSoon": "Правила клуба скоро появятся в приложении",
+  "profileNotificationsEmptyHint": "Здесь появятся ответы тренеров, новые тренировки и новости абонемента",
+  "profileUnread": "Не прочитано",
+  "workoutsRenewHint": "Продлите онлайн или на ресепшене",
+  "workoutsShowAll": "Все",
+  "trainerCabinetClientsOverline": "{count, plural, one{{count} клиент} few{{count} клиента} many{{count} клиентов} other{{count} клиента}}",
+  "@trainerCabinetClientsOverline": {"placeholders": {"count": {"type": "int"}}},
+  "trainerCabinetPendingOverline": "{count, plural, one{{count} новая заявка} few{{count} новые заявки} many{{count} новых заявок} other{{count} новой заявки}}",
+  "@trainerCabinetPendingOverline": {"placeholders": {"count": {"type": "int"}}},
+  "trainerCabinetPublicProfile": "Анкета для клиентов",
+  "trainerCabinetPublicProfileHint": "Специализацию и рассказ о себе клиенты видят в списке тренеров",
+  "trainersOverline": "{count, plural, one{{count} тренер} few{{count} тренера} many{{count} тренеров} other{{count} тренера}}",
+  "@trainersOverline": {"placeholders": {"count": {"type": "int"}}},
+  "trainersSearchHint": "Имя или направление",
+  "trainersFilterAll": "Все",
+  "trainersPendingHint": "Тренер ответит в приложении — мы пришлём уведомление",
+  "loginHaveAccount": "Уже есть аккаунт?",
+  "membershipPlansOverline": "Выберите тариф",
+  "membershipIncluded": "Включено",
+  "membershipIncludedVisits": "Посещения",
+  "membershipRingOfDays": "из {total} дн.",
+  "@membershipRingOfDays": {"placeholders": {"total": {"type": "int"}}},
+  "membershipFeatureFreeze": "{count, plural, one{Заморозка {count} раз по {days}} few{Заморозка {count} раза по {days}} many{Заморозка {count} раз по {days}} other{Заморозка {count} раза по {days}}}",
+  "@membershipFeatureFreeze": {"placeholders": {"count": {"type": "int"}, "days": {"type": "String"}}},
+  "membershipSavings": "Экономия {amount}",
+  "@membershipSavings": {"placeholders": {"amount": {"type": "String"}}},
+  "membershipFreezesLeftValue": "осталось {left} из {total}",
+  "@membershipFreezesLeftValue": {"placeholders": {"left": {"type": "int"}, "total": {"type": "int"}}},
+  "membershipFreezeUnavailableValue": "Недоступна",
+  "membershipFrozenUntilValue": "до {date}",
+  "@membershipFrozenUntilValue": {"placeholders": {"date": {"type": "String"}}},
+  "membershipChangeTitle": "Смена тарифа",
+  "membershipChangeHint": "Выберите новый тариф и оплатите его на ресепшене. Администратор оформит его с сегодняшнего дня или после окончания текущего — как договоритесь.",
+  "membershipGuestSoon": "Гостевые визиты скоро будут доступны",
+  "membershipAutoRenew": "Автопродление",
+  "membershipAutoRenewHint": "Появится вместе с онлайн-оплатой",
+  "membershipAutoRenewSoon": "Автопродление скоро будет доступно",
+  "membershipIncludedFreeze": "Заморозка"
 }

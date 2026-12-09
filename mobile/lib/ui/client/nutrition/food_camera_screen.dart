@@ -10,7 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'food_photo.dart';
 
 /// Lists the device cameras (injectable: tests have none).
@@ -283,7 +283,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
               ColoredBox(
                 color: Colors.black.withValues(alpha: 0.35),
                 child: Center(
-                  child: GlassCard(
+                  child: AfCard(
                     radius: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     child: Row(
@@ -291,12 +291,12 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
                       children: [
                         const SizedBox.square(
                           dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2.2, color: Brand.clock),
+                          child: CircularProgressIndicator(strokeWidth: 2.2, color: AF.stand),
                         ),
                         const SizedBox(width: 12),
                         Text(
                           AppLocalizations.of(context).cameraProcessing,
-                          style: const TextStyle(color: Brand.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: AF.text, fontSize: 14, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -311,7 +311,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
 
   Widget _placeholder(AppLocalizations t) {
     if (_state == _CameraState.starting) {
-      return const Center(child: CircularProgressIndicator(color: Brand.clock));
+      return const Center(child: CircularProgressIndicator(color: AF.stand));
     }
     final (icon, title, body) = switch (_state) {
       _CameraState.noAccess => (Icons.no_photography_outlined, t.cameraNoAccessTitle, t.cameraNoAccessBody),
@@ -328,23 +328,23 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Center(
-                child: IconPlate(icon: icon, color: Colors.white.withValues(alpha: 0.08), iconColor: Brand.textSecondary, size: 64),
+                child: IconBadge(icon: icon, color: Colors.white.withValues(alpha: 0.08), iconColor: AF.textSecondary, size: 64),
               ),
               const SizedBox(height: 18),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               Text(
                 body,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Brand.textSecondary, fontSize: 15, height: 1.35),
+                style: TextStyle(color: AF.textSecondary, fontSize: 15, height: 1.35),
               ),
               const SizedBox(height: 24),
               if (_state == _CameraState.noAccess && Platform.isIOS) ...[
-                GradientPillButton(
+                PrimaryButton(
                   key: const Key('camera-settings'),
                   label: t.cameraOpenSettings,
                   icon: Icons.settings_outlined,
@@ -354,7 +354,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
                 const SizedBox(height: 10),
               ],
               if (_state == _CameraState.failed) ...[
-                GradientPillButton(
+                PrimaryButton(
                   key: const Key('camera-retry'),
                   label: t.retry,
                   icon: Icons.refresh_rounded,
@@ -363,7 +363,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
                 ),
                 const SizedBox(height: 10),
               ],
-              GlassPillButton(
+              SecondaryButton(
                 key: const Key('camera-gallery-fallback'),
                 label: t.fromGallery,
                 icon: Icons.photo_library_outlined,
@@ -390,7 +390,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
             children: [
               Row(
                 children: [
-                  GlassCircleButton(
+                  AfCircleButton(
                     key: const Key('camera-close'),
                     icon: Icons.close_rounded,
                     tooltip: t.close,
@@ -398,25 +398,25 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
                   ),
                   Expanded(
                     child: Center(
-                      child: GlassCard(
+                      child: AfCard(
                         radius: 22,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         child: Text(
                           widget.label ? t.cameraLabelTitle : t.cameraDishTitle,
-                          style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
                   ),
                   if (ready)
-                    GlassCircleButton(
+                    AfCircleButton(
                       key: const Key('camera-flash'),
                       icon: switch (_flash) {
                         FlashMode.off => Icons.flash_off_rounded,
                         FlashMode.auto => Icons.flash_auto_rounded,
                         _ => Icons.flash_on_rounded,
                       },
-                      iconColor: _flash == FlashMode.off ? Brand.textPrimary : Brand.trophy,
+                      iconColor: _flash == FlashMode.off ? AF.text : AF.yellow,
                       tooltip: switch (_flash) {
                         FlashMode.off => t.cameraFlashOff,
                         FlashMode.auto => t.cameraFlashAuto,
@@ -462,7 +462,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GlassCircleButton(
+              AfCircleButton(
                 key: const Key('camera-gallery'),
                 icon: Icons.photo_library_outlined,
                 size: 54,
@@ -475,7 +475,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
                 Semantics(
                   button: true,
                   label: t.cameraZoom(zoomLabel),
-                  child: GlassCard(
+                  child: AfCard(
                     key: const Key('camera-zoom'),
                     radius: 27,
                     padding: EdgeInsets.zero,
@@ -486,7 +486,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen> with WidgetsBinding
                         child: Text(
                           zoomLabel,
                           style: TextStyle(
-                            color: _zoom > 1.05 ? Brand.trophy : Brand.textPrimary,
+                            color: _zoom > 1.05 ? AF.yellow : AF.text,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -548,7 +548,7 @@ class _ShutterState extends State<_Shutter> {
               child: widget.busy
                   ? const Padding(
                       padding: EdgeInsets.all(20),
-                      child: CircularProgressIndicator(strokeWidth: 3, color: Brand.background),
+                      child: CircularProgressIndicator(strokeWidth: 3, color: AF.bg),
                     )
                   : const SizedBox.expand(),
             ),
@@ -624,7 +624,7 @@ class _FocusRing extends StatelessWidget {
         height: 72,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: Brand.trophy, width: 2),
+          border: Border.all(color: AF.yellow, width: 2),
         ),
       ),
     );

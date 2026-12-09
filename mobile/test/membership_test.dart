@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:fitness_formulasi/data/models.dart';
 import 'package:fitness_formulasi/ui/client/membership_screen.dart';
 import 'package:fitness_formulasi/ui/client/qr_pass_sheet.dart';
 import 'package:fitness_formulasi/ui/formatters.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -61,7 +63,7 @@ void main() {
       final requests = withRequests(b, plans);
       await pumpScreen(tester, screen, backend: b);
 
-      expect(find.text('Нет действующего абонемента'), findsOneWidget);
+      expect(find.text('ВЫБЕРИТЕ ТАРИФ'), findsOneWidget);
       expect(find.text('1 мес'), findsOneWidget);
       expect(find.text('3 мес'), findsOneWidget);
       expect(find.text('Безлимит'), findsWidgets);
@@ -79,7 +81,9 @@ void main() {
       expect(find.text('Пакет 8'), findsNothing);
       await tester.scrollUntilVisible(find.text('Оформить «Безлимит 3»'), 200);
       expect(find.text('Итого за 3 месяца'), findsOneWidget);
-      expect(find.text(sum('900 000')), findsNWidgets(2));
+      // The card shows the price per month, the total the price of the plan.
+      expect(find.text(sum('300 000')), findsOneWidget);
+      expect(find.text(sum('900 000')), findsOneWidget);
 
       expect(find.text('Оплата на ресепшене'), findsOneWidget);
       await tester.tap(find.text('Оформить «Безлимит 3»'));
@@ -122,6 +126,22 @@ void main() {
       expect(find.text('Полгода'), findsOneWidget);
     });
 
+    testWidgets('a longer plan cheaper per month than the monthly one shows the discount and the saving', (
+      tester,
+    ) async {
+      await pumpScreen(tester, screen, backend: backendWith(memberships: [], plans: plans));
+      // The badge of the longest term: 900 000 for three months instead of 3 × 350 000.
+      expect(find.text('−14%'), findsOneWidget);
+      expect(find.textContaining('Экономия'), findsNothing, reason: 'the monthly plan has nothing to save');
+
+      await tester.tap(find.text('3 мес'));
+      await tester.pumpAndSettle();
+      expect(find.text('−14%'), findsNWidgets(2)); // the term and the plan
+      expect(find.text(sum('350 000')), findsOneWidget, reason: 'the monthly price struck through');
+      await tester.scrollUntilVisible(find.byKey(const Key('checkout-plan')), 200);
+      expect(find.text('Экономия ${sum('150 000')}'), findsOneWidget);
+    });
+
     testWidgets('no plans on sale explains where to ask', (tester) async {
       await pumpScreen(
         tester,
@@ -133,21 +153,32 @@ void main() {
   });
 
   group('with a membership: management', () {
-    testWidgets('shows the pass, terms and empty history; guest visits are stage 2', (tester) async {
+    testWidgets('shows the pass, terms and empty history; guest visits and auto-renewal are stage 2', (
+      tester,
+    ) async {
       await pumpScreen(tester, screen, backend: backendWith(memberships: [FakeBackend.membership()]));
 
       expect(find.text('Gold 30'), findsOneWidget);
-      expect(find.text('Активен'), findsOneWidget);
-      expect(find.text('Осталось 12 дней'), findsOneWidget);
-      expect(find.text('из 30'), findsOneWidget);
+      expect(find.text('АКТИВЕН'), findsOneWidget);
+      expect(find.bySemanticsLabel('Осталось 12 дней'), findsOneWidget); // the ring of days left
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('из 30 дн.'), findsOneWidget);
       expect(find.text('03.11.2026'), findsOneWidget);
       expect(find.text('Aziz'), findsOneWidget);
       expect(find.text('Показать QR-пропуск'), findsOneWidget);
       expect(find.bySemanticsLabel('Гость, скоро'), findsOneWidget);
       expect(find.bySemanticsLabel('Заморозить, скоро'), findsNothing);
+      expect(find.text('Номер'), findsNothing, reason: 'the API has no membership number');
 
       await tester.scrollUntilVisible(find.text('Здесь появятся прошлые абонементы'), 200);
       expect(find.text('05.10.2026'), findsOneWidget); // start date in the terms
+      expect(find.text('Недоступна'), findsOneWidget); // a 30-day plan cannot be frozen
+      expect(find.text('Автопродление'), findsOneWidget);
+
+      // Debug builds show what is coming instead of doing nothing.
+      await tester.tap(find.bySemanticsLabel('Гость, скоро'));
+      await tester.pump();
+      expect(find.text('Гостевые визиты скоро будут доступны'), findsOneWidget);
     });
 
     testWidgets('a week or less left is shown as expiring; past memberships form the history', (tester) async {
@@ -155,7 +186,7 @@ void main() {
         ..['id'] = 'm0'
         ..['planName'] = 'Старый тариф';
       await pumpScreen(tester, screen, backend: backendWith(memberships: [FakeBackend.membership(daysLeft: 5), old]));
-      expect(find.text('Скоро истекает'), findsOneWidget);
+      expect(find.text('СКОРО ИСТЕКАЕТ'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Старый тариф'), 200);
       expect(find.text('Истёк'), findsOneWidget);
     });
@@ -181,13 +212,11 @@ void main() {
       await settle(tester);
     });
 
-    testWidgets('renew preselects the current plan; there is no plan change', (tester) async {
+    testWidgets('renew preselects the current plan and sends a renewal paid at the desk', (tester) async {
       final plans = [FakeBackend.plan('p1', 'Gold 30'), FakeBackend.plan('p2', 'Silver 30', price: 250000)];
       final b = backendWith(memberships: [FakeBackend.membership()], plans: plans);
       final requests = withRequests(b, plans);
       await pumpScreen(tester, screen, backend: b);
-      expect(find.byKey(const Key('action-change')), findsNothing);
-      expect(find.text('Сменить'), findsNothing);
 
       await tester.tap(find.byKey(const Key('action-renew')));
       await settle(tester);
@@ -205,6 +234,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('У вас уже есть заявка на абонемент'), findsOneWidget);
       expect(find.byKey(const Key('plan-request-sheet')), findsNothing);
+    });
+
+    testWidgets('change offers the other plans and sends a plan change paid at the desk', (tester) async {
+      final plans = [FakeBackend.plan('p1', 'Gold 30'), FakeBackend.plan('p2', 'Silver 30', price: 250000)];
+      final b = backendWith(memberships: [FakeBackend.membership()], plans: plans);
+      final requests = withRequests(b, plans);
+      await pumpScreen(tester, screen, backend: b);
+
+      await tester.tap(find.byKey(const Key('action-change')));
+      await settle(tester);
+      expect(find.text('Смена тарифа'), findsOneWidget);
+      expect(find.byKey(const Key('request-plan-p1')), findsNothing, reason: 'not the current plan');
+      expect(find.byKey(const Key('request-plan-p2')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('send-membership-request')));
+      await settle(tester);
+      expect(requests.single['kind'], 'Change');
+      expect(requests.single['plan']['id'], 'p2');
+      expect(find.text('Смена плана «Silver 30»'), findsOneWidget);
+    });
+
+    testWidgets('change without other plans on sale says so and sends nothing', (tester) async {
+      final plans = [FakeBackend.plan('p1', 'Gold 30')];
+      final b = backendWith(memberships: [FakeBackend.membership()], plans: plans);
+      final requests = withRequests(b, plans);
+      await pumpScreen(tester, screen, backend: b);
+
+      await tester.tap(find.byKey(const Key('action-change')));
+      await settle(tester);
+      expect(find.text('Других планов сейчас нет'), findsOneWidget);
+      expect(tester.widget<PrimaryButton>(find.byKey(const Key('send-membership-request'))).onPressed, isNull);
+      expect(requests, isEmpty);
     });
 
     testWidgets('a frozen membership shows the freeze, the moved end date and warns on the QR pass', (tester) async {
@@ -293,7 +353,7 @@ void main() {
       await pumpScreen(tester, screen, backend: backendWith(memberships: [frozen]));
       expect(find.textContaining('12 месяцев'), findsWidgets);
       expect(find.textContaining('13 месяцев'), findsNothing);
-      expect(find.text('из 395'), findsOneWidget, reason: 'days left still count the calendar up to the moved end');
+      expect(find.text('из 395 дн.'), findsOneWidget, reason: 'days left still count the calendar up to the moved end');
     });
 
     testWidgets('a renewal the club rejected shows the reason under the pass', (tester) async {
@@ -342,8 +402,38 @@ void main() {
         screen,
         backend: backendWith(memberships: [FakeBackend.membership(status: 'Upcoming')]),
       );
-      expect(find.text('Скоро начнётся'), findsOneWidget);
-      expect(find.text('Нет действующего абонемента'), findsNothing);
+      expect(find.text('СКОРО НАЧНЁТСЯ'), findsOneWidget);
+      expect(find.text('ВЫБЕРИТЕ ТАРИФ'), findsNothing);
+      expect(find.byKey(const Key('checkout-plan')), findsNothing);
+    });
+  });
+
+  group('discounts follow from the club prices only', () {
+    MembershipPlan plan(String id, {int days = 30, num price = 350000, int? visits}) =>
+        MembershipPlan.fromJson(FakeBackend.plan(id, id, days: days, price: price, visitLimit: visits));
+
+    test('against the shortest plan of the same type, per month', () {
+      final month = plan('m', price: 400000), year = plan('y', days: 365, price: 3600000);
+      expect(planListPrice(year, [month, year]), 4800000);
+      expect(planDiscountPercent(year, [month, year]), 25);
+      expect(planListPrice(month, [month, year]), isNull);
+    });
+
+    test('visit packs only against packs with as many visits a month', () {
+      final p8 = plan('8', visits: 8, price: 300000);
+      final p24 = plan('24', days: 90, visits: 24, price: 810000);
+      final p12 = plan('12', days: 90, visits: 12, price: 500000);
+      final unlimited = plan('u', price: 100000);
+      expect(planDiscountPercent(p24, [p8, p24, p12, unlimited]), 10);
+      expect(planListPrice(p12, [p8, p24, p12, unlimited]), isNull);
+    });
+
+    test('nothing when the base plan is ambiguous or the longer plan is not cheaper', () {
+      final day = plan('day', price: 250000), full = plan('full', price: 450000);
+      final quarter = plan('q', days: 90, price: 1200000);
+      expect(planListPrice(quarter, [day, full, quarter]), isNull, reason: 'two monthly plans of the same type');
+      expect(planListPrice(quarter, [full, quarter]), 1350000);
+      expect(planListPrice(plan('q2', days: 90, price: 1500000), [full]), isNull);
     });
   });
 

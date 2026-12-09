@@ -9,7 +9,7 @@ import 'package:fitness_formulasi/state/login_history.dart';
 import 'package:fitness_formulasi/state/session.dart';
 import 'package:fitness_formulasi/ui/auth/login_screen.dart';
 import 'package:fitness_formulasi/ui/auth/register_screen.dart';
-import 'package:fitness_formulasi/ui/widgets/glass.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -50,7 +50,7 @@ Future<FakeBackend> pumpLogin(WidgetTester tester, {Size size = const Size(1179,
 
 String fieldText(WidgetTester tester, Key key) => tester.widget<TextField>(find.byKey(key)).controller!.text;
 
-bool submitEnabled(WidgetTester tester) => tester.widget<GradientPillButton>(find.byKey(_submit)).onPressed != null;
+bool submitEnabled(WidgetTester tester) => tester.widget<PrimaryButton>(find.byKey(_submit)).onPressed != null;
 
 void main() {
   setUp(() {
@@ -58,14 +58,14 @@ void main() {
     LoginHistory.biometricsAvailable = () async => false;
   });
 
-  testWidgets('first visit: logo, club caption, +998 field; no Face ID; sign in is off until both fields are filled', (
+  testWidgets('first visit: logo, title, +998 field; no Face ID; sign in is off until both fields are filled', (
     tester,
   ) async {
     await pumpLogin(tester);
 
     expect(find.byType(Image), findsOneWidget);
-    expect(find.text('Клубное приложение'), findsOneWidget);
     expect(find.text('С возвращением'), findsOneWidget);
+    expect(find.text('Войдите по номеру телефона'), findsOneWidget);
     expect(find.text('+998'), findsOneWidget);
     expect(find.text('Нет аккаунта?'), findsOneWidget);
     expect(find.byKey(const Key('face-id')), findsNothing, reason: 'nobody has signed in on this device yet');
@@ -85,9 +85,9 @@ void main() {
     await pumpLogin(tester);
     await tester.tap(find.byKey(_phone));
     await tester.pump();
-    EditableTextState field() =>
-        tester.state<EditableTextState>(find.descendant(of: find.byKey(_phone), matching: find.byType(EditableText)));
-    final editable = field();
+    final editable = tester.state<EditableTextState>(
+      find.descendant(of: find.byKey(_phone), matching: find.byType(EditableText)),
+    );
     expect(editable.widget.focusNode.hasFocus, isTrue);
 
     // Android reports the keyboard height in steps while it slides in; the layout changes with it.
@@ -97,15 +97,26 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(identical(field(), editable), isTrue, reason: 'the field must not be rebuilt from scratch');
-    expect(field().widget.focusNode.hasFocus, isTrue);
+    final after = tester.state<EditableTextState>(
+      find.descendant(of: find.byKey(_phone), matching: find.byType(EditableText)),
+    );
+    expect(identical(after, editable), isTrue, reason: 'the field must not be rebuilt from scratch');
+    expect(after.widget.focusNode.hasFocus, isTrue);
+    expect(find.byType(Image), findsNothing, reason: 'the logo gives way to the form');
     expect(find.byKey(_phone).hitTestable(), findsOneWidget);
+
     await tester.enterText(find.byKey(_phone), '90 123 45 67');
     expect(fieldText(tester, _phone), '90 123 45 67');
 
     tester.view.resetViewInsets();
     await tester.pumpAndSettle();
-    expect(identical(field(), editable), isTrue);
+    expect(
+      identical(
+        tester.state<EditableTextState>(find.descendant(of: find.byKey(_phone), matching: find.byType(EditableText))),
+        editable,
+      ),
+      isTrue,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -152,9 +163,13 @@ void main() {
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    final shaking = tester.getTopLeft(find.text('С возвращением')).dx;
+    final shaking = tester.getTopLeft(find.byKey(const Key('login-fields'))).dx;
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.text('С возвращением')).dx, isNot(shaking), reason: 'the form shakes and settles');
+    expect(
+      tester.getTopLeft(find.byKey(const Key('login-fields'))).dx,
+      isNot(shaking),
+      reason: 'the fields shake and settle',
+    );
     expect(find.text('Неверный номер или пароль'), findsOneWidget);
 
     await tester.enterText(find.byKey(_password), 'Secret12');
@@ -228,6 +243,30 @@ void main() {
     await tester.tapOnText(find.textRange.ofSubstring('Политикой конфиденциальности'));
     await tester.pumpAndSettle();
     expect(urls, [AppConfig.privacyPolicyUrl]);
+  });
+
+  testWidgets('registration: +998 mask and validation under the fields; «Войти» returns to sign-in', (tester) async {
+    await pumpLogin(tester);
+    await tester.tap(find.byKey(const Key('open-register')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('register-phone')), '+998 90 123 45 67');
+    await tester.pump();
+    final phoneField = find.descendant(of: find.byKey(const Key('register-phone')), matching: find.byType(TextField));
+    expect(tester.widget<TextField>(phoneField).controller!.text, '90 123 45 67');
+    await tester.enterText(find.byKey(const Key('register-phone')), '90 12');
+    await tester.ensureVisible(find.byKey(const Key('register-submit')));
+    await tester.tap(find.byKey(const Key('register-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Введите номер в формате +998 90 123 45 67'), findsOneWidget);
+    expect(find.text('Обязательное поле'), findsNWidgets(2), reason: 'first and last name');
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.byKey(const Key('register-sign-in')));
+    await tester.tap(find.byKey(const Key('register-sign-in')));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterScreen), findsNothing);
+    expect(find.byKey(const Key('login-submit')), findsOneWidget);
   });
 
   testWidgets('password eye toggles visibility', (tester) async {

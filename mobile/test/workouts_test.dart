@@ -1,11 +1,14 @@
 import 'dart:convert';
 
+import 'package:fitness_formulasi/core/config.dart';
 import 'package:fitness_formulasi/ui/client/trainers_screen.dart';
 import 'package:fitness_formulasi/ui/client/workouts_screen.dart';
 import 'package:fitness_formulasi/ui/formatters.dart';
 import 'package:fitness_formulasi/ui/trainer/trainer_requests_screen.dart';
 import 'package:fitness_formulasi/ui/trainer/trainer_schedule_screen.dart';
+import 'package:fitness_formulasi/ui/theme.dart';
 import 'package:fitness_formulasi/ui/trainer/trainer_shell.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -72,11 +75,15 @@ void main() {
       );
       // Clients cannot reschedule or cancel yet: both actions are marked «скоро».
       expect(find.descendant(of: next, matching: find.text('скоро')), findsNWidgets(2));
-      expect(find.byType(WorkoutRow), findsNWidgets(4)); // one more upcoming + three in history
+      // The other upcoming session is a row of the inset list under the card.
+      expect(find.descendant(of: find.byType(InsetList), matching: find.byType(WorkoutRow)), findsOneWidget);
       expect(find.byKey(const Key('membership-warning')), findsNothing);
 
       await tester.ensureVisible(find.text('История'));
       await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      // Three history rows, each led by its status.
       expect(find.textContaining('Проведена'), findsOneWidget);
       expect(find.textContaining('Прошла'), findsOneWidget);
       expect(find.textContaining('Отменена'), findsOneWidget);
@@ -109,6 +116,67 @@ void main() {
       await tester.tap(find.byKey(dayKey(now.add(const Duration(days: 2)))));
       await settle(tester);
       expect(find.descendant(of: count, matching: find.text('2')), findsOneWidget);
+    });
+
+    testWidgets('the week strip marks today, names the selected day and «Все» resets the filter', (tester) async {
+      final later = now.add(const Duration(days: 3));
+      final b = backendWith(
+        upcoming: [
+          session('s1', now.add(const Duration(days: 1)), notes: 'Ноги'),
+          session('s5', later, notes: 'Спина'),
+        ],
+      );
+      await pumpScreen(tester, const Scaffold(body: WorkoutsScreen()), backend: b);
+      final count = find.byKey(const Key('upcoming-count'));
+      // Nothing selected: today is highlighted, the list shows every upcoming session.
+      Color? fill(DateTime instant) {
+        final cell = find.descendant(of: find.byKey(dayKey(instant)), matching: find.byType(AnimatedContainer));
+        return (tester.widget<AnimatedContainer>(cell).decoration as BoxDecoration?)?.color;
+      }
+
+      expect(fill(now), AF.exercise);
+      expect(fill(later), isNot(AF.exercise));
+      expect(find.text('Предстоящие'), findsOneWidget);
+      expect(find.byKey(const Key('upcoming-show-all')), findsNothing);
+
+      await tester.tap(find.byKey(dayKey(later)));
+      await settle(tester);
+      // The selected day takes the highlight and names the list; only its session is left.
+      expect(fill(later), AF.exercise);
+      expect(fill(now), isNot(AF.exercise));
+      expect(find.text('Предстоящие'), findsNothing);
+      expect(find.descendant(of: count, matching: find.text('1')), findsOneWidget);
+      expect(find.byType(WorkoutRow), findsNothing);
+      expect(find.descendant(of: find.byKey(const Key('next-session')), matching: find.text('Спина')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('upcoming-show-all')));
+      await settle(tester);
+      expect(find.text('Предстоящие'), findsOneWidget);
+      expect(find.descendant(of: count, matching: find.text('2')), findsOneWidget);
+      expect(fill(now), AF.exercise);
+    });
+
+    testWidgets('the chat button opens the own trainer\'s Telegram, also in a store build', (tester) async {
+      AppConfig.showUpcomingOverride = false;
+      addTearDown(() => AppConfig.showUpcomingOverride = null);
+      final b = backendWith(upcoming: [session('s1', now.add(const Duration(days: 1)))]);
+      b.routes['/api/me/profile'] = (_) => {
+        ...profileJson(),
+        'assignedTrainer': {...trainerJson(), 'telegram': 'dilshod_fit'},
+      };
+      final urls = captureLaunchedUrls(tester);
+      await pumpScreen(tester, const Scaffold(body: WorkoutsScreen()), backend: b);
+
+      // The subtitle names the trainer with their specialization from the profile.
+      expect(
+        find.descendant(of: find.byKey(const Key('next-session')), matching: find.text('Dilshod Rashidov · Силовые')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('trainer-chat')));
+      await settle(tester);
+      expect(urls, ['https://t.me/dilshod_fit']);
+      // Store build: reschedule / cancel have no API for clients, so they are not shown at all.
+      expect(find.byKey(const Key('next-session-cancel')), findsNothing);
     });
 
     testWidgets('swiping the week strip shows the next week and back', (tester) async {
@@ -151,7 +219,7 @@ void main() {
       await pumpScreen(
         tester,
         Scaffold(body: WorkoutsScreen(onNavigate: (_) {})),
-        backend: backendWith(),
+        backend: backendWith(upcoming: [session('s1', now.add(const Duration(days: 1)))]),
       );
 
       await tapVisible(tester, find.byKey(const Key('book-workout')));
@@ -239,8 +307,8 @@ void main() {
 
       expect(find.text('Предстоящие'), findsOneWidget);
       expect(find.text('Прошедшие за 7 дней'), findsOneWidget);
-      expect(find.text('Клиент: Aziz Karimov'), findsOneWidget);
-      expect(find.text('Клиент: Bobur Karimov'), findsOneWidget);
+      expect(find.text('Aziz Karimov'), findsOneWidget);
+      expect(find.text('Bobur Karimov'), findsOneWidget);
       expect(find.text('Нажмите, чтобы отметить результат'), findsOneWidget);
     });
 
@@ -265,7 +333,7 @@ void main() {
       await pumpScreen(tester, const TrainerScheduleScreen(), role: 'Trainer', backend: b);
       expect(find.textContaining('Прошла'), findsOneWidget);
 
-      await tester.tap(find.text('Клиент: Bobur Karimov'));
+      await tester.tap(find.text('Bobur Karimov'));
       await settle(tester);
       expect(find.byKey(const Key('session-complete')), findsOneWidget);
       expect(find.byKey(const Key('session-cancel')), findsOneWidget);
@@ -279,7 +347,7 @@ void main() {
       expect(find.text('Нажмите, чтобы отметить результат'), findsNothing);
 
       // A marked session is final: tapping it opens no actions.
-      await tester.tap(find.text('Клиент: Bobur Karimov'));
+      await tester.tap(find.text('Bobur Karimov'));
       await settle(tester);
       expect(find.byKey(const Key('session-cancel')), findsNothing);
     });
@@ -288,7 +356,7 @@ void main() {
       final b = scheduleBackend([session('u1', now.add(const Duration(days: 1)))]);
       await pumpScreen(tester, const TrainerScheduleScreen(), role: 'Trainer', backend: b);
 
-      await tester.tap(find.text('Клиент: Aziz Karimov'));
+      await tester.tap(find.text('Aziz Karimov'));
       await settle(tester);
       expect(find.byKey(const Key('session-complete')), findsNothing);
       await tester.tap(find.byKey(const Key('session-cancel')));
@@ -298,7 +366,7 @@ void main() {
       await settle(tester);
       expect(b.calls['/api/trainer/sessions/u1/cancel'], isNull);
 
-      await tester.tap(find.text('Клиент: Aziz Karimov'));
+      await tester.tap(find.text('Aziz Karimov'));
       await settle(tester);
       await tester.tap(find.byKey(const Key('session-cancel')));
       await settle(tester);
@@ -325,14 +393,14 @@ void main() {
       b.routes['/api/trainer/sessions/p2/complete'] = (_) => problem(404, 'not_found');
       await pumpScreen(tester, const TrainerScheduleScreen(), role: 'Trainer', backend: b);
 
-      await tester.tap(find.text('Клиент: Bobur Karimov'));
+      await tester.tap(find.text('Bobur Karimov'));
       await settle(tester);
       await tester.tap(find.byKey(const Key('session-complete')));
       await settle(tester);
       expect(find.text('Тренировка уже отмечена или отменена'), findsOneWidget);
       expect(b.calls['/api/trainer/sessions'], 2);
 
-      await tester.tap(find.text('Клиент: Kamola Karimov'));
+      await tester.tap(find.text('Kamola Karimov'));
       await settle(tester);
       await tester.tap(find.byKey(const Key('session-complete')));
       await settle(tester);
@@ -378,7 +446,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('client-membership-warning')), findsOneWidget);
       // Warning only: creating is still allowed (business rule to be agreed).
-      final create = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Создать'));
+      final create = tester.widget<PrimaryButton>(find.widgetWithText(PrimaryButton, 'Создать'));
       expect(create.onPressed, isNotNull);
     });
 
@@ -386,9 +454,8 @@ void main() {
       tester,
     ) async {
       final b = FakeBackend();
-      b.routes['/api/trainer/sessions'] = (req) => req.method == 'POST'
-          ? http.Response('{"code":"start_too_far","title":"x"}', 400)
-          : <Object>[];
+      b.routes['/api/trainer/sessions'] = (req) =>
+          req.method == 'POST' ? http.Response('{"code":"start_too_far","title":"x"}', 400) : <Object>[];
       b.routes['/api/trainer/clients'] = (_) => paged([
         {
           'id': 'c1',
@@ -419,7 +486,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Aziz Karimov').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Создать'));
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Создать'));
       await settle(tester);
       expect(find.text('Тренировку можно назначить не дальше чем на 30 дней вперёд'), findsOneWidget);
     });
@@ -499,7 +566,7 @@ void main() {
 
       await tester.tap(find.text('Заявки'));
       await settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Принять'));
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Принять'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Подтвердить'));
       await settle(tester);
@@ -578,7 +645,7 @@ void main() {
     await pumpScreen(tester, const TrainerRequestsScreen(), role: 'Trainer', backend: b);
 
     // Cancel: nothing is sent; step through the closing animation frame by frame.
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Отклонить').first.hitTestable());
+    await tester.tap(find.widgetWithText(SecondaryButton, 'Отклонить').first.hitTestable());
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'черновик');
     await tester.tap(find.text('Отмена'));
@@ -589,7 +656,7 @@ void main() {
     expect(b.calls['/api/trainer/requests/r1/reject'], isNull);
 
     // Confirm with a comment.
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Отклонить').first.hitTestable());
+    await tester.tap(find.widgetWithText(SecondaryButton, 'Отклонить').first.hitTestable());
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '  Нет свободных мест  ');
     await tester.tap(find.text('Подтвердить'));

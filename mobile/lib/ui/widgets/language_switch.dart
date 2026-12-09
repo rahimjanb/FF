@@ -4,37 +4,16 @@ import 'package:provider/provider.dart';
 
 import '../../state/locale_controller.dart';
 import '../theme.dart';
-import 'glass.dart';
 
 const _languageNames = {'ru': 'Русский', 'uz': 'O‘zbekcha'};
 
+/// RU / UZ switch: an [AF.card] capsule 32 high, the selected language on [AF.card2]. Switching changes the app
+/// language at once. Each segment keeps a 44 high touch target.
 class LanguageSwitch extends StatelessWidget {
   const LanguageSwitch({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final controller = context.watch<LocaleController>();
-    return SegmentedButton<String>(
-      showSelectedIcon: false,
-      segments: [
-        for (final l in LocaleController.supported)
-          ButtonSegment(
-            value: l.languageCode,
-            label: Text(l.languageCode.toUpperCase()),
-            tooltip: _languageNames[l.languageCode],
-          ),
-      ],
-      selected: {controller.locale.languageCode},
-      onSelectionChanged: (s) => controller.set(Locale(s.first)),
-    );
-  }
-}
-
-/// RU / UZ glass capsule (40 high) with a gradient thumb under the selected language. Each segment is 52×48 to tap.
-class GlassLanguageSwitch extends StatelessWidget {
-  const GlassLanguageSwitch({super.key});
-
-  static const _segment = 52.0;
+  static const _segment = 40.0;
+  static const _height = 32.0;
 
   @override
   Widget build(BuildContext context) {
@@ -42,45 +21,54 @@ class GlassLanguageSwitch extends StatelessWidget {
     final codes = [for (final l in LocaleController.supported) l.languageCode];
     final index = codes.indexOf(controller.locale.languageCode);
     return SizedBox(
-      width: _segment * codes.length + 8,
-      height: 48,
+      width: _segment * codes.length + 6,
+      height: 44,
       child: Stack(
+        alignment: Alignment.center,
         children: [
-          Positioned.fill(
-            top: 4,
-            bottom: 4,
-            child: GlassCard(
-              radius: 20,
-              padding: const EdgeInsets.all(4),
-              child: Stack(
-                children: [
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 260),
-                    curve: Curves.easeOutCubic,
-                    left: _segment * index,
-                    top: 0,
-                    bottom: 0,
-                    width: _segment,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: Brand.buttonGradient,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Brand.accent.withValues(alpha: 0.35),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                    ),
+          Container(
+            height: _height,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(color: AF.card, borderRadius: BorderRadius.circular(_height / 2)),
+            child: Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  left: _segment * index,
+                  top: 0,
+                  bottom: 0,
+                  width: _segment,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: AF.card2, borderRadius: BorderRadius.circular(_height / 2)),
                   ),
-                ],
-              ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < codes.length; i++)
+                      SizedBox(
+                        width: _segment,
+                        child: Center(
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 200),
+                            style: TextStyle(
+                              color: i == index ? AF.text : AF.textSecondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            child: Text(codes[i].toUpperCase()),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
+          // Touch targets: the full 44 high strip over each segment.
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Row(
               children: [
                 for (var i = 0; i < codes.length; i++)
@@ -96,21 +84,7 @@ class GlassLanguageSwitch extends StatelessWidget {
                         HapticFeedback.selectionClick();
                         controller.set(Locale(codes[i]));
                       },
-                      child: SizedBox(
-                        width: _segment,
-                        height: 48,
-                        child: Center(
-                          child: AnimatedDefaultTextStyle(
-                            duration: const Duration(milliseconds: 200),
-                            style: TextStyle(
-                              color: i == index ? Colors.white : Brand.textSecondary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            child: Text(codes[i].toUpperCase()),
-                          ),
-                        ),
-                      ),
+                      child: const SizedBox(width: _segment, height: 44),
                     ),
                   ),
               ],

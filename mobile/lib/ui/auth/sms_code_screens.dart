@@ -13,7 +13,7 @@ import '../../state/session.dart';
 import '../formatters.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 import 'login_screen.dart' show UzPhoneFormatter;
 
 /// Errors of a code check: the screen that asked for the code shows them, not the next one.
@@ -25,20 +25,14 @@ String smsErrorText(AppLocalizations t, Object e) =>
 
 String _language(BuildContext context) => Localizations.localeOf(context).languageCode;
 
-final _spots = [
-  GlassSpot(right: -70, top: 40, size: const Size(300, 280), color: Brand.accent.withValues(alpha: 0.42)),
-  GlassSpot(left: -150, top: 260, size: const Size(320, 320), color: Brand.glowBlue.withValues(alpha: 0.55)),
-];
-
-/// Glass page with a back button, a title, a subtitle and [children] below them.
+/// Page in the app's style with a back button, a title, a subtitle and [children] below them.
 class _SmsPage extends StatelessWidget {
   const _SmsPage({required this.title, required this.subtitle, required this.children});
   final String title, subtitle;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => GlassBackground(
-    spots: _spots,
+  Widget build(BuildContext context) => AfBackground(
     child: Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(backgroundColor: Colors.transparent),
@@ -48,7 +42,7 @@ class _SmsPage extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, 24),
+            padding: const EdgeInsets.fromLTRB(AF.side, 8, AF.side, 24),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
@@ -58,14 +52,14 @@ class _SmsPage extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        color: Brand.textPrimary,
+                        color: AF.text,
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.6,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(subtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 15, height: 1.35)),
+                    Text(subtitle, style: TextStyle(color: AF.textSecondary, fontSize: 15, height: 1.35)),
                     const SizedBox(height: 22),
                     ...children,
                   ],
@@ -101,9 +95,9 @@ class _Field extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: invalid
-                  ? Brand.red
+                  ? AF.danger
                   : focused
-                  ? Brand.accent.withValues(alpha: 0.6)
+                  ? AF.exercise.withValues(alpha: 0.6)
                   : Colors.white.withValues(alpha: 0.12),
             ),
           ),
@@ -119,7 +113,7 @@ class _Field extends StatelessWidget {
                   child: Text(
                     error!,
                     key: const Key('sms-error'),
-                    style: const TextStyle(color: Brand.redText, fontSize: 13),
+                    style: const TextStyle(color: AF.danger, fontSize: 13),
                   ),
                 ),
         ),
@@ -130,7 +124,7 @@ class _Field extends StatelessWidget {
 
 InputDecoration _bare(String hint) => InputDecoration(
   hintText: hint,
-  hintStyle: TextStyle(color: Brand.textTertiary, fontSize: 16, letterSpacing: 0),
+  hintStyle: TextStyle(color: AF.textTertiary, fontSize: 16, letterSpacing: 0),
   isCollapsed: true,
   filled: false,
   counterText: '',
@@ -274,7 +268,7 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
     final t = AppLocalizations.of(context);
     final telegram = _sent.channel == CodeChannel.telegram;
     final other = _sent.channel.other(widget.channels);
-    final linkStyle = TextButton.styleFrom(foregroundColor: Brand.accent, minimumSize: const Size(44, 44));
+    final linkStyle = TextButton.styleFrom(foregroundColor: AF.exercise, minimumSize: const Size(44, 44));
     return _SmsPage(
       title: widget.title ?? (telegram ? t.codeTitleTelegram : t.smsCodeTitle),
       subtitle: telegram ? t.codeSentToTelegram(Fmt.phone(widget.phone)) : t.smsCodeSentTo(Fmt.phone(widget.phone)),
@@ -296,13 +290,8 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(widget.codeLength),
               ],
-              cursorColor: Brand.accent,
-              style: const TextStyle(
-                color: Brand.textPrimary,
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 10,
-              ),
+              cursorColor: AF.exercise,
+              style: const TextStyle(color: AF.text, fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: 10),
               decoration: _bare(t.smsCodeHint),
               onChanged: (_) {
                 setState(() => _error = null);
@@ -313,7 +302,7 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('otp-submit'),
           label: t.smsCodeConfirm,
           height: 56,
@@ -329,7 +318,7 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
                   child: Text(
                     t.smsCodeResendIn(_clock(_remaining)),
                     key: const Key('otp-resend-timer'),
-                    style: TextStyle(color: Brand.textTertiary, fontSize: 14),
+                    style: TextStyle(color: AF.textTertiary, fontSize: 14),
                   ),
                 )
               : Column(
@@ -340,7 +329,7 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
                       style: linkStyle,
                       child: Text(
                         t.smsCodeResend,
-                        style: const TextStyle(color: Brand.accent, fontSize: 15, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: AF.exercise, fontSize: 15, fontWeight: FontWeight.w600),
                       ),
                     ),
                     if (other != null)
@@ -351,7 +340,7 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
                         icon: Icon(other == CodeChannel.telegram ? Icons.send_rounded : Icons.sms_outlined, size: 18),
                         label: Text(
                           other == CodeChannel.telegram ? t.codeGetInTelegram : t.codeGetBySms,
-                          style: const TextStyle(color: Brand.accent, fontSize: 15, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: AF.exercise, fontSize: 15, fontWeight: FontWeight.w600),
                         ),
                       ),
                   ],
@@ -364,7 +353,7 @@ class _OtpCodeScreenState extends State<OtpCodeScreen> {
               t.codeTelegramFallbackHint,
               key: const Key('otp-telegram-fallback'),
               textAlign: TextAlign.center,
-              style: TextStyle(color: Brand.textTertiary, fontSize: 13, height: 1.35),
+              style: TextStyle(color: AF.textTertiary, fontSize: 13, height: 1.35),
             ),
           ),
       ],
@@ -451,11 +440,11 @@ class _SmsPhoneScreenState extends State<SmsPhoneScreen> {
           error: _error,
           child: Row(
             children: [
-              Icon(Icons.phone_iphone_outlined, color: Brand.textSecondary, size: 22),
+              Icon(Icons.phone_iphone_outlined, color: AF.textSecondary, size: 22),
               const SizedBox(width: 12),
               const Text(
                 '+998',
-                style: TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 12),
               Container(width: 1, height: 22, color: Colors.white.withValues(alpha: 0.16)),
@@ -469,8 +458,8 @@ class _SmsPhoneScreenState extends State<SmsPhoneScreen> {
                   keyboardType: TextInputType.phone,
                   inputFormatters: [UzPhoneFormatter()],
                   autofillHints: const [AutofillHints.telephoneNumber],
-                  cursorColor: Brand.accent,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 16),
+                  cursorColor: AF.exercise,
+                  style: const TextStyle(color: AF.text, fontSize: 16),
                   decoration: _bare(t.phoneNumberHint),
                   onChanged: (_) => setState(() => _error = null),
                   onSubmitted: (_) => _submit(),
@@ -480,7 +469,7 @@ class _SmsPhoneScreenState extends State<SmsPhoneScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('sms-get-code'),
           // One way to get the code: the plain «Get code» for SMS, as before.
           label: switch ((_channels.first, _channels.length)) {
@@ -496,7 +485,7 @@ class _SmsPhoneScreenState extends State<SmsPhoneScreen> {
         ),
         for (final channel in _channels.skip(1)) ...[
           const SizedBox(height: 12),
-          GlassPillButton(
+          SecondaryButton(
             key: Key('sms-get-code-${channel.api.toLowerCase()}'),
             label: channel == CodeChannel.telegram ? t.codeGetInTelegram : t.codeGetBySms,
             icon: channel == CodeChannel.telegram ? Icons.send_rounded : Icons.sms_outlined,
@@ -578,7 +567,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
           error: error,
           child: Row(
             children: [
-              Icon(Icons.lock_outline_rounded, color: Brand.textSecondary, size: 22),
+              Icon(Icons.lock_outline_rounded, color: AF.textSecondary, size: 22),
               const SizedBox(width: 12),
               Expanded(
                 child: TextField(
@@ -589,8 +578,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                   autocorrect: false,
                   enableSuggestions: false,
                   autofillHints: const [AutofillHints.newPassword],
-                  cursorColor: Brand.accent,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 16),
+                  cursorColor: AF.exercise,
+                  style: const TextStyle(color: AF.text, fontSize: 16),
                   decoration: _bare(hint),
                   onChanged: (_) => setState(() => _passwordError = _confirmError = _error = null),
                   onSubmitted: (_) => onDone(),
@@ -617,11 +606,11 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () => setState(() => _obscure = !_obscure),
-            style: TextButton.styleFrom(foregroundColor: Brand.accent, minimumSize: const Size(44, 44)),
-            child: Text(_obscure ? t.showPassword : t.hidePassword, style: const TextStyle(color: Brand.accent)),
+            style: TextButton.styleFrom(foregroundColor: AF.exercise, minimumSize: const Size(44, 44)),
+            child: Text(_obscure ? t.showPassword : t.hidePassword, style: const TextStyle(color: AF.exercise)),
           ),
         ),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('new-password-submit'),
           label: t.save,
           height: 56,
@@ -860,10 +849,10 @@ class _PhoneConfirmGateScreenState extends State<PhoneConfirmGateScreen> {
             child: Text(
               _error!,
               key: const Key('phone-gate-error'),
-              style: const TextStyle(color: Brand.redText, fontSize: 14),
+              style: const TextStyle(color: AF.danger, fontSize: 14),
             ),
           ),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('phone-gate-send'),
           label: t.phoneGateSend,
           height: 54,
@@ -871,7 +860,7 @@ class _PhoneConfirmGateScreenState extends State<PhoneConfirmGateScreen> {
           onPressed: _busy ? null : () => _run(() => confirmOwnPhone(context, phone, options: _options)),
         ),
         const SizedBox(height: 12),
-        GlassPillButton(
+        SecondaryButton(
           key: const Key('phone-gate-change'),
           label: t.phoneGateWrongNumber,
           icon: Icons.edit_outlined,
@@ -882,7 +871,7 @@ class _PhoneConfirmGateScreenState extends State<PhoneConfirmGateScreen> {
         TextButton(
           key: const Key('phone-gate-logout'),
           onPressed: _busy ? null : session.logout,
-          child: Text(t.logout, style: TextStyle(color: Brand.textSecondary)),
+          child: Text(t.logout, style: TextStyle(color: AF.textSecondary)),
         ),
       ],
     );

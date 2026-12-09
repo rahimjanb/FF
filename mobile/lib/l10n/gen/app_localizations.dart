@@ -212,12 +212,6 @@ abstract class AppLocalizations {
   /// **'Нет аккаунта? Зарегистрируйтесь'**
   String get noAccount;
 
-  /// No description provided for @haveAccount.
-  ///
-  /// In ru, this message translates to:
-  /// **'Уже есть аккаунт? Войти'**
-  String get haveAccount;
-
   /// No description provided for @smsNotice.
   ///
   /// In ru, this message translates to:
@@ -407,7 +401,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabHome.
   ///
   /// In ru, this message translates to:
-  /// **'Главная'**
+  /// **'Сводка'**
   String get tabHome;
 
   /// No description provided for @tabMembership.
@@ -451,24 +445,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Расписание'**
   String get tabSchedule;
-
-  /// No description provided for @greetingMorning.
-  ///
-  /// In ru, this message translates to:
-  /// **'Доброе утро, {name}'**
-  String greetingMorning(String name);
-
-  /// No description provided for @greetingDay.
-  ///
-  /// In ru, this message translates to:
-  /// **'Добрый день, {name}'**
-  String greetingDay(String name);
-
-  /// No description provided for @greetingEvening.
-  ///
-  /// In ru, this message translates to:
-  /// **'Добрый вечер, {name}'**
-  String greetingEvening(String name);
 
   /// No description provided for @membership.
   ///
@@ -584,12 +560,6 @@ abstract class AppLocalizations {
   /// **'Срок действия'**
   String get period;
 
-  /// No description provided for @type.
-  ///
-  /// In ru, this message translates to:
-  /// **'Тип'**
-  String get type;
-
   /// No description provided for @nextWorkout.
   ///
   /// In ru, this message translates to:
@@ -632,12 +602,6 @@ abstract class AppLocalizations {
   /// **'Посещения'**
   String get visits;
 
-  /// No description provided for @visitsThisMonth.
-  ///
-  /// In ru, this message translates to:
-  /// **'В этом месяце'**
-  String get visitsThisMonth;
-
   /// No description provided for @visitsTotal.
   ///
   /// In ru, this message translates to:
@@ -655,12 +619,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Заявка тренеру {name} на рассмотрении'**
   String pendingRequestTo(String name);
-
-  /// No description provided for @trainersTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Тренеры клуба'**
-  String get trainersTitle;
 
   /// No description provided for @noTrainers.
   ///
@@ -781,18 +739,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{count} мин'**
   String minutes(int count);
-
-  /// No description provided for @withTrainer.
-  ///
-  /// In ru, this message translates to:
-  /// **'Тренер: {name}'**
-  String withTrainer(String name);
-
-  /// No description provided for @withClient.
-  ///
-  /// In ru, this message translates to:
-  /// **'Клиент: {name}'**
-  String withClient(String name);
 
   /// No description provided for @sessionScheduled.
   ///
@@ -1250,12 +1196,6 @@ abstract class AppLocalizations {
   /// **'С тренером {name}'**
   String withTrainerShort(String name);
 
-  /// No description provided for @membershipPlansSubtitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Выберите подходящий тариф'**
-  String get membershipPlansSubtitle;
-
   /// No description provided for @membershipManageSubtitle.
   ///
   /// In ru, this message translates to:
@@ -1382,12 +1322,6 @@ abstract class AppLocalizations {
   /// **'Скоро истекает'**
   String get statusExpiring;
 
-  /// No description provided for @ofTotal.
-  ///
-  /// In ru, this message translates to:
-  /// **'из {total}'**
-  String ofTotal(int total);
-
   /// No description provided for @validTillLabel.
   ///
   /// In ru, this message translates to:
@@ -1399,12 +1333,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Владелец'**
   String get ownerLabel;
-
-  /// No description provided for @numberLabel.
-  ///
-  /// In ru, this message translates to:
-  /// **'Номер'**
-  String get numberLabel;
 
   /// No description provided for @showQrPass.
   ///
@@ -1435,12 +1363,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сменить'**
   String get actionChangePlan;
-
-  /// No description provided for @includedTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Включено в абонемент'**
-  String get includedTitle;
 
   /// No description provided for @startLabel.
   ///
@@ -1490,12 +1412,6 @@ abstract class AppLocalizations {
   /// **'/ мес'**
   String get perMonth;
 
-  /// No description provided for @editProfile.
-  ///
-  /// In ru, this message translates to:
-  /// **'Редактировать профиль'**
-  String get editProfile;
-
   /// No description provided for @phoneStatusConfirmed.
   ///
   /// In ru, this message translates to:
@@ -1531,12 +1447,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{filled} из {total} заполнено'**
   String filledOf(int filled, int total);
-
-  /// No description provided for @addEmail.
-  ///
-  /// In ru, this message translates to:
-  /// **'Добавить email'**
-  String get addEmail;
 
   /// No description provided for @settings.
   ///
@@ -1592,12 +1502,6 @@ abstract class AppLocalizations {
   /// **'Русский'**
   String get languageName;
 
-  /// No description provided for @workoutsSubtitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Расписание и история занятий'**
-  String get workoutsSubtitle;
-
   /// No description provided for @openCalendar.
   ///
   /// In ru, this message translates to:
@@ -1615,12 +1519,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нет действующего абонемента'**
   String get noActiveMembership;
-
-  /// No description provided for @renewAtReception.
-  ///
-  /// In ru, this message translates to:
-  /// **'Продлите на ресепшене'**
-  String get renewAtReception;
 
   /// No description provided for @getMembership.
   ///
@@ -1687,18 +1585,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'В этот день тренировок нет'**
   String get noWorkoutsOnDay;
-
-  /// No description provided for @trainersCount.
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, one{{count} тренер} few{{count} тренера} many{{count} тренеров} other{{count} тренера}} · выберите своего'**
-  String trainersCount(int count);
-
-  /// No description provided for @searchTrainersHint.
-  ///
-  /// In ru, this message translates to:
-  /// **'Поиск по имени или направлению'**
-  String get searchTrainersHint;
 
   /// No description provided for @clearSearch.
   ///
@@ -1795,12 +1681,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тренер получит заявку и подтвердит её'**
   String get requestExplain;
-
-  /// No description provided for @clubApp.
-  ///
-  /// In ru, this message translates to:
-  /// **'Клубное приложение'**
-  String get clubApp;
 
   /// No description provided for @phoneNumberHint.
   ///
@@ -5221,6 +5101,270 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Клуб просит подтвердить номер {phone}: пришлём код в Telegram или по SMS. Это нужно сделать один раз.'**
   String phoneGateTextTelegramOrSms(String phone);
+
+  /// No description provided for @summaryActivity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активность'**
+  String get summaryActivity;
+
+  /// No description provided for @summaryRingVisits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещения'**
+  String get summaryRingVisits;
+
+  /// No description provided for @summaryRingSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренировки'**
+  String get summaryRingSessions;
+
+  /// No description provided for @summaryRingDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дни в клубе'**
+  String get summaryRingDays;
+
+  /// No description provided for @summaryUnitTimes.
+  ///
+  /// In ru, this message translates to:
+  /// **'раз'**
+  String get summaryUnitTimes;
+
+  /// No description provided for @summaryUnitSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'зан.'**
+  String get summaryUnitSessions;
+
+  /// No description provided for @summaryUnitDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'дн.'**
+  String get summaryUnitDays;
+
+  /// No description provided for @summaryNoMembershipHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите тариф онлайн или оформите на ресепшене клуба'**
+  String get summaryNoMembershipHint;
+
+  /// No description provided for @summaryChoosePlan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать тариф'**
+  String get summaryChoosePlan;
+
+  /// No description provided for @summaryTrends.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренды'**
+  String get summaryTrends;
+
+  /// No description provided for @summaryWeekVisits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещения за неделю'**
+  String get summaryWeekVisits;
+
+  /// No description provided for @profileAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get profileAdd;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get profileEdit;
+
+  /// No description provided for @profileSupportSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь с поддержкой клуба скоро появится в приложении'**
+  String get profileSupportSoon;
+
+  /// No description provided for @profileRulesSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Правила клуба скоро появятся в приложении'**
+  String get profileRulesSoon;
+
+  /// No description provided for @profileNotificationsEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся ответы тренеров, новые тренировки и новости абонемента'**
+  String get profileNotificationsEmptyHint;
+
+  /// No description provided for @profileUnread.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не прочитано'**
+  String get profileUnread;
+
+  /// No description provided for @workoutsRenewHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продлите онлайн или на ресепшене'**
+  String get workoutsRenewHint;
+
+  /// No description provided for @workoutsShowAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get workoutsShowAll;
+
+  /// No description provided for @trainerCabinetClientsOverline.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} клиент} few{{count} клиента} many{{count} клиентов} other{{count} клиента}}'**
+  String trainerCabinetClientsOverline(int count);
+
+  /// No description provided for @trainerCabinetPendingOverline.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} новая заявка} few{{count} новые заявки} many{{count} новых заявок} other{{count} новой заявки}}'**
+  String trainerCabinetPendingOverline(int count);
+
+  /// No description provided for @trainerCabinetPublicProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета для клиентов'**
+  String get trainerCabinetPublicProfile;
+
+  /// No description provided for @trainerCabinetPublicProfileHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Специализацию и рассказ о себе клиенты видят в списке тренеров'**
+  String get trainerCabinetPublicProfileHint;
+
+  /// No description provided for @trainersOverline.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} тренер} few{{count} тренера} many{{count} тренеров} other{{count} тренера}}'**
+  String trainersOverline(int count);
+
+  /// No description provided for @trainersSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя или направление'**
+  String get trainersSearchHint;
+
+  /// No description provided for @trainersFilterAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get trainersFilterAll;
+
+  /// No description provided for @trainersPendingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренер ответит в приложении — мы пришлём уведомление'**
+  String get trainersPendingHint;
+
+  /// No description provided for @loginHaveAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже есть аккаунт?'**
+  String get loginHaveAccount;
+
+  /// No description provided for @membershipPlansOverline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите тариф'**
+  String get membershipPlansOverline;
+
+  /// No description provided for @membershipIncluded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включено'**
+  String get membershipIncluded;
+
+  /// No description provided for @membershipIncludedVisits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Посещения'**
+  String get membershipIncludedVisits;
+
+  /// No description provided for @membershipRingOfDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'из {total} дн.'**
+  String membershipRingOfDays(int total);
+
+  /// No description provided for @membershipFeatureFreeze.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Заморозка {count} раз по {days}} few{Заморозка {count} раза по {days}} many{Заморозка {count} раз по {days}} other{Заморозка {count} раза по {days}}}'**
+  String membershipFeatureFreeze(int count, String days);
+
+  /// No description provided for @membershipSavings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экономия {amount}'**
+  String membershipSavings(String amount);
+
+  /// No description provided for @membershipFreezesLeftValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {left} из {total}'**
+  String membershipFreezesLeftValue(int left, int total);
+
+  /// No description provided for @membershipFreezeUnavailableValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступна'**
+  String get membershipFreezeUnavailableValue;
+
+  /// No description provided for @membershipFrozenUntilValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'до {date}'**
+  String membershipFrozenUntilValue(String date);
+
+  /// No description provided for @membershipChangeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смена тарифа'**
+  String get membershipChangeTitle;
+
+  /// No description provided for @membershipChangeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите новый тариф и оплатите его на ресепшене. Администратор оформит его с сегодняшнего дня или после окончания текущего — как договоритесь.'**
+  String get membershipChangeHint;
+
+  /// No description provided for @membershipGuestSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гостевые визиты скоро будут доступны'**
+  String get membershipGuestSoon;
+
+  /// No description provided for @membershipAutoRenew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автопродление'**
+  String get membershipAutoRenew;
+
+  /// No description provided for @membershipAutoRenewHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Появится вместе с онлайн-оплатой'**
+  String get membershipAutoRenewHint;
+
+  /// No description provided for @membershipAutoRenewSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автопродление скоро будет доступно'**
+  String get membershipAutoRenewSoon;
+
+  /// No description provided for @membershipIncludedFreeze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заморозка'**
+  String get membershipIncludedFreeze;
 }
 
 class _AppLocalizationsDelegate

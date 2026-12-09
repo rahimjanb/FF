@@ -123,11 +123,11 @@ String sourceLabel(AppLocalizations t, NutritionSource s) => switch (s) {
 };
 
 Color sourceColor(NutritionSource s) => switch (s) {
-  NutritionSource.usda => Brand.clock,
-  NutritionSource.openFoodFacts => Brand.successText,
-  NutritionSource.label => Brand.warningText,
-  NutritionSource.recipe => Brand.purple,
-  NutritionSource.user => Brand.blueIcon,
+  NutritionSource.usda => AF.stand,
+  NutritionSource.openFoodFacts => AF.green,
+  NutritionSource.label => AF.warning,
+  NutritionSource.recipe => AF.purple,
+  NutritionSource.user => AF.blue,
 };
 
 String allergenLabel(AppLocalizations t, Allergen a) => switch (a) {

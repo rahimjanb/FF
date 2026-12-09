@@ -1,179 +1,205 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
-/// Dark, minimal palette. Colors are defined once here so a light theme can be added later.
-class AppColors {
-  static const background = Color(0xFF000000);
-  static const surface = Color(0xFF151517);
-  static const surfaceHigh = Color(0xFF222226);
-  static const border = Color(0xFF2C2C30);
-  static const textPrimary = Color(0xFFF5F5F7);
-  static const textSecondary = Color(0xFF9A9AA0);
-  static const accent = Color(0xFFB8F35A); // restrained lime
-  static const accentInk = Color(0xFF0B0B0C);
-  static const blue = Color(0xFF64B5F6);
-  static const orange = Color(0xFFFFB454);
-  static const red = Color(0xFFFF6B6B);
-}
+/// «Apple Fitness» design tokens of the Fitness Formula brand: pure black screens, dense graphite cards without
+/// glass, the bright blue Exercise accent and the colors of the activity rings. The only palette of the app.
+abstract final class AF {
+  // Surfaces.
+  static const bg = Color(0xFF000000);
+  static const card = Color(0xFF1C1C1E);
 
-/// Liquid Glass tokens of the Fitness Formula brand (client home screen and tab bar).
-class Brand {
-  static const background = Color(0xFF050507);
-  static const accent = Color(0xFF1FACD8);
-  static const accentDark = Color(0xFF1386B8);
-  static const buttonGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF2BBBE8), Color(0xFF1386B8)],
-  );
+  /// Element inside a card, inactive button.
+  static const card2 = Color(0xFF2C2C2E);
+  static const sep = Color(0xFF38383A);
 
-  static const textPrimary = Colors.white;
-  static final textSecondary = Colors.white.withValues(alpha: 0.6);
-  static final textTertiary = Colors.white.withValues(alpha: 0.4);
+  // Text.
+  static const text = Color(0xFFFFFFFF);
+  static const textSecondary = Color(0xFF8E8E93);
 
-  // Glass: white 11% -> 4% fill, 1px white 14% stroke, background blur ~28 (sigma = blur / 2).
-  static final glassGradient = LinearGradient(
+  /// Placeholders and chevrons.
+  static const textTertiary = Color(0xFF5A5A5E);
+
+  /// Feature text of a plan that is not selected (#EBEBF5 at 80%).
+  static const textMuted = Color(0xCCEBEBF5);
+
+  // Accent and metrics.
+  /// «Exercise»: primary buttons, links, selected elements. Text and icons on it are black ([onAccent]).
+  static const exercise = Color(0xFF1FACD8);
+  static const exerciseDeep = Color(0xFF0E5E80);
+  static const onAccent = Color(0xFF000000);
+  static const move = Color(0xFFFFFFFF);
+  static const stand = Color(0xFF8EDDF8);
+  static const warning = Color(0xFFFF9F0A);
+  static const danger = Color(0xFFFF453A);
+
+  // iOS system colors for icon squares in lists.
+  static const indigo = Color(0xFF5E5CE6);
+  static const blue = Color(0xFF0A84FF);
+  static const pink = Color(0xFFFF375F);
+  static const purple = Color(0xFFBF5AF2);
+  static const green = Color(0xFF30D158);
+  static const yellow = Color(0xFFFFD60A);
+  static const gray = Color(0xFF8E8E93);
+
+  /// Translucent backing of an icon or chip in the color [c] (12–15%).
+  static Color tint(Color c, [double alpha = 0.15]) => c.withValues(alpha: alpha);
+
+  /// Avatar with initials: #1FACD8 → #0E5E80 at 135°.
+  static const avatarGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Colors.white.withValues(alpha: 0.11), Colors.white.withValues(alpha: 0.04)],
+    colors: [exercise, exerciseDeep],
   );
-  static final glassStroke = Colors.white.withValues(alpha: 0.14);
-  static const glassBlurSigma = 14.0;
 
-  static const radiusHero = 28.0;
+  // Geometry.
+  /// Content inset from the screen edges.
+  static const side = 16.0;
+
+  /// Space between blocks of a screen.
+  static const gap = 24.0;
+  static const radiusHero = 24.0;
   static const radiusCard = 22.0;
-  static const sidePadding = 20.0;
-  static const sectionGap = 22.0;
+  static const radiusList = 18.0;
+  static const radiusIcon = 8.0;
 
-  static const red = Color(0xFFFF5A5F);
-  static const redText = Color(0xFFFF8A8D);
-  static const blue = Color(0xFF4F8BFF);
-  static const blueIcon = Color(0xFF6FA0FF);
-  static const flame = Color(0xFFFF8A4C);
-  static const trophy = Color(0xFFFFC93C);
-  static const clock = Color(0xFF5AD2F4);
-  static const glowBlue = Color(0xFF2340E0);
-  static const glowCyan = Color(0xFF19C6E6);
-  static const glowRoyal = Color(0xFF2B6BFF);
-  static const purple = Color(0xFFB48CFF);
-  static const warning = Color(0xFFFF9F0A);
-  static const warningIcon = Color(0xFFFFB340);
-  static const warningText = Color(0xFFFFC56B);
-  static const success = Color(0xFF34D399);
-  static const successText = Color(0xFF4ADE80);
+  // Typography (system font: SF Pro on iOS).
+  static const largeTitle = TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.6, color: text);
+  static const overline = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.2,
+    color: textSecondary,
+  );
+  static const sectionTitle = TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: text);
+  static const cardTitle = TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: text);
+  static const rowTitle = TextStyle(fontSize: 16, color: text);
+  static const rowValue = TextStyle(fontSize: 15, color: textSecondary);
+  static const caption = TextStyle(fontSize: 13, color: textSecondary);
+  static const link = TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: exercise);
 
-  /// Floating tab bar geometry; screens under it reserve [tabBarReserve] plus the bottom safe area.
-  static const tabBarHeight = 66.0;
-  static const tabBarBottom = 14.0;
-  static const tabBarReserve = tabBarHeight + tabBarBottom + 12;
+  // Floating tab bar; screens under it reserve [tabBarReserve] plus the bottom safe area.
+  static const tabBarHeight = 62.0;
+  static const tabBarBottom = 8.0;
+  static const tabBarReserve = tabBarHeight + tabBarBottom + 16;
 }
 
 ThemeData buildDarkTheme() {
   const scheme = ColorScheme.dark(
-    primary: AppColors.accent,
-    onPrimary: AppColors.accentInk,
-    secondary: AppColors.blue,
-    surface: AppColors.surface,
-    onSurface: AppColors.textPrimary,
-    error: AppColors.red,
+    primary: AF.exercise,
+    onPrimary: AF.onAccent,
+    secondary: AF.stand,
+    onSecondary: AF.onAccent,
+    surface: AF.card,
+    onSurface: AF.text,
+    surfaceContainerHighest: AF.card2,
+    outline: AF.sep,
+    outlineVariant: AF.sep,
+    error: AF.danger,
   );
   final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: Brightness.dark);
-  final text = base.textTheme.apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary);
+  final text = base.textTheme.apply(bodyColor: AF.text, displayColor: AF.text);
+  final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(99));
   return base.copyWith(
-    scaffoldBackgroundColor: AppColors.background,
+    scaffoldBackgroundColor: AF.bg,
+    canvasColor: AF.bg,
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.white.withValues(alpha: 0.06),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.iOS: CupertinoPageTransitionsBuilder()},
+    ),
     textTheme: text.copyWith(
       displaySmall: text.displaySmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.8),
       headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.6),
       titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3),
       titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-      bodyMedium: text.bodyMedium?.copyWith(color: AppColors.textPrimary),
-      bodySmall: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+      bodyMedium: text.bodyMedium?.copyWith(color: AF.text),
+      bodySmall: text.bodySmall?.copyWith(color: AF.textSecondary),
       labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.background,
+      backgroundColor: AF.bg,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.6,
-        color: AppColors.textPrimary,
-      ),
+      titleTextStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AF.text),
+      iconTheme: IconThemeData(color: AF.exercise),
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.surface,
-      indicatorColor: AppColors.accent.withValues(alpha: 0.16),
-      surfaceTintColor: Colors.transparent,
-      height: 68,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: s.contains(WidgetState.selected) ? AppColors.accent : AppColors.textSecondary,
-        ),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.accent : AppColors.textSecondary),
-      ),
+    cardTheme: CardThemeData(
+      color: AF.card,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AF.radiusList)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.surfaceHigh,
-      // Underline-style borders keep the floating label inside the filled box.
-      border: UnderlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-      enabledBorder: UnderlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-      focusedBorder: UnderlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.accent, width: 2),
+      fillColor: AF.card,
+      hintStyle: const TextStyle(color: AF.textTertiary),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AF.exercise, width: 1.5),
       ),
-      errorBorder: UnderlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.red, width: 2),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AF.danger, width: 1.5),
       ),
-      focusedErrorBorder: UnderlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.red, width: 2),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AF.danger, width: 1.5),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      labelStyle: const TextStyle(color: AppColors.textSecondary),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      labelStyle: const TextStyle(color: AF.textSecondary),
+      floatingLabelStyle: const TextStyle(color: AF.exercise),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(54),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        backgroundColor: AF.exercise,
+        foregroundColor: AF.onAccent,
+        disabledBackgroundColor: AF.card2,
+        disabledForegroundColor: AF.textTertiary,
+        minimumSize: const Size.fromHeight(52),
+        shape: pill,
+        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(50),
-        foregroundColor: AppColors.textPrimary,
-        side: const BorderSide(color: AppColors.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        foregroundColor: AF.text,
+        backgroundColor: AF.card2,
+        side: BorderSide.none,
+        shape: pill,
+        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: AF.exercise,
+        minimumSize: const Size(44, 44),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: AppColors.surfaceHigh,
-      contentTextStyle: const TextStyle(color: AppColors.textPrimary),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      backgroundColor: AF.card2,
+      contentTextStyle: const TextStyle(color: AF.text),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
-    segmentedButtonTheme: SegmentedButtonThemeData(
-      style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? AppColors.accent : AppColors.surfaceHigh,
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? AppColors.accentInk : AppColors.textPrimary,
-        ),
-        side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
-      ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: AF.card,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AF.radiusCard)),
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.border, space: 1),
+    popupMenuTheme: PopupMenuThemeData(
+      color: AF.card2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: AF.exercise),
+    dividerTheme: const DividerThemeData(color: AF.sep, space: 1, thickness: 1),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: AF.card,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AF.radiusHero))),
     ),
   );
 }

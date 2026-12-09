@@ -4,6 +4,7 @@
 //     --dart-define=E2E_CLIENT_PHONE=... --dart-define=E2E_CLIENT_PASSWORD=... \
 //     --dart-define=E2E_TRAINER_PHONE=... --dart-define=E2E_TRAINER_PASSWORD=...
 import 'package:fitness_formulasi/main.dart' as app;
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -41,7 +42,7 @@ Future<void> login(WidgetTester tester, String phone, String password) async {
     await tester.enterText(find.byType(TextFormField).at(0), password);
     await tester.enterText(find.byType(TextFormField).at(1), newPassword);
     await tester.enterText(find.byType(TextFormField).at(2), newPassword);
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+    await tester.tap(find.byKey(const Key('change-password-submit')));
     await settle(tester, 4);
   }
 }
@@ -99,8 +100,8 @@ void main() {
       tester,
       () => find.text('Принять').evaluate().isNotEmpty || find.text('Принята').evaluate().isNotEmpty,
     );
-    if (find.widgetWithText(FilledButton, 'Принять').evaluate().isNotEmpty) {
-      await tester.tap(find.widgetWithText(FilledButton, 'Принять').first);
+    if (find.widgetWithText(PrimaryButton, 'Принять').evaluate().isNotEmpty) {
+      await tester.tap(find.widgetWithText(PrimaryButton, 'Принять').first);
       await settle(tester);
       await tester.tap(find.widgetWithText(FilledButton, 'Подтвердить'));
       await settle(tester, 3);
@@ -121,7 +122,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Тест Клиент').last);
     await settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Создать'));
+    await tester.tap(find.widgetWithText(PrimaryButton, 'Создать'));
     await settle(tester, 4);
     expect(find.text('Завтра'), findsWidgets);
     await pause(tester);
@@ -134,7 +135,7 @@ void main() {
     await login(tester, clientPhone, clientPassword);
     await tester.tap(find.text('Тренировки').last);
     await settle(tester, 4);
-    expect(find.text('Завтра'), findsWidgets);
+    expect(find.textContaining('Завтра'), findsWidgets);
     expect(find.text('Ваш тренер'), findsWidgets);
     expect(find.byKey(const Key('membership-warning')), findsNothing);
     await pause(tester);

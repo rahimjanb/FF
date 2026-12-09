@@ -1,18 +1,19 @@
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../formatters.dart';
 import '../theme.dart';
+import '../upcoming.dart';
+import '../widgets/af.dart';
 import '../widgets/common.dart';
-import '../widgets/glass.dart';
 import 'qr_pass_sheet.dart';
 import 'trainers_screen.dart' show showTrainerSheet;
 
@@ -30,8 +31,10 @@ class _WorkoutsData {
   bool get solo => trainer == null && withoutTrainer;
 }
 
-/// Client's training sessions in the Liquid Glass style. Sessions are created by the assigned trainer;
-/// the client views them. Actions without a backend are collected in [_Stub].
+/// Client's training sessions in the «Apple Fitness» style: the month and a week strip that filters the list, the
+/// nearest session on a gradient card, the rest as an inset list, the trainer and the booking button, then history.
+/// Sessions are created by the assigned trainer; the client views them. Actions without a backend go through
+/// [Upcoming].
 class WorkoutsScreen extends StatelessWidget {
   const WorkoutsScreen({super.key, this.onNavigate});
   final void Function(int tab)? onNavigate;
@@ -54,14 +57,14 @@ class WorkoutsScreen extends StatelessWidget {
       );
     }
 
-    return GlassBackground(
+    return AfBackground(
       child: SafeArea(
         bottom: false,
         child: AsyncView<_WorkoutsData>(
           load: load,
           loading: (_) => const _LoadingSkeleton(),
           builder: (context, d, reload) => RefreshIndicator(
-            color: Brand.accent,
+            color: AF.exercise,
             onRefresh: reload,
             child: _WorkoutsContent(data: d, onNavigate: onNavigate, reload: reload),
           ),
@@ -71,29 +74,18 @@ class WorkoutsScreen extends StatelessWidget {
   }
 }
 
-/// Actions that have no backend or screen yet. Clients cannot book, reschedule or cancel sessions themselves
-/// (the trainer schedules them; client cancellation rules are not agreed), and there is no chat or full calendar.
-/// Their buttons are shown only when [AppConfig.showUpcoming].
-abstract final class _Stub {
-  /// Reschedule / cancel on the next session are shown disabled with the «скоро» badge.
-  static const sessionActionsEnabled = false;
+double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + AF.tabBarReserve + 8;
 
-  static void calendar(BuildContext context) => _snack(context, AppLocalizations.of(context).calendarSoon);
-  static void chat(BuildContext context) => _snack(context, AppLocalizations.of(context).chatSoon);
-
-  /// With a membership and a trainer, booking means asking the trainer: sessions appear once they schedule one.
-  static void booking(BuildContext context) => _snack(context, AppLocalizations.of(context).workoutsByTrainerHint);
-}
-
-double _listBottom(BuildContext context) => MediaQuery.paddingOf(context).bottom + Brand.tabBarReserve + 8;
-
-void _snack(BuildContext context, String text) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, content: Text(text)));
-}
+/// Content inset from the screen edges (the large title pads itself).
+Widget _side(Widget child) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: AF.side),
+  child: child,
+);
 
 String _capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// Short weekday without the trailing dot: «Ср», «Chor».
+String _weekday(String locale, DateTime day) => _capitalize(DateFormat('EEE', locale).format(day).replaceAll('.', ''));
 
 /// Calendar day of an instant in club time.
 DateTime _clubDay(Fmt fmt, DateTime instant) {
@@ -101,29 +93,30 @@ DateTime _clubDay(Fmt fmt, DateTime instant) {
   return DateTime(c.year, c.month, c.day);
 }
 
-/// «Сегодня», «Завтра» or «Ср, 28 окт».
-String _dayLabel(AppLocalizations t, Fmt fmt, DateTime instant) {
-  final day = _clubDay(fmt, instant);
+/// «Сегодня», «Завтра» or «Ср, 28 окт» for a club calendar [day].
+String _dayTitle(AppLocalizations t, Fmt fmt, DateTime day) {
   final today = fmt.clubToday();
   if (day == today) return t.todayLabel;
   if (day == DateTime(today.year, today.month, today.day + 1)) return t.tomorrowLabel;
-  final club = fmt.toClub(instant);
-  final weekday = _capitalize(DateFormat('EEE', fmt.locale).format(club).replaceAll('.', ''));
-  final month = DateFormat('MMM', fmt.locale).format(club).replaceAll('.', '');
-  return '$weekday, ${club.day} $month';
+  final month = DateFormat('MMM', fmt.locale).format(day).replaceAll('.', '');
+  return '${_weekday(fmt.locale, day)}, ${day.day} $month';
 }
 
 /// «Сегодня · через 2 ч»: the relative part is added within the next 24 hours.
 String _relativeLabel(AppLocalizations t, Fmt fmt, TrainingSession s, DateTime now) {
   if (!s.startsAt.isAfter(now) && s.endsAt.isAfter(now)) return t.happeningNow;
-  final day = _dayLabel(t, fmt, s.startsAt);
+  final day = _dayTitle(t, fmt, _clubDay(fmt, s.startsAt));
   final left = s.startsAt.difference(now);
   if (left.isNegative || left >= const Duration(hours: 24)) return day;
   final rel = left.inMinutes < 60 ? t.inMinutes(math.max(1, left.inMinutes)) : t.inHours(left.inHours);
   return '$day · $rel';
 }
 
-String? _photoFor(PersonRef person, Trainer? trainer) => person.id == trainer?.id ? trainer?.photoUrl : null;
+String _initials(String first, String last) =>
+    [first, last].where((s) => s.isNotEmpty).map((s) => s.characters.first.toUpperCase()).join();
+
+/// The client's own trainer when [person] is them (photo, specialization and contacts come with the profile).
+Trainer? _ownTrainer(PersonRef person, Trainer? trainer) => person.id == trainer?.id ? trainer : null;
 
 class _WorkoutsContent extends StatefulWidget {
   const _WorkoutsContent({required this.data, required this.onNavigate, required this.reload});
@@ -152,7 +145,25 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
     if (!d.hasUsableMembership && go != null) return () => go(WorkoutsScreen.membershipTab);
     if (d.solo) return () => showQrPass(context, membership: d.usableMembership);
     if (d.trainer == null && go != null) return () => go(WorkoutsScreen.trainersTab);
-    return AppConfig.showUpcoming ? () => _Stub.booking(context) : null;
+    return Upcoming.enabled ? () => Upcoming.booking(context) : null;
+  }
+
+  /// Chat with the trainer of [s]: their Telegram when the API gives it (only for the client's own trainer),
+  /// otherwise the «скоро» note in debug builds; null hides the button.
+  VoidCallback? _chatAction(TrainingSession s) {
+    final telegram = _ownTrainer(s.trainer, widget.data.trainer)?.contacts.telegramUri;
+    if (telegram != null) return () => openExternalLink(context, telegram);
+    return Upcoming.enabled ? () => Upcoming.chat(context) : null;
+  }
+
+  void _changeWeek(int delta, int maxWeek) {
+    final next = (_week + delta).clamp(0, maxWeek);
+    if (next == _week) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _week = next;
+      _selected = null;
+    });
   }
 
   @override
@@ -167,6 +178,7 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
         if (s.status == TrainingSessionStatus.scheduled) _clubDay(fmt, s.startsAt),
     };
     final today = fmt.clubToday();
+    final weekStart = DateTime(today.year, today.month, today.day + 7 * _week);
     final lastWeek = upcoming.isEmpty ? 0 : _clubDay(fmt, upcoming.last.startsAt).difference(today).inDays ~/ 7;
     final maxWeek = math.min(52, math.max(3, lastWeek));
     final shown = _selected == null ? upcoming : upcoming.where((s) => _clubDay(fmt, s.startsAt) == _selected).toList();
@@ -174,327 +186,123 @@ class _WorkoutsContentState extends State<_WorkoutsContent> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
+      padding: EdgeInsets.only(bottom: _listBottom(context)),
       children: [
-        _Header(onCalendar: AppConfig.showUpcoming ? () => _Stub.calendar(context) : null),
-        const SizedBox(height: Brand.sectionGap),
-        if (!d.hasUsableMembership) ...[
-          _MembershipWarning(
-            key: const Key('membership-warning'),
-            onGet: go == null ? null : () => go(WorkoutsScreen.membershipTab),
+        LargeTitleHeader(
+          overline: DateFormat('LLLL y', fmt.locale).format(weekStart),
+          title: t.workoutsTitle,
+          trailing: Upcoming.enabled
+              ? AfCircleButton(
+                  icon: Icons.calendar_month_outlined,
+                  tooltip: t.openCalendar,
+                  onTap: () => Upcoming.calendar(context),
+                )
+              : null,
+        ),
+        const SizedBox(height: 4),
+        _side(
+          _WeekStrip(
+            start: weekStart,
+            today: today,
+            selected: _selected,
+            busyDays: busyDays,
+            onSelect: (day) => setState(() => _selected = day == _selected ? null : day),
+            onWeek: (delta) => _changeWeek(delta, maxWeek),
           ),
-          const SizedBox(height: 16),
+        ),
+        const SizedBox(height: AF.gap),
+        if (!d.hasUsableMembership) ...[
+          _side(
+            _MembershipWarning(
+              key: const Key('membership-warning'),
+              onGet: go == null ? null : () => go(WorkoutsScreen.membershipTab),
+            ),
+          ),
+          const SizedBox(height: AF.gap),
         ],
-        _TrainerCard(
-          trainer: d.trainer,
-          solo: d.solo,
-          onOpen: d.trainer == null
-              ? (go == null ? null : () => go(WorkoutsScreen.trainersTab))
-              : () => _openTrainer(d.trainer!),
-          onChat: AppConfig.showUpcoming ? () => _Stub.chat(context) : null,
+        _side(
+          _UpcomingHeader(
+            title: _selected == null ? t.upcoming : _dayTitle(t, fmt, _selected!),
+            count: shown.length,
+            onShowAll: _selected == null ? null : () => setState(() => _selected = null),
+          ),
         ),
-        const SizedBox(height: 16),
-        _WeekStrip(
-          start: DateTime(today.year, today.month, today.day + 7 * _week),
-          today: today,
-          selected: _selected,
-          busyDays: busyDays,
-          onSelect: (day) => setState(() => _selected = day == _selected ? null : day),
-          onWeek: (delta) {
-            final next = (_week + delta).clamp(0, maxWeek);
-            if (next != _week) {
-              HapticFeedback.selectionClick();
-              setState(() {
-                _week = next;
-                _selected = null;
-              });
-            }
-          },
-        ),
-        const SizedBox(height: Brand.sectionGap),
-        _CountHeader(title: t.upcoming, count: shown.length),
         if (shown.isEmpty)
-          _EmptyCard(
-            title: _selected == null ? t.noUpcomingWorkouts : t.noWorkoutsOnDay,
-            hint: d.solo
-                ? t.soloWorkoutsHint
-                : (d.trainer == null ? t.workoutsNoTrainerHint : t.noUpcomingWorkoutsHint),
+          _side(
+            _EmptyCard(
+              title: _selected == null ? t.noUpcomingWorkouts : t.noWorkoutsOnDay,
+              hint: d.solo
+                  ? t.soloWorkoutsHint
+                  : (d.trainer == null ? t.workoutsNoTrainerHint : t.noUpcomingWorkoutsHint),
+            ),
           )
         else ...[
-          _NextSessionCard(session: shown.first, trainer: d.trainer, fmt: fmt),
+          _side(
+            _NextSessionCard(
+              session: shown.first,
+              trainer: _ownTrainer(shown.first.trainer, d.trainer),
+              fmt: fmt,
+              onOpen: () => _showDetails(context, shown.first, fmt),
+              onChat: _chatAction(shown.first),
+            ),
+          ),
           if (shown.length > 1) ...[
             const SizedBox(height: 12),
-            GlassList(
-              dividerIndent: 78,
-              children: [
-                for (final s in shown.skip(1))
-                  WorkoutRow(session: s, fmt: fmt, onTap: () => _showDetails(context, s, d.trainer, fmt)),
-              ],
-            ),
-          ],
-        ],
-        if (book != null) ...[
-          const SizedBox(height: 16),
-          GradientPillButton(
-            key: const Key('book-workout'),
-            label: d.solo ? t.startWorkout : t.bookWorkout,
-            icon: d.solo ? Icons.qr_code_2_rounded : Icons.add_rounded,
-            height: 54,
-            onPressed: book,
-          ),
-        ],
-        if (d.history.items.isNotEmpty) ...[
-          const SizedBox(height: Brand.sectionGap + 6),
-          GlassSectionHeader(t.history),
-          LoadMoreList<TrainingSession>(
-            key: ObjectKey(d.history),
-            first: d.history,
-            loadPage: (page) => context.read<ClientRepository>().sessionHistory(page: page),
-            idOf: (s) => s.id,
-            itemBuilder: (context, s) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: GlassCard(
-                radius: 20,
-                padding: EdgeInsets.zero,
-                child: WorkoutRow(
-                  session: s,
-                  fmt: fmt,
-                  showStatus: true,
-                  onTap: () => _showDetails(context, s, d.trainer, fmt),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({this.onCalendar});
-
-  /// Null hides the calendar button.
-  final VoidCallback? onCalendar;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                t.workoutsTitle,
-                style: const TextStyle(
-                  color: Brand.textPrimary,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.6,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(t.workoutsSubtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
-            ],
-          ),
-        ),
-        if (onCalendar != null) ...[
-          const SizedBox(width: 12),
-          GlassCircleButton(icon: Icons.calendar_month_outlined, tooltip: t.openCalendar, onTap: onCalendar!),
-        ],
-      ],
-    );
-  }
-}
-
-/// Orange glass banner shown only without a usable membership; the title wraps instead of running under the button.
-class _MembershipWarning extends StatelessWidget {
-  const _MembershipWarning({super.key, required this.onGet});
-  final VoidCallback? onGet;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Brand.warning.withValues(alpha: 0.15), Brand.warning.withValues(alpha: 0.08)],
-        ),
-        border: Border.all(color: Brand.warning.withValues(alpha: 0.28)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Brand.warning.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.warning_amber_rounded, color: Brand.warningIcon, size: 21),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  t.noActiveMembership,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Brand.warningText,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  t.renewAtReception,
-                  style: TextStyle(color: Brand.warningText.withValues(alpha: 0.7), fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          if (onGet != null) ...[
-            const SizedBox(width: 12),
-            PressScale(
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    onGet!();
-                  },
-                  borderRadius: BorderRadius.circular(16),
-                  // 44 high touch target around the 32 high capsule.
-                  child: SizedBox(
-                    height: 44,
-                    child: Center(
-                      child: Container(
-                        height: 32,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: Brand.warning.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          t.getMembership,
-                          style: const TextStyle(color: Brand.warningText, fontSize: 13, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-String _initials(String first, String last) =>
-    [first, last].where((s) => s.isNotEmpty).map((s) => s.characters.first.toUpperCase()).join();
-
-class _TrainerCard extends StatelessWidget {
-  const _TrainerCard({required this.trainer, required this.onOpen, this.onChat, this.solo = false});
-  final Trainer? trainer;
-  final bool solo;
-  final VoidCallback? onOpen;
-
-  /// Null hides the chat button; the card itself still opens the trainer.
-  final VoidCallback? onChat;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final tr = trainer;
-    return PressScale(
-      enabled: onOpen != null,
-      child: GlassCard(
-        radius: 24,
-        onTap: onOpen == null
-            ? null
-            : () {
-                HapticFeedback.selectionClick();
-                onOpen!();
-              },
-        child: Row(
-          children: [
-            GlassRingAvatar(
-              size: 60,
-              photoUrl: tr?.photoUrl,
-              initials: tr == null ? '' : _initials(tr.firstName, tr.lastName),
-              icon: tr == null ? (solo ? Icons.directions_run_rounded : Icons.person_search_rounded) : null,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            _side(
+              InsetList(
+                dividerIndent: WorkoutRow.textInset,
                 children: [
-                  if (tr != null) ...[
-                    Text(t.yourTrainer, style: TextStyle(color: Brand.textTertiary, fontSize: 12)),
-                    const SizedBox(height: 2),
-                  ],
-                  Text(
-                    tr?.fullName ?? (solo ? t.withoutTrainerTitle : t.noTrainer),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Brand.textPrimary,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  if (tr == null) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      t.chooseTrainer,
-                      style: const TextStyle(color: Brand.accent, fontSize: 14, fontWeight: FontWeight.w600),
-                    ),
-                  ] else if (tr.specialization != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      tr.specialization!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 13),
-                    ),
-                  ],
+                  for (final s in shown.skip(1))
+                    WorkoutRow(session: s, fmt: fmt, onTap: () => _showDetails(context, s, fmt)),
                 ],
               ),
             ),
-            const SizedBox(width: 10),
-            if (tr != null && onChat != null)
-              GlassCircleButton(
-                key: const Key('trainer-chat'),
-                icon: Icons.chat_bubble_outline_rounded,
-                iconColor: Brand.accent,
-                iconSize: 20,
-                tooltip: t.chatWithTrainer,
-                onTap: onChat!,
-              )
-            else
-              Icon(Icons.chevron_right_rounded, color: Brand.textTertiary),
           ],
+        ],
+        const SizedBox(height: AF.gap + 4),
+        _side(SectionHeader(t.yourTrainer)),
+        _side(
+          _TrainerCard(
+            trainer: d.trainer,
+            solo: d.solo,
+            onOpen: d.trainer == null
+                ? (go == null ? null : () => go(WorkoutsScreen.trainersTab))
+                : () => _openTrainer(d.trainer!),
+          ),
         ),
-      ),
+        if (book != null) ...[
+          const SizedBox(height: AF.gap),
+          _side(
+            PrimaryButton(
+              key: const Key('book-workout'),
+              label: d.solo ? t.startWorkout : t.bookWorkout,
+              icon: d.solo ? Icons.qr_code_2_rounded : Icons.add_rounded,
+              iconLeading: true,
+              height: 54,
+              onPressed: book,
+            ),
+          ),
+        ],
+        if (d.history.items.isNotEmpty) ...[
+          const SizedBox(height: AF.gap + 4),
+          _side(SectionHeader(t.history)),
+          _side(
+            _HistoryList(
+              key: ObjectKey(d.history),
+              first: d.history,
+              fmt: fmt,
+              onOpen: (s) => _showDetails(context, s, fmt),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
 
-/// Seven days from [start] in a glass capsule; a dot marks days with a session. Swipe changes the week.
+/// Seven days from [start] without a background: each a 46×71 cell (radius 16) with the weekday, the date and a dot
+/// for days with a session. The selected day — or today while nothing is selected — is filled with Exercise. A tap
+/// filters the list, a horizontal swipe changes the week.
 class _WeekStrip extends StatelessWidget {
   const _WeekStrip({
     required this.start,
@@ -514,6 +322,7 @@ class _WeekStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     final days = [for (var i = 0; i < 7; i++) DateTime(start.year, start.month, start.day + i)];
+    final highlighted = selected ?? today;
     return GestureDetector(
       key: const Key('week-strip'),
       behavior: HitTestBehavior.opaque,
@@ -521,33 +330,36 @@ class _WeekStrip extends StatelessWidget {
         final v = e.primaryVelocity ?? 0;
         if (v.abs() > 150) onWeek(v < 0 ? 1 : -1);
       },
-      child: GlassCard(
-        radius: 28,
-        padding: const EdgeInsets.all(6),
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          child: Row(
-            key: ValueKey(start),
-            children: [
-              for (var i = 0; i < days.length; i++) ...[
-                if (i > 0) const SizedBox(width: 4),
-                Expanded(
-                  child: _DayCell(
-                    day: days[i],
-                    weekday: _capitalize(DateFormat('EEE', locale).format(days[i]).replaceAll('.', '')),
-                    isToday: days[i] == today,
-                    selected: days[i] == selected,
-                    busy: busyDays.contains(days[i]),
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      onSelect(days[i]);
-                    },
+      child: LayoutBuilder(
+        builder: (context, c) {
+          // 46 wide cells spread over the row; narrow screens shrink them to keep at least 4 between.
+          final cell = math.min(46.0, (c.maxWidth - 6 * 4) / 7);
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: Row(
+              key: ValueKey(start),
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final day in days)
+                  SizedBox(
+                    width: cell,
+                    child: _DayCell(
+                      day: day,
+                      weekday: _weekday(locale, day),
+                      isToday: day == today,
+                      filled: day == highlighted,
+                      selected: day == selected,
+                      busy: busyDays.contains(day),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onSelect(day);
+                      },
+                    ),
                   ),
-                ),
               ],
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -558,102 +370,204 @@ class _DayCell extends StatelessWidget {
     required this.day,
     required this.weekday,
     required this.isToday,
+    required this.filled,
     required this.selected,
     required this.busy,
     required this.onTap,
   });
   final DateTime day;
   final String weekday;
-  final bool isToday, selected, busy;
+  final bool isToday, filled, selected, busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = filled ? AF.onAccent : AF.text;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        key: Key('day-${day.year}-${day.month}-${day.day}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: PressScale(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            height: 71,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: filled ? AF.exercise : AF.exercise.withValues(alpha: 0),
+            ),
+            child: Column(
+              children: [
+                const SizedBox(height: 9),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    weekday,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: filled ? AF.onAccent : AF.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  '${day.day}',
+                  maxLines: 1,
+                  style: TextStyle(
+                    // Today keeps the accent when another day is selected.
+                    color: !filled && isToday ? AF.exercise : fg,
+                    fontSize: 20,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: busy ? (filled ? AF.onAccent : AF.exercise) : Colors.transparent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Orange note shown only without a usable membership: triangle, title (up to two lines) and hint, and the orange
+/// «Оформить» capsule leading to the Membership tab. The title wraps instead of running under the button.
+class _MembershipWarning extends StatelessWidget {
+  const _MembershipWarning({super.key, required this.onGet});
+  final VoidCallback? onGet;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      decoration: BoxDecoration(color: AF.tint(AF.warning, 0.1), borderRadius: BorderRadius.circular(AF.radiusList)),
+      child: Row(
+        children: [
+          const Icon(Icons.warning_amber_rounded, color: AF.warning, size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.noActiveMembership,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600, height: 1.2),
+                ),
+                const SizedBox(height: 2),
+                Text(t.workoutsRenewHint, style: const TextStyle(color: AF.textSecondary, fontSize: 13, height: 1.25)),
+              ],
+            ),
+          ),
+          if (onGet != null) ...[const SizedBox(width: 12), _WarningButton(label: t.getMembership, onTap: onGet!)],
+        ],
+      ),
+    );
+  }
+}
+
+/// Orange capsule 33 high (black 15 semibold text) inside a 44 high touch target; a long label shrinks to fit.
+class _WarningButton extends StatelessWidget {
+  const _WarningButton({required this.label, required this.onTap});
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    selected: selected,
+    label: label,
+    excludeSemantics: true,
     child: GestureDetector(
-      key: Key('day-${day.year}-${day.month}-${day.day}'),
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: selected ? Brand.buttonGradient : null,
-          boxShadow: selected
-              ? [BoxShadow(color: Brand.accent.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 5))]
-              : const [],
-        ),
-        child: Column(
-          children: [
-            Text(
-              weekday,
-              maxLines: 1,
-              style: TextStyle(
-                color: selected ? Colors.white : Brand.textTertiary,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
+      onTap: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      child: SizedBox(
+        height: 44,
+        child: Center(
+          child: PressScale(
+            child: Container(
+              height: 33,
+              constraints: const BoxConstraints(maxWidth: 150),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: AF.warning, borderRadius: BorderRadius.circular(99)),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: const TextStyle(color: AF.onAccent, fontSize: 15, fontWeight: FontWeight.w600),
+                ),
               ),
             ),
-            const SizedBox(height: 3),
-            Text(
-              '${day.day}',
-              style: TextStyle(
-                color: selected ? Colors.white : (isToday ? Brand.accent : Brand.textPrimary),
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              width: 5,
-              height: 5,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: busy ? (selected ? Colors.white : Brand.accent) : Colors.transparent,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ),
   );
 }
 
-class _CountHeader extends StatelessWidget {
-  const _CountHeader({required this.title, required this.count});
+/// «Предстоящие» (or the selected day) with the number of sessions in a capsule; «Все» resets the day filter.
+class _UpcomingHeader extends StatelessWidget {
+  const _UpcomingHeader({required this.title, required this.count, this.onShowAll});
   final String title;
   final int count;
+  final VoidCallback? onShowAll;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 12),
+    padding: const EdgeInsets.only(bottom: 10),
     child: Row(
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Brand.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
+        Flexible(
+          child: Semantics(
+            header: true,
+            child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AF.sectionTitle),
           ),
         ),
         const SizedBox(width: 8),
         Container(
           key: const Key('upcoming-count'),
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-          decoration: BoxDecoration(
-            color: Brand.accent.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(99),
-          ),
+          constraints: const BoxConstraints(minWidth: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(color: AF.card2, borderRadius: BorderRadius.circular(99)),
           child: Text(
             '$count',
-            style: const TextStyle(color: Brand.accent, fontSize: 13, fontWeight: FontWeight.w700),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AF.textSecondary, fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
+        const Spacer(),
+        if (onShowAll != null)
+          TextButton(
+            key: const Key('upcoming-show-all'),
+            onPressed: onShowAll,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(44, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(AppLocalizations.of(context).workoutsShowAll, style: AF.link),
+          ),
       ],
     ),
   );
@@ -664,270 +578,222 @@ class _EmptyCard extends StatelessWidget {
   final String title, hint;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-    radius: 24,
+  Widget build(BuildContext context) => AfCard(
     padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
     child: Column(
       children: [
-        const IconPlate(icon: Icons.event_available_rounded, color: Brand.accent, iconColor: Brand.accent, size: 52),
+        const IconBadge(icon: CupertinoIcons.calendar_badge_plus, circle: true, size: 52),
         const SizedBox(height: 14),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+          style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
         Text(
           hint,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.35),
+          style: const TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.35),
         ),
       ],
     ),
   );
 }
 
-/// Highlighted next session: time block, relative day, trainer, note and (stubbed) reschedule / cancel.
+/// The nearest session: a card with the 200° #0B3447 → graphite gradient and a thin Exercise outline. Relative day
+/// chip and the note, the start time in large type with the duration, the trainer with the chat button and the
+/// client's reschedule / cancel (not available yet: shown with «скоро» in debug builds only).
 class _NextSessionCard extends StatelessWidget {
-  const _NextSessionCard({required this.session, required this.trainer, required this.fmt});
+  const _NextSessionCard({
+    required this.session,
+    required this.trainer,
+    required this.fmt,
+    required this.onOpen,
+    this.onChat,
+  });
   final TrainingSession session;
+
+  /// The client's own trainer when they lead this session (photo and specialization), otherwise null.
   final Trainer? trainer;
   final Fmt fmt;
+  final VoidCallback onOpen;
+
+  /// Null hides the chat button.
+  final VoidCallback? onChat;
+
+  static const _gradient = LinearGradient(
+    // 200°: from the top (slightly right) to the bottom (slightly left), graphite from 75%.
+    begin: Alignment(0.36, -1),
+    end: Alignment(-0.36, 1),
+    colors: [Color(0xFF0B3447), AF.card],
+    stops: [0, 0.75],
+  );
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final s = session;
-    final photo = _photoFor(s.trainer, trainer);
-    return PressScale(
-      child: GlassCard(
-        key: const Key('next-session'),
-        radius: 24,
-        glow: true,
-        glowCenter: const Alignment(-1.1, -1.1),
-        borderColor: Brand.accent.withValues(alpha: 0.4),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          _showDetails(context, s, trainer, fmt);
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    color: Brand.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Brand.accent.withValues(alpha: 0.3)),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+    final subtitle = [s.trainer.fullName, ?trainer?.specialization].join(' · ');
+    final actions = Upcoming.sessionActionsEnabled || Upcoming.enabled;
+    return AfCard(
+      key: const Key('next-session'),
+      radius: AF.radiusCard,
+      padding: const EdgeInsets.all(18),
+      gradient: _gradient,
+      borderColor: AF.exercise.withValues(alpha: 0.22),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onOpen();
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                flex: 3,
+                child: StatusChip(label: _relativeLabel(t, fmt, s, DateTime.now()), color: AF.exercise),
+              ),
+              if (s.notes != null) ...[
+                const SizedBox(width: 12),
+                Flexible(
+                  flex: 2,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
+                      const Icon(CupertinoIcons.square_pencil, size: 17, color: AF.textSecondary),
+                      const SizedBox(width: 5),
+                      Flexible(
                         child: Text(
-                          fmt.time(s.startsAt),
+                          s.notes!,
                           maxLines: 1,
-                          style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AF.textSecondary, fontSize: 15),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          t.minutes(s.durationMinutes),
-                          maxLines: 1,
-                          style: TextStyle(color: Brand.textSecondary, fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(color: Brand.accent, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              _relativeLabel(t, fmt, s, DateTime.now()),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Brand.accent, fontSize: 13, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        t.personalWorkout,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Brand.textPrimary,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          GlassRingAvatar(
-                            size: 20,
-                            photoUrl: photo,
-                            initials: s.trainer.firstName.isEmpty ? '' : s.trainer.firstName.characters.first,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              s.trainer.fullName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: Brand.textSecondary, fontSize: 13),
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
                 ),
               ],
-            ),
-            if (s.notes != null) ...[
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(14),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                fmt.time(s.startsAt),
+                style: const TextStyle(
+                  color: AF.text,
+                  fontSize: 44,
+                  height: 1.05,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -1.2,
                 ),
-                child: Row(
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  t.minutes(s.durationMinutes),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AF.exercise, fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              AfAvatar(
+                size: 40,
+                accent: true,
+                photoUrl: trainer?.photoUrl,
+                initials: _initials(s.trainer.firstName, s.trainer.lastName),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.sticky_note_2_outlined, size: 18, color: Brand.textSecondary),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        s.notes!,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Brand.textPrimary, fontSize: 13, height: 1.35),
+                    Text(
+                      t.personalWorkout,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AF.text,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
                       ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AF.textSecondary, fontSize: 14),
                     ),
                   ],
                 ),
               ),
+              if (onChat != null) ...[
+                const SizedBox(width: 6),
+                AfCircleButton(
+                  key: const Key('trainer-chat'),
+                  icon: CupertinoIcons.chat_bubble,
+                  iconSize: 18,
+                  color: Colors.white.withValues(alpha: 0.08),
+                  tooltip: t.chatWithTrainer,
+                  onTap: onChat,
+                ),
+              ],
             ],
-            if (_Stub.sessionActionsEnabled || AppConfig.showUpcoming) ...[
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _SessionActionButton(
-                      key: const Key('next-session-reschedule'),
-                      label: t.reschedule,
-                      icon: Icons.edit_calendar_outlined,
-                      color: Brand.textPrimary,
-                      enabled: _Stub.sessionActionsEnabled,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _SessionActionButton(
-                      key: const Key('next-session-cancel'),
-                      label: t.cancelShort,
-                      icon: Icons.close_rounded,
-                      color: Brand.redText,
-                      tint: Brand.red,
-                      enabled: _Stub.sessionActionsEnabled,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 42 high capsule; [tint] gives the reddish cancel style. Disabled actions carry the «скоро» badge.
-class _SessionActionButton extends StatelessWidget {
-  const _SessionActionButton({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.enabled,
-    this.tint,
-  });
-  final String label;
-  final IconData icon;
-  final Color color;
-  final Color? tint;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final fg = enabled ? color : color.withValues(alpha: 0.45);
-    final button = Container(
-      height: 42,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(21),
-        color: tint?.withValues(alpha: 0.08) ?? Colors.white.withValues(alpha: 0.07),
-        border: Border.all(color: tint?.withValues(alpha: 0.2) ?? Brand.glassStroke),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 18, color: fg),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w600),
-            ),
           ),
+          if (actions) ...[
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: SecondaryButton(
+                    key: const Key('next-session-reschedule'),
+                    label: t.reschedule,
+                    icon: Icons.edit_calendar_outlined,
+                    height: 44,
+                    fontSize: 16,
+                    color: Colors.white.withValues(alpha: 0.08),
+                    badge: Upcoming.sessionActionsEnabled ? null : t.soon,
+                    // The client cannot reschedule through the API yet; the trainer manages sessions.
+                    onPressed: null,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SecondaryButton(
+                    key: const Key('next-session-cancel'),
+                    label: t.cancelShort,
+                    icon: Icons.close_rounded,
+                    height: 44,
+                    fontSize: 16,
+                    color: Colors.white.withValues(alpha: 0.08),
+                    foreground: AF.danger,
+                    badge: Upcoming.sessionActionsEnabled ? null : t.soon,
+                    onPressed: null,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: enabled ? label : '$label, ${t.soon}',
-      excludeSemantics: true,
-      child: enabled
-          ? button
-          : Stack(
-              clipBehavior: Clip.none,
-              fit: StackFit.passthrough,
-              children: [
-                button,
-                Positioned(top: -8, right: 8, child: SoonBadge(t.soon)),
-              ],
-            ),
-    );
   }
 }
 
-/// Session row: date block, title, «time · duration · trainer» and a chevron; history rows add the status.
+/// Row of an [InsetList] of sessions: a 46 date block (weekday in the color of the state, date 19 bold), the title,
+/// «18:30 · 60 мин · Тренер» and a chevron; history rows lead the second line with the status.
 class WorkoutRow extends StatelessWidget {
   const WorkoutRow({super.key, required this.session, required this.fmt, this.onTap, this.showStatus = false});
   final TrainingSession session;
@@ -935,13 +801,17 @@ class WorkoutRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showStatus;
 
+  /// Left inset of the row text (and of the separators between rows).
+  static const textInset = 16.0 + 46 + 14;
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final s = session;
     final club = fmt.toClub(s.startsAt);
     final status = showStatus ? _statusStyle(t, s) : null;
-    return PressScale(
+    return Material(
+      type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap == null
             ? null
@@ -950,27 +820,24 @@ class WorkoutRow extends StatelessWidget {
                 onTap!();
               },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(
             children: [
               Container(
-                width: 48,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.07),
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                width: 46,
+                height: 48,
+                decoration: BoxDecoration(color: AF.card2, borderRadius: BorderRadius.circular(12)),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       DateFormat('EEE', fmt.locale).format(club).replaceAll('.', '').toUpperCase(),
                       maxLines: 1,
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: _weekdayColor(s), fontSize: 11, height: 1.1, fontWeight: FontWeight.w600),
                     ),
                     Text(
                       '${club.day}',
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: AF.text, fontSize: 19, height: 1.15, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -984,9 +851,9 @@ class WorkoutRow extends StatelessWidget {
                       t.personalWorkout,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     // History rows lead with the status so the title is not squeezed by a trailing label.
                     Text.rich(
                       TextSpan(
@@ -1003,13 +870,59 @@ class WorkoutRow extends StatelessWidget {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                      style: const TextStyle(color: AF.textSecondary, fontSize: 13),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: Brand.textTertiary, size: 22),
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_right_rounded, color: AF.textTertiary, size: 22),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Metric colors for planned and held sessions; grey for one that ended unmarked, red for a cancelled one.
+  static Color _weekdayColor(TrainingSession s) => switch (s.status) {
+    TrainingSessionStatus.scheduled when s.hasEndedUnmarked(DateTime.now()) => AF.textSecondary,
+    TrainingSessionStatus.scheduled => AF.stand,
+    TrainingSessionStatus.completed => AF.exercise,
+    TrainingSessionStatus.cancelled => AF.danger,
+  };
+}
+
+(String, Color)? _statusStyle(AppLocalizations t, TrainingSession s) => switch (s.status) {
+  TrainingSessionStatus.scheduled when s.hasEndedUnmarked(DateTime.now()) => (t.sessionEnded, AF.textSecondary),
+  TrainingSessionStatus.scheduled => null,
+  TrainingSessionStatus.completed => (t.sessionCompleted, AF.green),
+  TrainingSessionStatus.cancelled => (t.sessionCancelled, AF.danger),
+};
+
+/// Past sessions in one inset list card, paged on demand («Показать ещё» at the bottom of the card).
+class _HistoryList extends StatelessWidget {
+  const _HistoryList({super.key, required this.first, required this.fmt, required this.onOpen});
+  final Paged<TrainingSession> first;
+  final Fmt fmt;
+  final ValueChanged<TrainingSession> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final firstId = first.items.first.id;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AF.radiusList),
+      child: ColoredBox(
+        color: AF.card,
+        child: LoadMoreList<TrainingSession>(
+          first: first,
+          loadPage: (page) => context.read<ClientRepository>().sessionHistory(page: page),
+          idOf: (s) => s.id,
+          itemBuilder: (context, s) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (s.id != firstId) const Divider(height: 1, thickness: 1, indent: WorkoutRow.textInset, color: AF.sep),
+              WorkoutRow(session: s, fmt: fmt, showStatus: true, onTap: () => onOpen(s)),
             ],
           ),
         ),
@@ -1018,120 +931,223 @@ class WorkoutRow extends StatelessWidget {
   }
 }
 
-(String, Color)? _statusStyle(AppLocalizations t, TrainingSession s) => switch (s.status) {
-  TrainingSessionStatus.scheduled when s.hasEndedUnmarked(DateTime.now()) => (t.sessionEnded, Brand.textSecondary),
-  TrainingSessionStatus.scheduled => null,
-  TrainingSessionStatus.completed => (t.sessionCompleted, Brand.successText),
-  TrainingSessionStatus.cancelled => (t.sessionCancelled, Brand.redText),
-};
+/// «Ваш тренер»: avatar 48 (photo, or initials on Exercise), name and specialization, chevron to the trainer's
+/// profile; without a trainer it leads to the Trainers tab.
+class _TrainerCard extends StatelessWidget {
+  const _TrainerCard({required this.trainer, required this.onOpen, this.solo = false});
+  final Trainer? trainer;
+  final bool solo;
+  final VoidCallback? onOpen;
 
-/// Read-only session details.
-void _showDetails(BuildContext context, TrainingSession s, Trainer? trainer, Fmt fmt) {
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final tr = trainer;
+    return AfCard(
+      radius: AF.radiusList,
+      onTap: onOpen == null
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              onOpen!();
+            },
+      child: Row(
+        children: [
+          if (tr != null)
+            AfAvatar(size: 48, accent: true, photoUrl: tr.photoUrl, initials: _initials(tr.firstName, tr.lastName))
+          else
+            IconBadge(
+              icon: solo ? Icons.directions_run_rounded : Icons.person_search_rounded,
+              color: AF.stand,
+              circle: true,
+              size: 48,
+            ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr?.fullName ?? (solo ? t.withoutTrainerTitle : t.noTrainer),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                if (tr == null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    t.chooseTrainer,
+                    style: const TextStyle(color: AF.exercise, fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                ] else if (tr.specialization != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    tr.specialization!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AF.textSecondary, fontSize: 14),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (onOpen != null) ...[
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right_rounded, color: AF.textTertiary, size: 22),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Read-only session details: title and status, the time in large type, then date, trainer and note rows.
+void _showDetails(BuildContext context, TrainingSession s, Fmt fmt) {
   final t = AppLocalizations.of(context);
   final status = _statusStyle(t, s);
-  Widget line(IconData icon, String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
+  Widget row(IconData icon, Color color, String text) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: Brand.accent),
+        ListIcon(icon, color: color, iconColor: AF.onAccent, size: 28),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(text, style: const TextStyle(color: Brand.textPrimary, fontSize: 15, height: 1.35)),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(text, style: const TextStyle(color: AF.text, fontSize: 16, height: 1.3)),
+          ),
         ),
       ],
     ),
   );
-  showGlassSheet<void>(
+  final rows = [
+    row(CupertinoIcons.calendar, AF.exercise, _capitalize(fmt.weekdayDate(s.startsAt))),
+    row(CupertinoIcons.person_fill, AF.stand, s.trainer.fullName),
+    if (s.notes != null) row(CupertinoIcons.square_pencil, AF.move, s.notes!),
+  ];
+  showAfSheet<void>(
     context,
-    builder: (_) => Column(
-      key: const Key('session-details'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                t.personalWorkout,
-                style: const TextStyle(
-                  color: Brand.textPrimary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
+    builder: (_) => SingleChildScrollView(
+      child: Column(
+        key: const Key('session-details'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t.personalWorkout,
+                  style: const TextStyle(
+                    color: AF.text,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
+              if (status != null) StatusChip(label: status.$1, color: status.$2),
+            ],
+          ),
+          const SizedBox(height: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${fmt.time(s.startsAt)} – ${fmt.time(s.endsAt)}',
+                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.8),
+                  ),
+                  TextSpan(
+                    text: '  ${t.minutes(s.durationMinutes)}',
+                    style: const TextStyle(color: AF.exercise, fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              style: const TextStyle(color: AF.text),
             ),
-            if (status != null) StatusChip(label: status.$1, color: status.$2),
-          ],
-        ),
-        const SizedBox(height: 18),
-        line(Icons.event_rounded, _capitalize(fmt.weekdayDate(s.startsAt))),
-        line(
-          Icons.schedule_rounded,
-          '${fmt.time(s.startsAt)} – ${fmt.time(s.endsAt)} · ${t.minutes(s.durationMinutes)}',
-        ),
-        line(Icons.person_outline_rounded, s.trainer.fullName),
-        if (s.notes != null) line(Icons.sticky_note_2_outlined, s.notes!),
-      ],
+          ),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AF.radiusList),
+            child: ColoredBox(
+              color: AF.card2,
+              child: Column(
+                children: [
+                  for (var i = 0; i < rows.length; i++) ...[
+                    if (i > 0) const Divider(height: 1, thickness: 1, indent: 54, color: AF.sep),
+                    rows[i],
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
     ),
   );
 }
 
+/// Placeholders in the shape of the screen while it loads.
 class _LoadingSkeleton extends StatelessWidget {
   const _LoadingSkeleton();
 
   @override
   Widget build(BuildContext context) => ListView(
     physics: const NeverScrollableScrollPhysics(),
-    padding: EdgeInsets.fromLTRB(Brand.sidePadding, 8, Brand.sidePadding, _listBottom(context)),
-    children: const [
-      Row(
+    padding: EdgeInsets.fromLTRB(AF.side, 8, AF.side, _listBottom(context)),
+    children: [
+      const Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GlassSkeleton(height: 34, width: 190, radius: 10),
-                SizedBox(height: 8),
-                GlassSkeleton(height: 16, width: 220, radius: 8),
+                AfSkeleton(height: 14, width: 120, radius: 7),
+                SizedBox(height: 10),
+                AfSkeleton(height: 34, width: 200, radius: 10),
               ],
             ),
           ),
-          GlassSkeleton(height: 44, width: 44, radius: 22),
+          AfSkeleton(height: 38, width: 38, radius: 19),
         ],
       ),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 92, radius: 24),
-      SizedBox(height: 16),
-      GlassSkeleton(height: 76, radius: 28),
-      SizedBox(height: Brand.sectionGap),
-      GlassSkeleton(height: 24, width: 150, radius: 8),
-      SizedBox(height: 12),
-      GlassSkeleton(height: 210, radius: 24),
-      SizedBox(height: 16),
-      GlassSkeleton(height: 54, radius: 27),
+      const SizedBox(height: 20),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [for (var i = 0; i < 7; i++) const AfSkeleton(height: 71, width: 40, radius: 16)],
+      ),
+      const SizedBox(height: AF.gap),
+      const AfSkeleton(height: 26, width: 170, radius: 8),
+      const SizedBox(height: 12),
+      const AfSkeleton(height: 236),
+      const SizedBox(height: 12),
+      const AfSkeleton(height: 148, radius: AF.radiusList),
+      const SizedBox(height: AF.gap),
+      const AfSkeleton(height: 54, radius: 27),
     ],
   );
 }
 
-/// Session card shared by the trainer schedule.
+/// Session row of the trainer schedule (inside an inset list): start time and duration, the client, the note, a
+/// hint to mark a session that ended unmarked, and the status or a chevron when the session can be acted on.
 class SessionTile extends StatelessWidget {
-  const SessionTile({
-    super.key,
-    required this.session,
-    required this.fmt,
-    this.showTrainer = false,
-    this.onTap,
-    this.now,
-  });
+  const SessionTile({super.key, required this.session, required this.fmt, this.onTap, this.now});
   final TrainingSession session;
   final Fmt fmt;
-  final bool showTrainer;
   final VoidCallback? onTap;
 
   /// Injected in tests; defaults to the current time.
   final DateTime? now;
+
+  /// Left inset of the row text (and of the separators between rows).
+  static const textInset = 16.0 + 56 + 14;
 
   @override
   Widget build(BuildContext context) {
@@ -1139,68 +1155,92 @@ class SessionTile extends StatelessWidget {
     final s = session;
     final ended = s.hasEndedUnmarked(now ?? DateTime.now());
     final (String? label, Color color) = switch (s.status) {
-      TrainingSessionStatus.scheduled when ended => (t.sessionEnded, AppColors.textSecondary),
-      TrainingSessionStatus.scheduled => (null, AppColors.accent),
-      TrainingSessionStatus.completed => (t.sessionCompleted, AppColors.blue),
-      TrainingSessionStatus.cancelled => (t.sessionCancelled, AppColors.red),
+      TrainingSessionStatus.scheduled when ended => (t.sessionEnded, AF.textSecondary),
+      TrainingSessionStatus.scheduled => (null, AF.exercise),
+      TrainingSessionStatus.completed => (t.sessionCompleted, AF.stand),
+      TrainingSessionStatus.cancelled => (t.sessionCancelled, AF.danger),
     };
-    return AppCard(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            width: 62,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(14)),
-            child: Column(
-              children: [
-                Text(fmt.time(s.startsAt), style: Theme.of(context).textTheme.titleMedium),
-                Text(
-                  t.minutes(s.durationMinutes),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap!();
+              },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AF.card2, borderRadius: BorderRadius.circular(12)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      fmt.time(s.startsAt),
+                      style: TextStyle(
+                        color: s.status == TrainingSessionStatus.cancelled ? AF.textSecondary : AF.text,
+                        fontSize: 16,
+                        height: 1.15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        t.minutes(s.durationMinutes),
+                        maxLines: 1,
+                        style: const TextStyle(color: AF.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(_dayLabel(t, s.startsAt), style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 2),
-                Text(
-                  showTrainer ? t.withTrainer(s.trainer.fullName) : t.withClient(s.client.fullName),
-                  style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.client.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                    if (s.notes != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        s.notes!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AF.textSecondary, fontSize: 13),
+                      ),
+                    ],
+                    if (ended && onTap != null) ...[
+                      const SizedBox(height: 3),
+                      Text(t.markResultHint, style: const TextStyle(color: AF.warning, fontSize: 13)),
+                    ],
+                  ],
                 ),
-                if (s.notes != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    s.notes!,
-                    style: Theme.of(context).textTheme.bodySmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-                if (ended && onTap != null) ...[
-                  const SizedBox(height: 4),
-                  Text(t.markResultHint, style: const TextStyle(color: AppColors.orange, fontSize: 12)),
-                ],
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              if (label != null)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 130),
+                  child: StatusChip(label: label, color: color, dot: false),
+                )
+              else if (onTap != null)
+                const Icon(Icons.chevron_right_rounded, color: AF.textTertiary, size: 22),
+            ],
           ),
-          if (label != null) StatusPill(label, color: color),
-        ],
+        ),
       ),
     );
-  }
-
-  String _dayLabel(AppLocalizations t, DateTime instant) {
-    final club = fmt.toClub(instant);
-    final day = DateTime(club.year, club.month, club.day);
-    final today = fmt.clubToday();
-    if (day == today) return t.todayLabel;
-    if (day == today.add(const Duration(days: 1))) return t.tomorrowLabel;
-    return fmt.weekdayDate(instant);
   }
 }

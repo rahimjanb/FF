@@ -9,7 +9,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../formatters.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'barcode_screen.dart';
 import 'food_photo.dart';
 import 'food_search_sheet.dart';
@@ -85,7 +85,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
   }
 
   Future<void> _add(MealType meal) async {
-    final source = await showGlassSheet<_AddSource>(context, builder: (_) => _AddSheet(meal: meal));
+    final source = await showAfSheet<_AddSource>(context, builder: (_) => _AddSheet(meal: meal));
     if (source == null || !mounted) return;
     final t = AppLocalizations.of(context);
     switch (source) {
@@ -94,7 +94,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
         if (pick == null || !mounted) return;
         if (await saveFoodPick(context, pick, meal: meal, date: _date)) _load();
       case _AddSource.recent:
-        final entry = await showGlassSheet<DiaryEntry>(context, builder: (_) => const _RecentSheet());
+        final entry = await showAfSheet<DiaryEntry>(context, builder: (_) => const _RecentSheet());
         if (entry == null || !mounted) return;
         try {
           await _repo.repeatEntry(entry.id, date: _date, mealType: meal);
@@ -104,7 +104,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
           if (mounted) showSnack(context, errorText(t, e));
         }
       case _AddSource.scans:
-        final scanId = await showGlassSheet<String>(context, builder: (_) => const _ScansSheet());
+        final scanId = await showAfSheet<String>(context, builder: (_) => const _ScansSheet());
         if (scanId == null || !mounted) return;
         await openScanResult(context, scanId, profile: widget.profile, onChanged: _load, picker: widget.picker);
       case _AddSource.barcode:
@@ -141,7 +141,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
       title: t.foodDiary,
       onRefresh: _load,
       children: [
-        GlassCard(
+        AfCard(
           radius: 22,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: Row(
@@ -150,21 +150,21 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                 key: const Key('diary-prev'),
                 tooltip: t.previousDay,
                 onPressed: () => _shift(-1),
-                icon: const Icon(Icons.chevron_left_rounded, color: Brand.textPrimary),
+                icon: const Icon(Icons.chevron_left_rounded, color: AF.text),
               ),
               Expanded(
                 child: Text(
                   dayLabel,
                   key: const Key('diary-date'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AF.text, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
               IconButton(
                 key: const Key('diary-next'),
                 tooltip: t.nextDay,
                 onPressed: _date == today ? null : () => _shift(1),
-                icon: Icon(Icons.chevron_right_rounded, color: _date == today ? Brand.textTertiary : Brand.textPrimary),
+                icon: Icon(Icons.chevron_right_rounded, color: _date == today ? AF.textTertiary : AF.text),
               ),
             ],
           ),
@@ -173,11 +173,11 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
         if (_error != null && day == null)
           ErrorView(error: _error!, onRetry: _load)
         else if (day == null)
-          const GlassSkeleton(height: 220, radius: Brand.radiusHero)
+          const AfSkeleton(height: 220, radius: AF.radiusHero)
         else ...[
           _DayTotals(day: day),
           for (final m in MealType.values) ...[
-            const SizedBox(height: Brand.sectionGap),
+            const SizedBox(height: AF.gap),
             _MealSection(meal: day.meal(m), onAdd: () => _add(m), onOpen: _open),
           ],
         ],
@@ -197,10 +197,9 @@ class _DayTotals extends StatelessWidget {
     final target = day.target;
     final consumed = day.totals.kcal;
     final remaining = target == null ? null : target.kcal - consumed;
-    return GlassCard(
+    return AfCard(
       key: const Key('diary-totals'),
-      radius: Brand.radiusHero,
-      glow: true,
+      radius: AF.radiusHero,
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
@@ -214,14 +213,14 @@ class _DayTotals extends StatelessWidget {
                   children: [
                     Text(
                       t.eatenKcal(fmt.kcal(consumed)),
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
                     if (remaining != null)
                       Text(
                         remaining >= 0 ? t.remainingKcal(fmt.kcal(remaining)) : t.overKcal(fmt.kcal(-remaining)),
                         style: TextStyle(
-                          color: remaining >= 0 ? Brand.successText : Brand.flame,
+                          color: remaining >= 0 ? AF.green : AF.warning,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -229,11 +228,11 @@ class _DayTotals extends StatelessWidget {
                     if (NutritionFmt.isWide(day.totals))
                       Text(
                         t.kcalRangeLabel(fmt.kcalRange(day.totals)!),
-                        style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                        style: TextStyle(color: AF.textSecondary, fontSize: 12),
                       ),
                     if (day.totals.incomplete) ...[
                       const SizedBox(height: 6),
-                      SoftTag(t.incompleteData, color: Brand.warningText),
+                      SoftTag(t.incompleteData, color: AF.warning),
                     ],
                   ],
                 ),
@@ -267,18 +266,18 @@ class _MealSection extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, bottom: 10),
           child: Row(
             children: [
-              Icon(mealTypeIcon(meal.mealType), color: Brand.clock, size: 20),
+              Icon(mealTypeIcon(meal.mealType), color: AF.stand, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   meal.entries.isEmpty ? label : '$label · ${fmt.kcal(meal.totals.kcal)} ${t.unitKcal}',
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ),
               TextButton.icon(
                 key: Key('meal-add-${meal.mealType.name}'),
                 onPressed: onAdd,
-                style: TextButton.styleFrom(foregroundColor: Brand.accent, minimumSize: const Size(44, 44)),
+                style: TextButton.styleFrom(foregroundColor: AF.exercise, minimumSize: const Size(44, 44)),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: Text(t.addIngredientShort),
               ),
@@ -286,14 +285,14 @@ class _MealSection extends StatelessWidget {
           ),
         ),
         if (meal.entries.isEmpty)
-          GlassCard(
+          AfCard(
             radius: 18,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             onTap: onAdd,
-            child: Text(t.mealEmpty, style: TextStyle(color: Brand.textTertiary, fontSize: 13)),
+            child: Text(t.mealEmpty, style: TextStyle(color: AF.textTertiary, fontSize: 13)),
           )
         else
-          GlassList(
+          InsetList(
             dividerIndent: 80,
             children: [for (final e in meal.entries) _EntryRow(entry: e, onTap: () => onOpen(e))],
           ),
@@ -324,7 +323,7 @@ class _EntryRow extends StatelessWidget {
                 ? ScanPhoto(scanId: entry.scanId, size: 52)
                 : SizedBox.square(
                     dimension: 52,
-                    child: IconPlate(icon: mealTypeIcon(entry.mealType), size: 52, color: Brand.accent, iconColor: Brand.clock),
+                    child: IconBadge(icon: mealTypeIcon(entry.mealType), size: 52, color: AF.exercise, iconColor: AF.stand),
                   ),
             const SizedBox(width: 14),
             Expanded(
@@ -335,18 +334,18 @@ class _EntryRow extends StatelessWidget {
                     entry.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${Fmt(lang).time(entry.eatenAt)} · ${fmt.grams(entry.totals.grams)}',
-                    style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                    style: TextStyle(color: AF.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${t.proteinShort} ${fmt.macro(v.protein)} · ${t.fatShort} ${fmt.macro(v.fat)} · '
                     '${t.carbsShort} ${fmt.macro(v.carbs)}',
-                    style: TextStyle(color: Brand.textTertiary, fontSize: 12),
+                    style: TextStyle(color: AF.textTertiary, fontSize: 12),
                   ),
                 ],
               ),
@@ -356,10 +355,10 @@ class _EntryRow extends StatelessWidget {
               children: [
                 Text(
                   fmt.kcal(entry.totals.kcal, rough: NutritionFmt.isWide(entry.totals)),
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w700),
                 ),
-                Text(t.unitKcal, style: TextStyle(color: Brand.textSecondary, fontSize: 11)),
-                if (entry.totals.incomplete) const Icon(Icons.info_outline_rounded, size: 14, color: Brand.warningText),
+                Text(t.unitKcal, style: TextStyle(color: AF.textSecondary, fontSize: 11)),
+                if (entry.totals.incomplete) const Icon(Icons.info_outline_rounded, size: 14, color: AF.warning),
               ],
             ),
           ],
@@ -378,8 +377,8 @@ class _AddSheet extends StatelessWidget {
     final t = AppLocalizations.of(context);
     Widget row(String key, IconData icon, Color color, String title, _AddSource source) => ListTile(
       key: Key(key),
-      leading: IconPlate(icon: icon, color: color, iconColor: color, size: 38),
-      title: Text(title, style: const TextStyle(color: Brand.textPrimary, fontWeight: FontWeight.w600)),
+      leading: IconBadge(icon: icon, color: color, iconColor: color, size: 38),
+      title: Text(title, style: const TextStyle(color: AF.text, fontWeight: FontWeight.w600)),
       onTap: () => Navigator.of(context).pop(source),
     );
     return Column(
@@ -390,13 +389,13 @@ class _AddSheet extends StatelessWidget {
         Text(
           t.addToMeal(mealTypeLabel(t, meal)),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 12),
-        row('add-search', Icons.search_rounded, Brand.accent, t.addFromSearch, _AddSource.search),
-        row('add-recent', Icons.replay_rounded, Brand.purple, t.addFromRecent, _AddSource.recent),
-        row('add-scans', Icons.photo_library_outlined, Brand.clock, t.addFromScans, _AddSource.scans),
-        row('add-barcode', Icons.qr_code_scanner_rounded, Brand.successText, t.barcodeTitle, _AddSource.barcode),
+        row('add-search', Icons.search_rounded, AF.exercise, t.addFromSearch, _AddSource.search),
+        row('add-recent', Icons.replay_rounded, AF.purple, t.addFromRecent, _AddSource.recent),
+        row('add-scans', Icons.photo_library_outlined, AF.stand, t.addFromScans, _AddSource.scans),
+        row('add-barcode', Icons.qr_code_scanner_rounded, AF.green, t.barcodeTitle, _AddSource.barcode),
       ],
     );
   }
@@ -417,7 +416,7 @@ class _RecentSheet extends StatelessWidget {
         Text(
           t.addFromRecent,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -425,18 +424,18 @@ class _RecentSheet extends StatelessWidget {
           child: AsyncView<List<DiaryEntry>>(
             load: () => context.read<NutritionRepository>().recentEntries(),
             builder: (context, entries, _) => entries.isEmpty
-                ? Center(child: Text(t.noRecent, style: TextStyle(color: Brand.textSecondary)))
+                ? Center(child: Text(t.noRecent, style: TextStyle(color: AF.textSecondary)))
                 : ListView(
                     children: [
                       for (final e in entries)
                         ListTile(
                           key: Key('recent-${e.id}'),
-                          title: Text(e.name, style: const TextStyle(color: Brand.textPrimary, fontWeight: FontWeight.w600)),
+                          title: Text(e.name, style: const TextStyle(color: AF.text, fontWeight: FontWeight.w600)),
                           subtitle: Text(
                             '${fmt.grams(e.totals.grams)} · ${fmt.kcal(e.totals.kcal)} ${t.unitKcal}',
-                            style: TextStyle(color: Brand.textSecondary),
+                            style: TextStyle(color: AF.textSecondary),
                           ),
-                          trailing: const Icon(Icons.add_circle_outline_rounded, color: Brand.accent),
+                          trailing: const Icon(Icons.add_circle_outline_rounded, color: AF.exercise),
                           onTap: () => Navigator.of(context).pop(e),
                         ),
                     ],
@@ -464,7 +463,7 @@ class _ScansSheet extends StatelessWidget {
         Text(
           t.addFromScans,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -472,7 +471,7 @@ class _ScansSheet extends StatelessWidget {
           child: AsyncView(
             load: () => context.read<NutritionRepository>().history(pageSize: 30),
             builder: (context, page, _) => page.items.isEmpty
-                ? Center(child: Text(t.noScansYet, textAlign: TextAlign.center, style: TextStyle(color: Brand.textSecondary)))
+                ? Center(child: Text(t.noScansYet, textAlign: TextAlign.center, style: TextStyle(color: AF.textSecondary)))
                 : ListView(
                     children: [
                       for (final s in page.items.where((s) => s.status != FoodScanStatus.notFood))
@@ -483,11 +482,11 @@ class _ScansSheet extends StatelessWidget {
                             s.title.isEmpty ? t.unknownDish : s.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Brand.textPrimary, fontWeight: FontWeight.w600),
+                            style: const TextStyle(color: AF.text, fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
                             [Fmt(lang).dateTime(s.createdAt), if (s.kcal != null) '≈ ${fmt.kcal(s.kcal!)} ${t.unitKcal}'].join(' · '),
-                            style: TextStyle(color: Brand.textSecondary),
+                            style: TextStyle(color: AF.textSecondary),
                           ),
                           onTap: () => Navigator.of(context).pop(s.id),
                         ),
@@ -678,7 +677,7 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
 
   Future<void> _delete() async {
     final t = AppLocalizations.of(context);
-    final ok = await showGlassSheet<bool>(
+    final ok = await showAfSheet<bool>(
       context,
       builder: (_) => ConfirmSheet(title: t.deleteEntryTitle, body: t.deleteEntryBody, confirm: t.deleteAction),
     );
@@ -708,14 +707,14 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
         title: _entry.name,
         subtitle: '${mealTypeLabel(t, _meal)} · ${Fmt(lang).time(_eatenAt)}',
         actions: [
-          GlassCircleButton(
+          AfCircleButton(
             key: const Key('entry-repeat'),
             icon: Icons.replay_rounded,
             iconSize: 20,
             tooltip: t.repeatToday,
             onTap: _repeat,
           ),
-          GlassCircleButton(
+          AfCircleButton(
             key: const Key('entry-delete'),
             icon: Icons.delete_outline_rounded,
             iconSize: 20,
@@ -724,7 +723,7 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
           ),
         ],
         bottom: _dirty
-            ? GradientPillButton(
+            ? PrimaryButton(
                 key: const Key('entry-save'),
                 label: t.save,
                 icon: Icons.check_rounded,
@@ -738,29 +737,28 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
             SizedBox(
               height: 200,
               width: double.infinity,
-              child: ScanPhoto(scanId: _entry.scanId, size: null, radius: Brand.radiusHero),
+              child: ScanPhoto(scanId: _entry.scanId, size: null, radius: AF.radiusHero),
             ),
             const SizedBox(height: 16),
           ],
-          GlassCard(
+          AfCard(
             key: const Key('entry-totals'),
-            radius: Brand.radiusHero,
-            glow: true,
+            radius: AF.radiusHero,
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   _dirty ? '≈ ${fmt.kcal(preview.kcal)} ${t.unitKcal}' : fmt.kcalTotal(totals),
-                  style: const TextStyle(color: Brand.textPrimary, fontSize: 30, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: AF.text, fontSize: 30, fontWeight: FontWeight.w700),
                 ),
                 if (!_dirty && fmt.kcalRange(totals) != null)
-                  Text(t.kcalRangeLabel(fmt.kcalRange(totals)!), style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+                  Text(t.kcalRangeLabel(fmt.kcalRange(totals)!), style: TextStyle(color: AF.textSecondary, fontSize: 13)),
                 if (_dirty)
-                  Text(t.recalcOnSave, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+                  Text(t.recalcOnSave, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
                 if (totals.incomplete && !_dirty) ...[
                   const SizedBox(height: 6),
-                  SoftTag(t.incompleteData, color: Brand.warningText),
+                  SoftTag(t.incompleteData, color: AF.warning),
                 ],
                 const SizedBox(height: 14),
                 if (_dirty)
@@ -770,9 +768,9 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
               ],
             ),
           ),
-          const SizedBox(height: Brand.sectionGap),
-          GlassSectionHeader(t.ingredients, action: t.addIngredientShort, onAction: _addItem),
-          GlassList(
+          const SizedBox(height: AF.gap),
+          SectionHeader(t.ingredients, action: t.addIngredientShort, onAction: _addItem),
+          InsetList(
             children: [
               for (final i in _items)
                 Padding(
@@ -788,18 +786,18 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
                               i.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                              style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 3),
                             if (i.per100 == null)
-                              Text(t.noNutritionData, style: const TextStyle(color: Brand.warningText, fontSize: 12))
+                              Text(t.noNutritionData, style: const TextStyle(color: AF.warning, fontSize: 12))
                             else
                               Row(
                                 children: [
                                   if (i.source != null) ...[SourceChip(source: i.source!), const SizedBox(width: 6)],
                                   Text(
                                     '${fmt.kcal(i.per100!.kcal * i.grams / 100)} ${t.unitKcal}',
-                                    style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                                    style: TextStyle(color: AF.textSecondary, fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -811,14 +809,14 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
                         onPressed: () => _grams(i),
                         child: Text(
                           fmt.grams(i.grams),
-                          style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                       ),
                       IconButton(
                         key: Key('entry-remove-${i.diaryItemId ?? i.name}'),
                         tooltip: t.deleteAction,
                         onPressed: () => _remove(i),
-                        icon: Icon(Icons.close_rounded, size: 18, color: Brand.textTertiary),
+                        icon: Icon(Icons.close_rounded, size: 18, color: AF.textTertiary),
                       ),
                     ],
                   ),
@@ -826,14 +824,14 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(t.portionSize, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+          Text(t.portionSize, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
           const SizedBox(height: 8),
           Row(
             children: [
               for (final (label, factor) in const [('×0.5', 0.5), ('×1.5', 1.5), ('×2', 2.0)]) ...[
                 if (factor != 0.5) const SizedBox(width: 10),
                 Expanded(
-                  child: GlassPillButton(
+                  child: SecondaryButton(
                     key: Key('entry-scale-$factor'),
                     label: label,
                     icon: Icons.tune_rounded,
@@ -844,26 +842,26 @@ class _DiaryEntryScreenState extends State<DiaryEntryScreen> {
               ],
             ],
           ),
-          const SizedBox(height: Brand.sectionGap),
-          GlassSectionHeader(t.mealTypeTitle),
+          const SizedBox(height: AF.gap),
+          SectionHeader(t.mealTypeTitle),
           MealTypeSelector(value: _meal, onChanged: (m) => _edit(() => _meal = m)),
           const SizedBox(height: 12),
-          GlassCard(
+          AfCard(
             key: const Key('entry-time'),
             radius: 16,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             onTap: _pickTime,
             child: Row(
               children: [
-                Icon(Icons.schedule_rounded, color: Brand.textSecondary, size: 20),
+                Icon(Icons.schedule_rounded, color: AF.textSecondary, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     '${t.eatenAt}: ${Fmt(lang).time(_eatenAt)}',
-                    style: const TextStyle(color: Brand.textPrimary, fontSize: 15),
+                    style: const TextStyle(color: AF.text, fontSize: 15),
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: Brand.textSecondary),
+                Icon(Icons.chevron_right_rounded, color: AF.textTertiary),
               ],
             ),
           ),

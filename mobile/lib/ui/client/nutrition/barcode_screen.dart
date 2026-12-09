@@ -9,7 +9,7 @@ import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'food_photo.dart';
 import 'food_search_sheet.dart';
 import 'nutrition_widgets.dart';
@@ -115,7 +115,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
   }
 
   Future<void> _notFound(String code) async {
-    final choice = await showGlassSheet<_NotFoundChoice>(
+    final choice = await showAfSheet<_NotFoundChoice>(
       context,
       builder: (_) => _NotFoundView(code: code, labelAvailable: widget.profile?.aiAvailable ?? false),
     );
@@ -195,7 +195,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
       children: [
         if (_camera != null) ...[
           ClipRRect(
-            borderRadius: BorderRadius.circular(Brand.radiusHero),
+            borderRadius: BorderRadius.circular(AF.radiusHero),
             child: AspectRatio(
               aspectRatio: 4 / 3,
               child: Stack(
@@ -214,7 +214,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
                                 ? t.foodPhotoPermission
                                 : t.barcodeCameraUnavailable,
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Brand.textSecondary, fontSize: 14),
+                            style: TextStyle(color: AF.textSecondary, fontSize: 14),
                           ),
                         ),
                       ),
@@ -227,7 +227,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
                         height: 120,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Brand.clock, width: 2),
+                          border: Border.all(color: AF.stand, width: 2),
                         ),
                       ),
                     ),
@@ -235,7 +235,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
                   if (_busy)
                     const ColoredBox(
                       color: Color(0x88000000),
-                      child: Center(child: CircularProgressIndicator(color: Brand.clock)),
+                      child: Center(child: CircularProgressIndicator(color: AF.stand)),
                     ),
                 ],
               ),
@@ -243,7 +243,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
           ),
           const SizedBox(height: 16),
         ],
-        GlassSectionHeader(t.barcodeManual),
+        SectionHeader(t.barcodeManual),
         TextField(
           key: const Key('barcode-field'),
           controller: _manual,
@@ -253,7 +253,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
           onSubmitted: _lookup,
         ),
         const SizedBox(height: 12),
-        GradientPillButton(
+        PrimaryButton(
           key: const Key('barcode-find'),
           label: t.barcodeFind,
           icon: Icons.search_rounded,
@@ -262,7 +262,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
           onPressed: () => _lookup(_manual.text.trim()),
         ),
         const SizedBox(height: 12),
-        InfoRow(icon: Icons.info_outline_rounded, text: t.barcodeSourceNote, color: Brand.clock),
+        InfoRow(icon: Icons.info_outline_rounded, text: t.barcodeSourceNote, color: AF.stand),
       ],
     );
   }
@@ -282,23 +282,23 @@ class _NotFoundView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Center(
-          child: IconPlate(icon: Icons.qr_code_scanner_rounded, color: Brand.warning, iconColor: Brand.warningIcon, size: 56),
+          child: IconBadge(icon: Icons.qr_code_scanner_rounded, color: AF.warning, iconColor: AF.warning, size: 56),
         ),
         const SizedBox(height: 14),
         Text(
           t.barcodeNotFoundTitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 19, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AF.text, fontSize: 19, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Text(
           t.barcodeNotFoundBody(code),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.35),
+          style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.35),
         ),
         const SizedBox(height: 18),
         if (labelAvailable) ...[
-          GradientPillButton(
+          PrimaryButton(
             key: const Key('barcode-photo-label'),
             label: t.photoLabel,
             icon: Icons.document_scanner_outlined,
@@ -307,14 +307,14 @@ class _NotFoundView extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        GlassPillButton(
+        SecondaryButton(
           key: const Key('barcode-search'),
           label: t.findManually,
           icon: Icons.search_rounded,
           onPressed: () => Navigator.of(context).pop(_NotFoundChoice.search),
         ),
         const SizedBox(height: 10),
-        GlassPillButton(
+        SecondaryButton(
           key: const Key('barcode-create'),
           label: t.createOwnProduct,
           icon: Icons.add_rounded,

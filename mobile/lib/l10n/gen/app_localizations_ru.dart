@@ -67,9 +67,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noAccount => 'Нет аккаунта? Зарегистрируйтесь';
 
   @override
-  String get haveAccount => 'Уже есть аккаунт? Войти';
-
-  @override
   String get smsNotice =>
       'Подтверждение номера по SMS появится в следующем обновлении.';
 
@@ -168,7 +165,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get language => 'Язык';
 
   @override
-  String get tabHome => 'Главная';
+  String get tabHome => 'Сводка';
 
   @override
   String get tabMembership => 'Абонемент';
@@ -190,21 +187,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tabSchedule => 'Расписание';
-
-  @override
-  String greetingMorning(String name) {
-    return 'Доброе утро, $name';
-  }
-
-  @override
-  String greetingDay(String name) {
-    return 'Добрый день, $name';
-  }
-
-  @override
-  String greetingEvening(String name) {
-    return 'Добрый вечер, $name';
-  }
 
   @override
   String get membership => 'Абонемент';
@@ -281,9 +263,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get period => 'Срок действия';
 
   @override
-  String get type => 'Тип';
-
-  @override
   String get nextWorkout => 'Ближайшая тренировка';
 
   @override
@@ -306,9 +285,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get visits => 'Посещения';
 
   @override
-  String get visitsThisMonth => 'В этом месяце';
-
-  @override
   String get visitsTotal => 'Всего';
 
   @override
@@ -318,9 +294,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String pendingRequestTo(String name) {
     return 'Заявка тренеру $name на рассмотрении';
   }
-
-  @override
-  String get trainersTitle => 'Тренеры клуба';
 
   @override
   String get noTrainers => 'Тренеров пока нет';
@@ -395,16 +368,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String minutes(int count) {
     return '$count мин';
-  }
-
-  @override
-  String withTrainer(String name) {
-    return 'Тренер: $name';
-  }
-
-  @override
-  String withClient(String name) {
-    return 'Клиент: $name';
   }
 
   @override
@@ -657,9 +620,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get membershipPlansSubtitle => 'Выберите подходящий тариф';
-
-  @override
   String get membershipManageSubtitle => 'Управление и история';
 
   @override
@@ -767,18 +727,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusExpiring => 'Скоро истекает';
 
   @override
-  String ofTotal(int total) {
-    return 'из $total';
-  }
-
-  @override
   String get validTillLabel => 'Действует до';
 
   @override
   String get ownerLabel => 'Владелец';
-
-  @override
-  String get numberLabel => 'Номер';
 
   @override
   String get showQrPass => 'Показать QR-пропуск';
@@ -794,9 +746,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionChangePlan => 'Сменить';
-
-  @override
-  String get includedTitle => 'Включено в абонемент';
 
   @override
   String get startLabel => 'Начало';
@@ -825,9 +774,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get perMonth => '/ мес';
 
   @override
-  String get editProfile => 'Редактировать профиль';
-
-  @override
   String get phoneStatusConfirmed => 'Подтверждён';
 
   @override
@@ -847,9 +793,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String filledOf(int filled, int total) {
     return '$filled из $total заполнено';
   }
-
-  @override
-  String get addEmail => 'Добавить email';
 
   @override
   String get settings => 'Настройки';
@@ -881,9 +824,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageName => 'Русский';
 
   @override
-  String get workoutsSubtitle => 'Расписание и история занятий';
-
-  @override
   String get openCalendar => 'Календарь';
 
   @override
@@ -891,9 +831,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noActiveMembership => 'Нет действующего абонемента';
-
-  @override
-  String get renewAtReception => 'Продлите на ресепшене';
 
   @override
   String get getMembership => 'Оформить';
@@ -931,22 +868,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noWorkoutsOnDay => 'В этот день тренировок нет';
-
-  @override
-  String trainersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count тренера',
-      many: '$count тренеров',
-      few: '$count тренера',
-      one: '$count тренер',
-    );
-    return '$_temp0 · выберите своего';
-  }
-
-  @override
-  String get searchTrainersHint => 'Поиск по имени или направлению';
 
   @override
   String get clearSearch => 'Очистить';
@@ -1006,9 +927,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get requestExplain => 'Тренер получит заявку и подтвердит её';
-
-  @override
-  String get clubApp => 'Клубное приложение';
 
   @override
   String get phoneNumberHint => 'Номер телефона';
@@ -2948,4 +2866,190 @@ class AppLocalizationsRu extends AppLocalizations {
   String phoneGateTextTelegramOrSms(String phone) {
     return 'Клуб просит подтвердить номер $phone: пришлём код в Telegram или по SMS. Это нужно сделать один раз.';
   }
+
+  @override
+  String get summaryActivity => 'Активность';
+
+  @override
+  String get summaryRingVisits => 'Посещения';
+
+  @override
+  String get summaryRingSessions => 'Тренировки';
+
+  @override
+  String get summaryRingDays => 'Дни в клубе';
+
+  @override
+  String get summaryUnitTimes => 'раз';
+
+  @override
+  String get summaryUnitSessions => 'зан.';
+
+  @override
+  String get summaryUnitDays => 'дн.';
+
+  @override
+  String get summaryNoMembershipHint =>
+      'Выберите тариф онлайн или оформите на ресепшене клуба';
+
+  @override
+  String get summaryChoosePlan => 'Выбрать тариф';
+
+  @override
+  String get summaryTrends => 'Тренды';
+
+  @override
+  String get summaryWeekVisits => 'Посещения за неделю';
+
+  @override
+  String get profileAdd => 'Добавить';
+
+  @override
+  String get profileEdit => 'Редактировать';
+
+  @override
+  String get profileSupportSoon =>
+      'Связь с поддержкой клуба скоро появится в приложении';
+
+  @override
+  String get profileRulesSoon => 'Правила клуба скоро появятся в приложении';
+
+  @override
+  String get profileNotificationsEmptyHint =>
+      'Здесь появятся ответы тренеров, новые тренировки и новости абонемента';
+
+  @override
+  String get profileUnread => 'Не прочитано';
+
+  @override
+  String get workoutsRenewHint => 'Продлите онлайн или на ресепшене';
+
+  @override
+  String get workoutsShowAll => 'Все';
+
+  @override
+  String trainerCabinetClientsOverline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count клиента',
+      many: '$count клиентов',
+      few: '$count клиента',
+      one: '$count клиент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trainerCabinetPendingOverline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count новой заявки',
+      many: '$count новых заявок',
+      few: '$count новые заявки',
+      one: '$count новая заявка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainerCabinetPublicProfile => 'Анкета для клиентов';
+
+  @override
+  String get trainerCabinetPublicProfileHint =>
+      'Специализацию и рассказ о себе клиенты видят в списке тренеров';
+
+  @override
+  String trainersOverline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count тренера',
+      many: '$count тренеров',
+      few: '$count тренера',
+      one: '$count тренер',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainersSearchHint => 'Имя или направление';
+
+  @override
+  String get trainersFilterAll => 'Все';
+
+  @override
+  String get trainersPendingHint =>
+      'Тренер ответит в приложении — мы пришлём уведомление';
+
+  @override
+  String get loginHaveAccount => 'Уже есть аккаунт?';
+
+  @override
+  String get membershipPlansOverline => 'Выберите тариф';
+
+  @override
+  String get membershipIncluded => 'Включено';
+
+  @override
+  String get membershipIncludedVisits => 'Посещения';
+
+  @override
+  String membershipRingOfDays(int total) {
+    return 'из $total дн.';
+  }
+
+  @override
+  String membershipFeatureFreeze(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Заморозка $count раза по $days',
+      many: 'Заморозка $count раз по $days',
+      few: 'Заморозка $count раза по $days',
+      one: 'Заморозка $count раз по $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membershipSavings(String amount) {
+    return 'Экономия $amount';
+  }
+
+  @override
+  String membershipFreezesLeftValue(int left, int total) {
+    return 'осталось $left из $total';
+  }
+
+  @override
+  String get membershipFreezeUnavailableValue => 'Недоступна';
+
+  @override
+  String membershipFrozenUntilValue(String date) {
+    return 'до $date';
+  }
+
+  @override
+  String get membershipChangeTitle => 'Смена тарифа';
+
+  @override
+  String get membershipChangeHint =>
+      'Выберите новый тариф и оплатите его на ресепшене. Администратор оформит его с сегодняшнего дня или после окончания текущего — как договоритесь.';
+
+  @override
+  String get membershipGuestSoon => 'Гостевые визиты скоро будут доступны';
+
+  @override
+  String get membershipAutoRenew => 'Автопродление';
+
+  @override
+  String get membershipAutoRenewHint => 'Появится вместе с онлайн-оплатой';
+
+  @override
+  String get membershipAutoRenewSoon => 'Автопродление скоро будет доступно';
+
+  @override
+  String get membershipIncludedFreeze => 'Заморозка';
 }

@@ -8,7 +8,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../formatters.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'ai_consent.dart';
 import 'analytics_screen.dart';
 import 'barcode_screen.dart';
@@ -132,7 +132,7 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
       onRefresh: _load,
       actions: [
         if (profile != null)
-          GlassCircleButton(
+          AfCircleButton(
             key: const Key('hub-settings'),
             icon: Icons.tune_rounded,
             iconSize: 20,
@@ -144,42 +144,42 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
         if (_error != null && profile == null)
           ErrorView(error: _error!, onRetry: _load)
         else if (_loading && profile == null) ...[
-          const GlassSkeleton(height: 190, radius: Brand.radiusHero),
+          const AfSkeleton(height: 190, radius: AF.radiusHero),
           const SizedBox(height: 16),
-          const GlassSkeleton(height: 120),
+          const AfSkeleton(height: 120),
         ] else if (profile != null) ...[
           _TodayCard(daily: _today, profile: profile, onOpenDiary: _openDiary, onSetup: _openProfile),
-          const SizedBox(height: Brand.sectionGap),
+          const SizedBox(height: AF.gap),
           if (profile.aiAvailable) ...[
             _CameraButton(onTap: () => _scan(FoodPhotoSource.camera)),
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: GlassActionTile(
+                  child: QuickAction(
                     key: const Key('hub-gallery'),
                     icon: Icons.photo_library_outlined,
-                    color: Brand.clock,
+                    color: AF.stand,
                     label: t.fromGallery,
                     onTap: () => _scan(FoodPhotoSource.gallery),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GlassActionTile(
+                  child: QuickAction(
                     key: const Key('hub-barcode'),
                     icon: Icons.qr_code_scanner_rounded,
-                    color: Brand.successText,
+                    color: AF.green,
                     label: t.barcodeTitle,
                     onTap: _barcode,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GlassActionTile(
+                  child: QuickAction(
                     key: const Key('hub-label'),
                     icon: Icons.document_scanner_outlined,
-                    color: Brand.warningText,
+                    color: AF.warning,
                     label: t.labelShort,
                     onTap: () => _scan(FoodPhotoSource.camera, mode: ScanMode.label),
                   ),
@@ -194,39 +194,39 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
                   profile.scansPerDay,
                 ),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Brand.textTertiary, fontSize: 12),
+                style: TextStyle(color: AF.textTertiary, fontSize: 12),
               ),
             ],
           ] else ...[
-            GlassCard(
+            AfCard(
               key: const Key('hub-ai-off'),
               radius: 20,
-              child: InfoRow(icon: Icons.auto_awesome_outlined, text: t.aiOffInfo, color: Brand.clock),
+              child: InfoRow(icon: Icons.auto_awesome_outlined, text: t.aiOffInfo, color: AF.stand),
             ),
             const SizedBox(height: 10),
-            GlassActionTile(
+            QuickAction(
               key: const Key('hub-barcode'),
               icon: Icons.qr_code_scanner_rounded,
-              color: Brand.successText,
+              color: AF.green,
               label: t.barcodeTitle,
               onTap: _barcode,
             ),
           ],
           const SizedBox(height: 10),
-          GlassPillButton(
+          SecondaryButton(
             key: const Key('hub-manual'),
             label: t.addManually,
             icon: Icons.edit_note_rounded,
             onPressed: _manual,
           ),
-          const SizedBox(height: Brand.sectionGap),
-          GlassList(
+          const SizedBox(height: AF.gap),
+          InsetList(
             dividerIndent: 68,
             children: [
               _LinkRow(
                 key: const Key('hub-diary'),
                 icon: Icons.menu_book_rounded,
-                color: Brand.accent,
+                color: AF.exercise,
                 title: t.foodDiary,
                 subtitle: t.foodDiaryHint,
                 onTap: _openDiary,
@@ -234,7 +234,7 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
               _LinkRow(
                 key: const Key('hub-analytics'),
                 icon: Icons.insights_rounded,
-                color: Brand.purple,
+                color: AF.purple,
                 title: t.nutritionAnalytics,
                 subtitle: t.nutritionAnalyticsHint,
                 onTap: () => openNutritionAnalytics(context, profile: _profile),
@@ -243,15 +243,15 @@ class _NutritionHubScreenState extends State<NutritionHubScreen> {
                 _LinkRow(
                   key: const Key('hub-consultant'),
                   icon: Icons.forum_rounded,
-                  color: Brand.clock,
+                  color: AF.stand,
                   title: t.consultantTitle,
                   subtitle: t.consultantHint,
                   onTap: _openConsultant,
                 ),
             ],
           ),
-          const SizedBox(height: Brand.sectionGap),
-          GlassSectionHeader(t.recentScans),
+          const SizedBox(height: AF.gap),
+          SectionHeader(t.recentScans),
           _History(history: _history, profile: profile, picker: widget.picker, onChanged: _changed),
         ],
       ],
@@ -273,10 +273,9 @@ class _TodayCard extends StatelessWidget {
     final target = d?.target ?? profile.target;
     final consumed = d?.totals.kcal ?? 0;
     final remaining = target == null ? null : target.kcal - consumed;
-    return GlassCard(
+    return AfCard(
       key: const Key('hub-today'),
-      radius: Brand.radiusHero,
-      glow: true,
+      radius: AF.radiusHero,
       padding: const EdgeInsets.all(20),
       onTap: onOpenDiary,
       child: Column(
@@ -290,12 +289,12 @@ class _TodayCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(t.todayLabel, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+                    Text(t.todayLabel, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
                     const SizedBox(height: 4),
                     Text(
                       t.eatenKcal(fmt.kcal(consumed)),
                       key: const Key('hub-eaten'),
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
                     if (remaining != null)
@@ -303,16 +302,16 @@ class _TodayCard extends StatelessWidget {
                         remaining >= 0 ? t.remainingKcal(fmt.kcal(remaining)) : t.overKcal(fmt.kcal(-remaining)),
                         key: const Key('hub-remaining'),
                         style: TextStyle(
-                          color: remaining >= 0 ? Brand.successText : Brand.flame,
+                          color: remaining >= 0 ? AF.green : AF.warning,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                       )
                     else
-                      Text(t.noTargetYet, style: TextStyle(color: Brand.textSecondary, fontSize: 13)),
+                      Text(t.noTargetYet, style: TextStyle(color: AF.textSecondary, fontSize: 13)),
                     if (d != null && d.totals.incomplete) ...[
                       const SizedBox(height: 6),
-                      SoftTag(t.incompleteData, color: Brand.warningText),
+                      SoftTag(t.incompleteData, color: AF.warning),
                     ],
                   ],
                 ),
@@ -323,7 +322,7 @@ class _TodayCard extends StatelessWidget {
           MacroRow(values: d?.totals.values ?? Nutrients.zero, target: target),
           if (target == null) ...[
             const SizedBox(height: 16),
-            GlassPillButton(
+            SecondaryButton(
               key: const Key('hub-setup-target'),
               label: t.setupTarget,
               icon: Icons.flag_outlined,
@@ -350,17 +349,14 @@ class _CameraButton extends StatelessWidget {
         excludeSemantics: true,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: Brand.buttonGradient,
-            borderRadius: BorderRadius.circular(Brand.radiusHero),
-            boxShadow: [
-              BoxShadow(color: Brand.accent.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 10)),
-            ],
+            color: AF.exercise,
+            borderRadius: BorderRadius.circular(AF.radiusHero),
           ),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
               key: const Key('hub-camera'),
-              borderRadius: BorderRadius.circular(Brand.radiusHero),
+              borderRadius: BorderRadius.circular(AF.radiusHero),
               onTap: onTap,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 20, 16, 20),
@@ -371,10 +367,9 @@ class _CameraButton extends StatelessWidget {
                       height: 56,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.2),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                        color: Colors.black.withValues(alpha: 0.12),
                       ),
-                      child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 28),
+                      child: const Icon(Icons.photo_camera_rounded, color: AF.onAccent, size: 28),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -383,17 +378,17 @@ class _CameraButton extends StatelessWidget {
                         children: [
                           Text(
                             t.scanFood,
-                            style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700),
+                            style: const TextStyle(color: AF.onAccent, fontSize: 19, fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             t.scanFoodHint,
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13),
+                            style: TextStyle(color: AF.onAccent.withValues(alpha: 0.7), fontSize: 13),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                    const Icon(Icons.chevron_right_rounded, color: AF.onAccent),
                   ],
                 ),
               ),
@@ -426,19 +421,19 @@ class _LinkRow extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       child: Row(
         children: [
-          IconPlate(icon: icon, color: color, iconColor: color, size: 40),
+          IconBadge(icon: icon, color: color, iconColor: color, size: 40),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
+                Text(title, style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(subtitle, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+                Text(subtitle, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded, color: Brand.textSecondary),
+          Icon(Icons.chevron_right_rounded, color: AF.textTertiary),
         ],
       ),
     ),
@@ -457,12 +452,12 @@ class _History extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final items = history?.items ?? const <FoodScanSummary>[];
     if (items.isEmpty) {
-      return GlassCard(
+      return AfCard(
         radius: 20,
-        child: InfoRow(icon: Icons.history_rounded, text: t.noScansYet, color: Brand.textSecondary),
+        child: InfoRow(icon: Icons.history_rounded, text: t.noScansYet, color: AF.textSecondary),
       );
     }
-    return GlassList(
+    return InsetList(
       key: const Key('hub-history'),
       dividerIndent: 80,
       children: [
@@ -486,10 +481,10 @@ class _HistoryRow extends StatelessWidget {
     final fmt = NutritionFmt(t, lang);
     final when = Fmt(lang).dateTime(scan.createdAt);
     final (statusText, statusColor) = switch (scan.status) {
-      FoodScanStatus.needsClarification => (t.statusNeedsClarification, Brand.warningText),
-      FoodScanStatus.notFood => (t.statusNotFood, Brand.textSecondary),
-      FoodScanStatus.failed => (t.statusFailed, Brand.redText),
-      FoodScanStatus.recognized => (null, Brand.textSecondary),
+      FoodScanStatus.needsClarification => (t.statusNeedsClarification, AF.warning),
+      FoodScanStatus.notFood => (t.statusNotFood, AF.textSecondary),
+      FoodScanStatus.failed => (t.statusFailed, AF.danger),
+      FoodScanStatus.recognized => (null, AF.textSecondary),
     };
     final kindIcon = switch (scan.kind) {
       FoodScanKind.barcode => Icons.qr_code_2_rounded,
@@ -507,7 +502,7 @@ class _HistoryRow extends StatelessWidget {
                 ? ScanPhoto(scanId: scan.id, size: 52)
                 : SizedBox.square(
                     dimension: 52,
-                    child: IconPlate(icon: kindIcon, size: 52, color: Brand.accent, iconColor: Brand.clock),
+                    child: IconBadge(icon: kindIcon, size: 52, color: AF.exercise, iconColor: AF.stand),
                   ),
             const SizedBox(width: 14),
             Expanded(
@@ -518,7 +513,7 @@ class _HistoryRow extends StatelessWidget {
                     scan.title.isEmpty ? t.unknownDish : scan.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -537,10 +532,10 @@ class _HistoryRow extends StatelessWidget {
             if (scan.addedToDiaryAt != null)
               Tooltip(
                 message: t.inDiary,
-                child: const Icon(Icons.check_circle_rounded, color: Brand.successText, size: 20),
+                child: const Icon(Icons.check_circle_rounded, color: AF.green, size: 20),
               ),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, color: Brand.textSecondary),
+            Icon(Icons.chevron_right_rounded, color: AF.textTertiary),
           ],
         ),
       ),
@@ -562,9 +557,9 @@ class NutritionHomeCard extends StatelessWidget {
     final target = d?.target;
     final consumed = d?.totals.kcal ?? 0;
     final remaining = target == null ? null : target.kcal - consumed;
-    return GlassCard(
+    return AfCard(
       key: const Key('home-nutrition'),
-      radius: Brand.radiusHero,
+      radius: AF.radiusHero,
       padding: const EdgeInsets.all(18),
       onTap: onOpen,
       child: Column(
@@ -580,7 +575,7 @@ class NutritionHomeCard extends StatelessWidget {
                   children: [
                     Text(
                       t.nutritionTitle,
-                      style: const TextStyle(color: Brand.textPrimary, fontSize: 17, fontWeight: FontWeight.w700),
+                      style: const TextStyle(color: AF.text, fontSize: 17, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -591,7 +586,7 @@ class NutritionHomeCard extends StatelessWidget {
                           : remaining >= 0
                           ? t.remainingKcal(fmt.kcal(remaining))
                           : t.overKcal(fmt.kcal(-remaining)),
-                      style: TextStyle(color: Brand.textSecondary, fontSize: 13),
+                      style: TextStyle(color: AF.textSecondary, fontSize: 13),
                     ),
                   ],
                 ),
@@ -603,7 +598,7 @@ class NutritionHomeCard extends StatelessWidget {
             MacroRow(values: d.totals.values, target: target),
           ],
           const SizedBox(height: 14),
-          GradientPillButton(
+          PrimaryButton(
             key: const Key('home-scan-food'),
             label: t.scanFood,
             icon: Icons.photo_camera_rounded,

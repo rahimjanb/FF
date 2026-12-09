@@ -6,7 +6,7 @@ import 'package:fitness_formulasi/core/config.dart';
 import 'package:fitness_formulasi/ui/client/face_access_screen.dart';
 import 'package:fitness_formulasi/ui/client/home_screen.dart';
 import 'package:fitness_formulasi/ui/client/membership_screen.dart';
-import 'package:fitness_formulasi/ui/widgets/glass.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -141,7 +141,7 @@ void main() {
       expect(sources, [FacePhotoSource.camera]);
       expect(find.byKey(const Key('face-draft')), findsOneWidget);
       // Nothing is sent without consent.
-      expect(tester.widget<GradientPillButton>(find.byKey(const Key('face-send'))).onPressed, isNull);
+      expect(tester.widget<PrimaryButton>(find.byKey(const Key('face-send'))).onPressed, isNull);
       await tapKey(tester, 'face-consent');
       expect(find.text('Согласен на обработку фото лица для прохода через турникет клуба'), findsOneWidget);
       await tapKey(tester, 'face-send');
@@ -253,7 +253,7 @@ void main() {
 
       await tapKey(tester, 'face-privacy-link');
       expect(urls, [AppConfig.privacyPolicyUrl]);
-      expect(tester.widget<GradientPillButton>(find.byKey(const Key('face-send'))).onPressed, isNull);
+      expect(tester.widget<PrimaryButton>(find.byKey(const Key('face-send'))).onPressed, isNull);
     });
   });
 
@@ -365,9 +365,9 @@ void main() {
 
       expect(find.byKey(const Key('home-face-prompt')), findsOneWidget);
       expect(find.text('Вход в клуб по лицу'), findsOneWidget);
-      // Under the greeting, above the membership card.
+      // Under the large title, above the membership card.
       final prompt = tester.getTopLeft(find.byKey(const Key('home-face-prompt'))).dy;
-      expect(prompt, greaterThan(tester.getTopLeft(find.textContaining('Aziz')).dy));
+      expect(prompt, greaterThan(tester.getTopLeft(find.text('Сводка')).dy));
       expect(prompt, lessThan(tester.getTopLeft(find.text('Мой абонемент')).dy));
 
       await tapKey(tester, 'home-face-prompt');
@@ -391,7 +391,8 @@ void main() {
 
     testWidgets('home still loads when the face state fails', (tester) async {
       await pumpHome(tester, FakeBackend()); // /api/me/face answers 404
-      expect(find.textContaining('Aziz'), findsOneWidget);
+      expect(find.text('Сводка'), findsOneWidget);
+      expect(find.byKey(const Key('home-membership')), findsOneWidget);
       expect(find.byKey(const Key('home-face-prompt')), findsNothing);
     });
   });

@@ -5,7 +5,7 @@ import 'package:fitness_formulasi/data/nutrition_repository.dart';
 import 'package:fitness_formulasi/data/repositories.dart';
 import 'package:fitness_formulasi/state/locale_controller.dart';
 import 'package:fitness_formulasi/state/session.dart';
-import 'package:fitness_formulasi/ui/widgets/glass.dart';
+import 'package:fitness_formulasi/ui/widgets/af.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -43,7 +43,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('login-phone')), '123');
     await tester.pump();
-    expect(tester.widget<GradientPillButton>(find.byKey(const Key('login-submit'))).onPressed, isNull);
+    expect(tester.widget<PrimaryButton>(find.byKey(const Key('login-submit'))).onPressed, isNull);
     await tester.enterText(find.byKey(const Key('login-password')), 'x');
     await tester.pump();
     await tester.tap(find.byKey(const Key('login-submit')));
@@ -77,12 +77,12 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Aziz'), findsWidgets);
+    expect(find.byKey(const Key('home-avatar')), findsOneWidget);
+    expect(find.text('Сводка'), findsNWidgets(2)); // large title and bottom navigation
     expect(find.text('Gold 30'), findsOneWidget);
     expect(find.text('Активен'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('17'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('17'), findsOneWidget); // total visits
-    expect(find.text('Главная'), findsOneWidget); // bottom navigation
   });
 
   testWidgets('switching to Uzbek translates the login screen', (tester) async {
@@ -108,16 +108,16 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'Secret123');
     await tester.enterText(find.byType(TextFormField).at(1), 'Secret123');
     await tester.enterText(find.byType(TextFormField).at(2), 'Secret123');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Сохранить'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+    await tester.ensureVisible(find.byKey(const Key('change-password-submit')));
+    await tester.tap(find.byKey(const Key('change-password-submit')));
     await tester.pumpAndSettle();
     expect(find.text('Новый пароль должен отличаться от текущего'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).at(1), 'MyOwn12345');
     await tester.enterText(find.byType(TextFormField).at(2), 'MyOwn12345');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Сохранить'));
+    await tester.ensureVisible(find.byKey(const Key('change-password-submit')));
     await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(FilledButton, 'Сохранить'));
+      await tester.tap(find.byKey(const Key('change-password-submit')));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();

@@ -6,17 +6,16 @@ import '../../../data/nutrition_models.dart';
 import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
-import '../../widgets/glass.dart';
-import '../../widgets/progress_ring.dart';
+import '../../widgets/af.dart';
 import 'nutrition_format.dart';
 
 /// Colors of the macronutrients across the nutrition screens.
 class MacroColors {
-  static const protein = Brand.clock;
-  static const fat = Brand.trophy;
-  static const carbs = Brand.purple;
-  static const kcal = Brand.accent;
-  static const over = Brand.flame;
+  static const protein = AF.stand;
+  static const fat = AF.yellow;
+  static const carbs = AF.purple;
+  static const kcal = AF.exercise;
+  static const over = AF.warning;
 }
 
 /// A pushed nutrition screen: glass background, back button, large title and a scrolling body.
@@ -48,15 +47,15 @@ class NutritionPage extends StatelessWidget {
       key: listKey,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        Brand.sidePadding,
+        AF.side,
         8,
-        Brand.sidePadding,
+        AF.side,
         (bottom == null ? MediaQuery.paddingOf(context).bottom : 0) + 24,
       ),
       children: [
         Row(
           children: [
-            GlassCircleButton(
+            AfCircleButton(
               icon: Icons.arrow_back_ios_new_rounded,
               iconSize: 18,
               tooltip: t.back,
@@ -69,32 +68,32 @@ class NutritionPage extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           title,
-          style: const TextStyle(color: Brand.textPrimary, fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.6),
+          style: const TextStyle(color: AF.text, fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.6),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
-          Text(subtitle!, style: TextStyle(color: Brand.textSecondary, fontSize: 14)),
+          Text(subtitle!, style: TextStyle(color: AF.textSecondary, fontSize: 14)),
         ],
-        const SizedBox(height: Brand.sectionGap),
+        const SizedBox(height: AF.gap),
         ...children,
       ],
     );
     return Scaffold(
-      backgroundColor: Brand.background,
-      body: GlassBackground(
+      backgroundColor: AF.bg,
+      body: AfBackground(
         child: SafeArea(
           bottom: false,
           child: Column(
             children: [
               Expanded(
-                child: onRefresh == null ? list : RefreshIndicator(color: Brand.accent, onRefresh: onRefresh!, child: list),
+                child: onRefresh == null ? list : RefreshIndicator(color: AF.exercise, onRefresh: onRefresh!, child: list),
               ),
               if (bottom != null)
                 Padding(
                   padding: EdgeInsets.fromLTRB(
-                    Brand.sidePadding,
+                    AF.side,
                     8,
-                    Brand.sidePadding,
+                    AF.side,
                     MediaQuery.paddingOf(context).bottom + 12,
                   ),
                   child: bottom,
@@ -125,9 +124,10 @@ class KcalRing extends StatelessWidget {
           ? t.kcalEatenSemantics(fmt.kcal(consumed))
           : t.kcalOfTargetSemantics(fmt.kcal(consumed), fmt.kcalExact(target!.toDouble())),
       excludeSemantics: true,
-      child: ProgressRing(
-        value: value,
+      child: ActivityRing(
+        progress: value,
         size: size,
+        thickness: 12,
         color: over ? MacroColors.over : MacroColors.kcal,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -136,7 +136,7 @@ class KcalRing extends StatelessWidget {
               child: Text(
                 fmt.kcal(consumed),
                 style: TextStyle(
-                  color: Brand.textPrimary,
+                  color: AF.text,
                   fontSize: size * 0.2,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6,
@@ -145,7 +145,7 @@ class KcalRing extends StatelessWidget {
             ),
             Text(
               target == null ? t.unitKcal : t.ofKcal(fmt.kcalExact(target!.toDouble())),
-              style: TextStyle(color: Brand.textSecondary, fontSize: size * 0.09),
+              style: TextStyle(color: AF.textSecondary, fontSize: size * 0.09),
             ),
           ],
         ),
@@ -170,18 +170,18 @@ class MacroBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: Brand.textSecondary, fontSize: 12)),
+        Text(label, style: TextStyle(color: AF.textSecondary, fontSize: 12)),
         const SizedBox(height: 2),
         Text.rich(
           TextSpan(
             children: [
               TextSpan(
                 text: fmt.macro(value),
-                style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w700),
               ),
               TextSpan(
                 text: target == null ? ' ${t.unitG}' : ' / $target ${t.unitG}',
-                style: TextStyle(color: Brand.textSecondary, fontSize: 12),
+                style: TextStyle(color: AF.textSecondary, fontSize: 12),
               ),
             ],
           ),
@@ -255,10 +255,10 @@ class NutrientGrid extends StatelessWidget {
       (t.protein, fmt.macroG(values.protein), MacroColors.protein),
       (t.fat, fmt.macroG(values.fat), MacroColors.fat),
       (t.carbs, fmt.macroG(values.carbs), MacroColors.carbs),
-      (t.fiber, fmt.macroG(values.fiber), Brand.successText),
-      (t.sugar, fmt.macroG(values.sugar), Brand.redText),
-      (t.saturatedFat, fmt.macroG(values.saturatedFat), Brand.warningText),
-      (t.sodium, fmt.mg(values.sodiumMg), Brand.blueIcon),
+      (t.fiber, fmt.macroG(values.fiber), AF.green),
+      (t.sugar, fmt.macroG(values.sugar), AF.danger),
+      (t.saturatedFat, fmt.macroG(values.saturatedFat), AF.warning),
+      (t.sodium, fmt.mg(values.sodiumMg), AF.blue),
     ];
     return LayoutBuilder(
       builder: (context, c) {
@@ -273,9 +273,8 @@ class NutrientGrid extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: AF.card2,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,7 +292,7 @@ class NutrientGrid extends StatelessWidget {
                               label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: Brand.textSecondary, fontSize: 11),
+                              style: TextStyle(color: AF.textSecondary, fontSize: 11),
                             ),
                           ),
                         ],
@@ -301,7 +300,7 @@ class NutrientGrid extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         value,
-                        style: const TextStyle(color: Brand.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: AF.text, fontSize: 15, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -325,9 +324,8 @@ class SourceChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: AF.tint(color, 0.15),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         sourceLabel(AppLocalizations.of(context), source),
@@ -339,7 +337,7 @@ class SourceChip extends StatelessWidget {
 
 /// Small rounded tag (allergen, category, «возможно»).
 class SoftTag extends StatelessWidget {
-  const SoftTag(this.label, {super.key, this.color = Brand.clock, this.icon});
+  const SoftTag(this.label, {super.key, this.color = AF.stand, this.icon});
   final String label;
   final Color color;
   final IconData? icon;
@@ -348,9 +346,8 @@ class SoftTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.1),
+      color: AF.tint(color, 0.15),
       borderRadius: BorderRadius.circular(99),
-      border: Border.all(color: color.withValues(alpha: 0.25)),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -371,7 +368,7 @@ class SoftTag extends StatelessWidget {
 
 /// An info row with an icon: soft warnings and hints.
 class InfoRow extends StatelessWidget {
-  const InfoRow({super.key, required this.icon, required this.text, this.color = Brand.warningText});
+  const InfoRow({super.key, required this.icon, required this.text, this.color = AF.warning});
   final IconData icon;
   final String text;
   final Color color;
@@ -385,7 +382,7 @@ class InfoRow extends StatelessWidget {
         Icon(icon, size: 17, color: color),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: TextStyle(color: Brand.textSecondary, fontSize: 13, height: 1.3)),
+          child: Text(text, style: TextStyle(color: AF.textSecondary, fontSize: 13, height: 1.3)),
         ),
       ],
     ),
@@ -465,8 +462,8 @@ class _ScanPhotoState extends State<ScanPhoto> {
         height: widget.size,
         child: bytes == null
             ? DecoratedBox(
-                decoration: BoxDecoration(gradient: Brand.glassGradient),
-                child: Icon(Icons.restaurant_rounded, color: Brand.textTertiary, size: (widget.size ?? 52) * 0.42),
+                decoration: BoxDecoration(color: AF.card),
+                child: Icon(Icons.restaurant_rounded, color: AF.textTertiary, size: (widget.size ?? 52) * 0.42),
               )
             : Image.memory(bytes, fit: widget.fit, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox()),
       ),
@@ -492,15 +489,15 @@ class MealTypeSelector extends StatelessWidget {
             key: Key('meal-${m.name}'),
             selected: m == value,
             showCheckmark: false,
-            avatar: Icon(mealTypeIcon(m), size: 16, color: m == value ? Colors.white : Brand.textSecondary),
+            avatar: Icon(mealTypeIcon(m), size: 16, color: m == value ? Colors.black : AF.textSecondary),
             label: Text(mealTypeLabel(t, m)),
             labelStyle: TextStyle(
-              color: m == value ? Colors.white : Brand.textSecondary,
+              color: m == value ? Colors.black : AF.text,
               fontWeight: FontWeight.w600,
             ),
-            backgroundColor: Colors.white.withValues(alpha: 0.06),
-            selectedColor: Brand.accent.withValues(alpha: 0.35),
-            side: BorderSide(color: m == value ? Brand.accent.withValues(alpha: 0.6) : Brand.glassStroke),
+            backgroundColor: AF.card2,
+            selectedColor: Colors.white,
+            side: BorderSide.none,
             shape: const StadiumBorder(),
             onSelected: (_) {
               HapticFeedback.selectionClick();
@@ -519,7 +516,7 @@ Future<double?> showGramsSheet(
   double? initial,
   List<(String, double)> quick = const [],
   bool perMl = false,
-}) => showGlassSheet<double>(
+}) => showAfSheet<double>(
   context,
   builder: (_) => _GramsSheet(title: title, initial: initial, quick: quick, perMl: perMl),
 );
@@ -570,7 +567,7 @@ class _GramsSheetState extends State<_GramsSheet> {
           Text(
             widget.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.text, fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
           if (widget.quick.isNotEmpty) ...[
@@ -582,9 +579,9 @@ class _GramsSheetState extends State<_GramsSheet> {
                 for (final (label, grams) in widget.quick)
                   ActionChip(
                     label: Text(label),
-                    labelStyle: const TextStyle(color: Brand.textPrimary, fontWeight: FontWeight.w600),
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
-                    side: BorderSide(color: Brand.glassStroke),
+                    labelStyle: const TextStyle(color: AF.text, fontWeight: FontWeight.w600),
+                    backgroundColor: AF.card2,
+                    side: BorderSide.none,
                     shape: const StadiumBorder(),
                     onPressed: () => setState(() {
                       _controller.text = grams.round().toString();
@@ -609,7 +606,7 @@ class _GramsSheetState extends State<_GramsSheet> {
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 16),
-          GradientPillButton(key: const Key('grams-ok'), label: t.done, height: 52, onPressed: _submit),
+          PrimaryButton(key: const Key('grams-ok'), label: t.done, height: 52, onPressed: _submit),
         ],
       ),
     );

@@ -96,22 +96,27 @@ void main() {
       await pumpScreen(tester, const Scaffold(body: ProfileScreen()), backend: client());
       await tester.scrollUntilVisible(find.byKey(const Key('profile-logout')), 300);
 
-      for (final stub in ['Уведомления', 'Вход по Face ID', 'Поддержка', 'Правила клуба', 'скоро']) {
+      for (final stub in ['Вход по Face ID', 'Поддержка', 'Правила клуба', 'скоро']) {
         expect(find.text(stub), findsNothing, reason: stub);
       }
       expect(find.byTooltip('Сменить фото'), findsNothing);
+      // The notifications row opens the real inbox, so it stays.
+      expect(find.byKey(const Key('open-notifications')), findsOneWidget);
       expect(find.byKey(const Key('open-change-password')), findsOneWidget);
       expect(find.byKey(const Key('open-privacy-policy')), findsOneWidget);
     });
 
-    testWidgets('membership: freeze and renewal only, no menu of unpublished documents', (tester) async {
+    testWidgets('membership: freeze, renewal and plan change only, no menu of unpublished documents', (tester) async {
       await pumpScreen(tester, const Scaffold(body: MembershipScreen()), backend: client());
 
       expect(find.byKey(const Key('action-freeze')), findsOneWidget);
       expect(find.byKey(const Key('action-renew')), findsOneWidget);
+      expect(find.byKey(const Key('action-change')), findsOneWidget);
       expect(find.byKey(const Key('action-guest')), findsNothing);
       expect(find.byTooltip('Ещё'), findsNothing);
       expect(find.text('скоро'), findsNothing);
+      await tester.scrollUntilVisible(find.text('История абонементов'), 300);
+      expect(find.text('Автопродление'), findsNothing, reason: 'no auto-renewal without online payment');
     });
 
     testWidgets('plans: payment at the desk is stated, not offered as a button', (tester) async {

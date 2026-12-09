@@ -6,7 +6,7 @@ import '../../../data/nutrition_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/af.dart';
 import 'nutrition_format.dart';
 
 /// Before a photo, a label, a report or a consultant question goes to the AI service, the client agrees to it
@@ -18,7 +18,7 @@ Future<NutritionProfile?> ensureAiConsent(BuildContext context, NutritionProfile
 }
 
 Future<NutritionProfile?> showAiConsentSheet(BuildContext context, {String? provider}) =>
-    showGlassSheet<NutritionProfile>(context, builder: (_) => _AiConsentView(provider: provider));
+    showAfSheet<NutritionProfile>(context, builder: (_) => _AiConsentView(provider: provider));
 
 /// Runs an AI request; when the server answers that consent is missing (it was revoked on another device), asks
 /// for it and retries once. Other errors are rethrown.
@@ -71,18 +71,18 @@ class _AiConsentViewState extends State<_AiConsentView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Center(
-            child: IconPlate(icon: Icons.auto_awesome_rounded, color: Brand.accent, iconColor: Brand.clock, size: 56),
+            child: IconBadge(icon: Icons.auto_awesome_rounded, color: AF.exercise, iconColor: AF.stand, size: 56),
           ),
           const SizedBox(height: 16),
           Text(
             t.aiConsentTitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Brand.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AF.text, fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 10),
           Text(
             t.aiConsentBody(provider),
-            style: TextStyle(color: Brand.textSecondary, fontSize: 14, height: 1.4),
+            style: TextStyle(color: AF.textSecondary, fontSize: 14, height: 1.4),
           ),
           const SizedBox(height: 12),
           _Point(icon: Icons.photo_camera_outlined, text: t.aiConsentPointPhoto),
@@ -94,12 +94,12 @@ class _AiConsentViewState extends State<_AiConsentView> {
             child: TextButton(
               key: const Key('ai-consent-policy'),
               onPressed: () => openPrivacyPolicy(context),
-              style: TextButton.styleFrom(foregroundColor: Brand.accent, padding: EdgeInsets.zero),
+              style: TextButton.styleFrom(foregroundColor: AF.exercise, padding: EdgeInsets.zero),
               child: Text(t.privacyPolicy),
             ),
           ),
           const SizedBox(height: 12),
-          GradientPillButton(
+          PrimaryButton(
             key: const Key('ai-consent-agree'),
             label: t.aiConsentAgree,
             icon: Icons.check_rounded,
@@ -111,7 +111,7 @@ class _AiConsentViewState extends State<_AiConsentView> {
           TextButton(
             key: const Key('ai-consent-decline'),
             onPressed: _busy ? null : () => Navigator.of(context).pop(),
-            style: TextButton.styleFrom(foregroundColor: Brand.textSecondary, minimumSize: const Size(44, 44)),
+            style: TextButton.styleFrom(foregroundColor: AF.textSecondary, minimumSize: const Size(44, 44)),
             child: Text(t.aiConsentDecline),
           ),
         ],
@@ -131,10 +131,10 @@ class _Point extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: Brand.clock),
+        Icon(icon, size: 18, color: AF.stand),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(text, style: const TextStyle(color: Brand.textPrimary, fontSize: 14, height: 1.3)),
+          child: Text(text, style: const TextStyle(color: AF.text, fontSize: 14, height: 1.3)),
         ),
       ],
     ),

@@ -1,8 +1,9 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../theme.dart';
-import '../widgets/glass.dart';
+import '../widgets/af.dart';
 import 'home_screen.dart';
 import 'membership_screen.dart';
 import 'profile_screen.dart';
@@ -43,31 +44,19 @@ class _ClientShellState extends State<ClientShell> {
         if (!didPop) _go(0);
       },
       child: Scaffold(
-        backgroundColor: Brand.background,
+        backgroundColor: AF.bg,
         extendBody: true,
         // Every tab scrolls under the floating tab bar and pads itself.
         body: IndexedStack(index: _index, children: pages),
-        bottomNavigationBar: GlassTabBar(
+        bottomNavigationBar: AfTabBar(
           index: _index,
           onSelected: _go,
           items: [
-            GlassTabItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: t.tabHome),
-            GlassTabItem(
-              icon: Icons.credit_card_outlined,
-              activeIcon: Icons.credit_card_rounded,
-              label: t.tabMembership,
-            ),
-            GlassTabItem(icon: Icons.group_outlined, activeIcon: Icons.group_rounded, label: t.tabTrainers),
-            GlassTabItem(
-              icon: Icons.fitness_center_outlined,
-              activeIcon: Icons.fitness_center_rounded,
-              label: t.tabWorkouts,
-            ),
-            GlassTabItem(
-              icon: Icons.account_circle_outlined,
-              activeIcon: Icons.account_circle_rounded,
-              label: t.tabProfile,
-            ),
+            AfTabItem(icon: CupertinoIcons.waveform_path_ecg, label: t.tabHome),
+            AfTabItem(icon: CupertinoIcons.creditcard, label: t.tabMembership),
+            AfTabItem(icon: CupertinoIcons.person_2, label: t.tabTrainers),
+            AfTabItem(icon: Icons.fitness_center_rounded, label: t.tabWorkouts),
+            AfTabItem(icon: CupertinoIcons.person_crop_circle, label: t.tabProfile),
           ],
         ),
       ),

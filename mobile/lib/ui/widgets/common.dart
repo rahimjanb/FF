@@ -18,7 +18,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: gradient == null ? AppColors.surface : Colors.transparent,
+      color: gradient == null ? AF.card : Colors.transparent,
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: Ink(
@@ -52,7 +52,7 @@ class SectionTitle extends StatelessWidget {
 }
 
 class StatusPill extends StatelessWidget {
-  const StatusPill(this.label, {super.key, this.color = AppColors.accent});
+  const StatusPill(this.label, {super.key, this.color = AF.exercise});
   final String label;
   final Color color;
 
@@ -91,7 +91,7 @@ class MessageView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 44, color: AppColors.textSecondary),
+          Icon(icon, size: 44, color: AF.textSecondary),
           const SizedBox(height: 14),
           Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           if (subtitle != null) ...[
@@ -341,7 +341,7 @@ class _LoadMoreListState<T> extends State<LoadMoreList<T>> {
             child: Text(
               errorText(t, _error!),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.red),
+              style: const TextStyle(color: AF.danger),
             ),
           ),
         if (_hasMore)
