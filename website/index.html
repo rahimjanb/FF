@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Temporary "coming soon" page. The full site is kept in landing.html (docs/WEBSITE.md). -->
+    <title>Fitness Formula — скоро</title>
+    <meta name="description" content="Сайт фитнес-клуба Fitness Formula скоро откроется." />
+    <meta name="theme-color" content="#050507" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Fitness Formula" />
+    <meta property="og:description" content="Сайт фитнес-клуба Fitness Formula скоро откроется." />
+    <meta property="og:image" content="/ff-logo-white.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #050507;
+        --surface: rgba(255, 255, 255, 0.06);
+        --stroke: rgba(255, 255, 255, 0.12);
+        --text: #f5f7fa;
+        --muted: rgba(245, 247, 250, 0.62);
+        --brand: #1facd8;
+        --brand-2: #2bbbe8;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased; overflow-x: hidden;
+        display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+      }
+      a { color: inherit; }
+
+      /* Background light, like the app's home screen and the full site. */
+      .glow { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: -1; }
+      .glow-a { width: 620px; height: 620px; background: #2340e0; top: -260px; right: -180px; opacity: 0.55; }
+      .glow-b { width: 520px; height: 520px; background: #19c6e6; bottom: -260px; left: -240px; opacity: 0.28; }
+
+      .top { display: flex; justify-content: flex-end; padding: 20px 20px 0; }
+      .lang { display: inline-flex; background: var(--surface); border: 1px solid var(--stroke); border-radius: 999px; padding: 3px; }
+      .lang button { font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: none; border: 0; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+      .lang button[aria-pressed="true"] { background: var(--brand); color: #04161e; }
+
+      .soon { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 20px 64px; }
+      .logo { width: clamp(220px, 42vw, 380px); height: auto; display: block; animation: rise .8s ease-out both; }
+      .eyebrow {
+        display: inline-flex; align-items: center; gap: 10px; margin: 56px 0 0;
+        color: var(--brand-2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px;
+        animation: rise .8s .1s ease-out both;
+      }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 12px var(--brand); animation: pulse 1.8s ease-in-out infinite; }
+      h1 {
+        margin: 14px 0 0; font-size: clamp(56px, 11vw, 120px); font-weight: 800; letter-spacing: -0.04em; line-height: 1;
+        background: linear-gradient(180deg, #fff 30%, #9fdcf2); -webkit-background-clip: text; background-clip: text; color: transparent;
+        animation: rise .8s .2s ease-out both;
+      }
+      .lead { margin: 22px 0 0; max-width: 520px; font-size: 18px; color: var(--muted); animation: rise .8s .3s ease-out both; }
+
+      .footer { display: flex; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 24px 20px 32px; border-top: 1px solid rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 14px; }
+      .footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
+      .footer nav a { text-decoration: none; }
+      .footer nav a:hover { color: var(--text); }
+
+      @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+      @keyframes pulse { 50% { opacity: 0.35; } }
+      @media (max-width: 560px) {
+        .eyebrow { margin-top: 40px; }
+        .lead { font-size: 16px; }
+        .footer { justify-content: center; text-align: center; }
+        .footer nav { justify-content: center; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .logo, .eyebrow, h1, .lead, .dot { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="lang" role="group" aria-label="Язык">
+        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" data-lang="uz" aria-pressed="false">UZ</button>
+      </div>
+    </header>
+
+    <main class="soon">
+      <img class="logo" src="/ff-logo-white.png" alt="Fitness Formula" width="980" height="240" />
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">Фитнес-клуб</span></p>
+      <h1 data-i18n="title">Скоро</h1>
+      <p class="lead" data-i18n="lead">Сайт клуба Fitness Formula почти готов. Здесь появятся абонементы, тренеры и приложение клуба.</p>
+    </main>
+
+    <footer class="footer">
+      <span>© <span data-slot="year">2026</span> Fitness Formula</span>
+      <nav>
+        <a href="/legal/privacy" data-i18n="privacy">Политика конфиденциальности</a>
+        <a href="/legal/delete-account" data-i18n="deleteAccount">Удаление аккаунта</a>
+      </nav>
+    </footer>
+
+    <script type="module">
+      const texts = {
+        ru: {
+          pageTitle: 'Fitness Formula — скоро', eyebrow: 'Фитнес-клуб', title: 'Скоро',
+          lead: 'Сайт клуба Fitness Formula почти готов. Здесь появятся абонементы, тренеры и приложение клуба.',
+          privacy: 'Политика конфиденциальности', deleteAccount: 'Удаление аккаунта', langLabel: 'Язык',
+        },
+        uz: {
+          pageTitle: 'Fitness Formula — tez orada', eyebrow: 'Fitnes-klub', title: 'Tez orada',
+          lead: 'Fitness Formula klubi sayti deyarli tayyor. Bu yerda abonementlar, murabbiylar va klub ilovasi paydo bo‘ladi.',
+          privacy: 'Maxfiylik siyosati', deleteAccount: 'Akkauntni o‘chirish', langLabel: 'Til',
+        },
+      }
+      // Same key and default as the full site (src/main.ts), so the choice carries over when it comes back.
+      const stored = (() => { try { return localStorage.getItem('ff.lang') } catch { return null } })()
+      let lang = stored === 'uz' || stored === 'ru' ? stored : navigator.language.toLowerCase().startsWith('uz') ? 'uz' : 'ru'
+
+      function render() {
+        const t = texts[lang]
+        document.documentElement.lang = lang
+        document.title = t.pageTitle
+        document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t[node.dataset.i18n] })
+        document.querySelector('.lang').setAttribute('aria-label', t.langLabel)
+        document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)))
+      }
+
+      document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+        lang = b.dataset.lang
+        try { localStorage.setItem('ff.lang', lang) } catch { /* private mode */ }
+        render()
+      }))
+      document.querySelector('[data-slot="year"]').textContent = String(new Date().getFullYear())
+      render()
+    </script>
+  </body>
+</html>
