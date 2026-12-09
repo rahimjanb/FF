@@ -18,6 +18,7 @@ import { MembershipsPage } from './pages/MembershipsPage'
 import { PlansPage } from './pages/PlansPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { IntegrationsPage } from './pages/IntegrationsPage'
+import { SmsSettingsPage } from './pages/SmsSettingsPage'
 import { GeneralSettings, SettingsPage } from './pages/SettingsPage'
 import { RequestsPage } from './pages/RequestsPage'
 import { TrainersPage } from './pages/TrainersPage'
@@ -154,6 +155,7 @@ export default function App() {
               <Route index element={<Navigate to="general" replace />} />
               <Route path="general" element={<GeneralSettings />} />
               <Route path="integrations" element={<IntegrationsPage />} />
+              <Route path="sms" element={<SmsSettingsPage />} />
             </Route>
             <Route path="password" element={<ChangePasswordPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

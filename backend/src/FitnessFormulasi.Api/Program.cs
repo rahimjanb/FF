@@ -12,6 +12,7 @@ using FitnessFormulasi.Api.Features.Banners;
 using FitnessFormulasi.Api.Features.Integrations;
 using FitnessFormulasi.Api.Features.Ai;
 using FitnessFormulasi.Api.Features.Nutrition;
+using FitnessFormulasi.Api.Features.Sms;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -61,6 +62,7 @@ builder.Services.AddSingleton<MediaStorage>();
 // Face recognition terminals (Hikvision ISAPI): face photos, synchronisation with memberships, pass events.
 builder.Services.Configure<AccessOptions>(config.GetSection(AccessOptions.Section));
 builder.Services.Configure<LegalOptions>(config.GetSection(LegalOptions.Section));
+builder.Services.Configure<SiteOptions>(config.GetSection(SiteOptions.Section)); // the public website (api/public)
 builder.Services.AddSingleton<AccessSyncLock>();
 builder.Services.AddSingleton<IIsapiHandlerFactory, IsapiHandlerFactory>();
 builder.Services.AddSingleton<HikvisionTerminalFactory>();
@@ -111,14 +113,33 @@ builder.Services.AddScoped<NutritionDataTools>();
 builder.Services.AddScoped<NutritionConsultantService>();
 builder.Services.AddScoped<NutritionReportService>();
 
-// SMS: the logging sender exists only in Development. Production answers 503 until a real provider is connected.
-if (builder.Environment.IsDevelopment())
+// SMS gateway (Eskiz): settings in the admin panel (Settings → SMS) or the environment (ESKIZ_EMAIL, ESKIZ_SECRET_KEY,
+// ESKIZ_SENDER_ID; Sms__PublicBaseUrl for delivery reports). Codes can also go to Telegram (Telegram Gateway,
+// TELEGRAM_GATEWAY_TOKEN or the admin panel). Messages go through a persistent queue (SmsMessages) sent by SmsWorker.
+// In Development, without credentials, messages and codes are written to the log instead.
+builder.Services.Configure<SmsOptions>(config.GetSection(SmsOptions.Section));
+builder.Services.PostConfigure<SmsOptions>(o =>
 {
-    builder.Services.AddSingleton<ISmsSender, DevelopmentSmsSender>();
+    if (string.IsNullOrWhiteSpace(o.Eskiz.Email)) o.Eskiz.Email = config["ESKIZ_EMAIL"];
+    if (string.IsNullOrWhiteSpace(o.Eskiz.SecretKey)) o.Eskiz.SecretKey = config["ESKIZ_SECRET_KEY"];
+    if (string.IsNullOrWhiteSpace(o.Eskiz.SenderId)) o.Eskiz.SenderId = config["ESKIZ_SENDER_ID"];
+    if (string.IsNullOrWhiteSpace(o.Telegram.Token)) o.Telegram.Token = config["TELEGRAM_GATEWAY_TOKEN"];
+});
+builder.Services.AddHttpClient(EskizSmsProvider.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan); // per call in the adapter
+builder.Services.AddHttpClient(TelegramGatewayClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan); // per call in the adapter
+builder.Services.AddSingleton<EskizTokenStore>();
+builder.Services.AddSingleton<SmsConnectionProvider>();
+builder.Services.AddSingleton<SmsPayloadProtector>();
+builder.Services.AddSingleton<SmsSignal>();
+builder.Services.AddScoped<SmsService>();
+builder.Services.AddScoped<OtpService>();
+builder.Services.AddScoped<SmsDispatcher>();
+builder.Services.AddScoped<SmsReminderService>();
+builder.Services.AddScoped<SmsAdminService>();
+builder.Services.AddScoped<FitnessFormulasi.Api.Features.Payments.PaymentSmsNotifier>();
+builder.Services.AddHostedService<SmsWorker>();
+if (builder.Environment.IsDevelopment())
     builder.Services.AddSingleton<DevLogins>(); // short logins 1/1, 2/2, 3/3 for manual testing
-}
-else
-    builder.Services.AddSingleton<ISmsSender, NotConfiguredSmsSender>();
 
 // ---- Authentication & authorization ----
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
@@ -145,13 +166,14 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
                 var id = Guid.TryParse(ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var g) ? g : Guid.Empty;
                 var role = ctx.Principal?.FindFirstValue(ClaimTypes.Role);
                 var state = await db.Users.Where(u => u.Id == id && u.Status == UserStatus.Active && u.Role.Name == role)
-                    .Select(u => new { u.MustChangePassword, u.CanManageIntegrations }).SingleOrDefaultAsync(ctx.HttpContext.RequestAborted);
+                    .Select(u => new { u.MustChangePassword, u.CanManageIntegrations, u.PhoneConfirmed }).SingleOrDefaultAsync(ctx.HttpContext.RequestAborted);
                 if (state is null)
                 {
                     ctx.Fail("User is inactive or role changed.");
                     return;
                 }
                 ctx.HttpContext.Items[PasswordChangeGate.ItemKey] = state.MustChangePassword;
+                ctx.HttpContext.Items[PhoneConfirmationGate.ItemKey] = PhoneConfirmationGate.Applies(role ?? "", state.PhoneConfirmed);
                 // Permissions come from the database, not the token, so revoking one takes effect on the next request.
                 if (state.CanManageIntegrations && role == RoleNames.Admin && ctx.Principal?.Identity is ClaimsIdentity identity)
                     identity.AddClaim(new Claim(Permissions.ClaimType, Permissions.ManageIntegrations));
@@ -172,6 +194,14 @@ builder.Services.AddRateLimiter(o =>
             Window = TimeSpan.FromMinutes(1),
         }));
     // AI requests cost money: a few per minute per user (daily limits are in AiGateway). Lookups: barcodes and search.
+    // Requests that send an SMS code: a few per minute per address (per-number limits are in OtpService).
+    o.AddPolicy(RateLimits.Otp, http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = config.GetValue("RateLimiting:OtpPermitPerMinute", 5),
+            Window = TimeSpan.FromMinutes(1),
+        }));
     o.AddPolicy(RateLimits.Ai, http => RateLimitPartition.GetFixedWindowLimiter(
         http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions
@@ -193,7 +223,12 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .AllowAnyHeader().AllowAnyMethod()));
 
 // ---- MVC, validation, errors ----
-builder.Services.AddControllers(o => o.Filters.Add<PasswordChangeGate>())
+builder.Services.AddSingleton<PhoneConfirmationGate>();
+builder.Services.AddControllers(o =>
+    {
+        o.Filters.Add<PasswordChangeGate>();
+        o.Filters.AddService<PhoneConfirmationGate>();
+    })
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
     .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ctx =>
     {
@@ -219,8 +254,13 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 var app = builder.Build();
+if (OtpService.TestCodeFor(app.Services.GetRequiredService<IOptions<SmsOptions>>().Value, app.Environment) is not null)
+    app.Logger.LogWarning("Universal test code is ON (Sms:Otp:TestCode, {Environment} only): any requested code can be entered as it",
+        app.Environment.EnvironmentName);
 _ = app.Services.GetRequiredService<SecretProtector>(); // fail fast on a malformed encryption key
 
+// Behind the reverse proxy on the server: the client's real address for the rate limits (Common/ReverseProxy.cs).
+if (ReverseProxy.Options(app.Configuration) is { } forwarded) app.UseForwardedHeaders(forwarded);
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())

@@ -21,6 +21,7 @@ class AuthUser {
     required this.lastName,
     required this.role,
     this.mustChangePassword = false,
+    this.phoneConfirmationRequired = false,
   });
   factory AuthUser.fromJson(Map<String, dynamic> j) => AuthUser(
     id: j['id'] as String,
@@ -30,12 +31,127 @@ class AuthUser {
     lastName: j['lastName'] as String,
     role: j['role'] as String,
     mustChangePassword: j['mustChangePassword'] as bool? ?? false,
+    phoneConfirmationRequired: j['phoneConfirmationRequired'] as bool? ?? false,
   );
   final String id, phone, firstName, lastName, role;
   final bool phoneConfirmed;
 
   /// The password was set by club staff and must be replaced before the app can be used.
   final bool mustChangePassword;
+
+  /// The club requires a confirmed number and this one is not confirmed: the app shows only the confirmation.
+  final bool phoneConfirmationRequired;
+}
+
+/// Where a one-time code goes: by SMS or to Telegram (Telegram Gateway, by phone number).
+enum CodeChannel {
+  sms('Sms'),
+  telegram('Telegram');
+
+  const CodeChannel(this.api);
+  final String api;
+
+  static CodeChannel? parse(Object? value) {
+    for (final c in values) {
+      if (c.api.toLowerCase() == value?.toString().toLowerCase()) return c;
+    }
+    return null;
+  }
+
+  /// The other channel, when the club offers it.
+  CodeChannel? other(List<CodeChannel> offered) => offered.where((c) => c != this).firstOrNull;
+}
+
+/// What the sign-in screens may offer. [none] when codes are off or the server is older and does not know the call.
+/// [sms]: codes can be sent at all. [codeChannels]: where they can go, the club's preferred first.
+class AuthOptions {
+  const AuthOptions({
+    required this.sms,
+    required this.registrationRequiresCode,
+    required this.loginByCode,
+    required this.passwordReset,
+    this.codeLength = 6,
+    this.codeChannels = const [],
+    this.telegramSmsFallback = false,
+  });
+  factory AuthOptions.fromJson(Map<String, dynamic> j) {
+    final sms = j['sms'] as bool? ?? false;
+    final channels = (j['codeChannels'] as List?)?.map(CodeChannel.parse).whereType<CodeChannel>().toList();
+    return AuthOptions(
+      sms: sms,
+      registrationRequiresCode: j['registrationRequiresCode'] as bool? ?? false,
+      loginByCode: j['loginByCode'] as bool? ?? false,
+      passwordReset: j['passwordReset'] as bool? ?? false,
+      codeLength: (j['codeLength'] as num?)?.toInt() ?? 6,
+      // An older server knows only SMS.
+      codeChannels: channels ?? (sms ? const [CodeChannel.sms] : const []),
+      telegramSmsFallback: j['telegramSmsFallback'] as bool? ?? false,
+    );
+  }
+  static const none = AuthOptions(
+    sms: false,
+    registrationRequiresCode: false,
+    loginByCode: false,
+    passwordReset: false,
+  );
+
+  final bool sms, registrationRequiresCode, loginByCode, passwordReset;
+  final int codeLength;
+  final List<CodeChannel> codeChannels;
+
+  /// A code Telegram cannot deliver (the number is not on Telegram) comes by SMS instead.
+  final bool telegramSmsFallback;
+
+  /// The channel offered first.
+  CodeChannel get preferredChannel => codeChannels.firstOrNull ?? CodeChannel.sms;
+
+  bool get telegram => codeChannels.contains(CodeChannel.telegram);
+}
+
+/// A code was sent to [channel]: it is valid [expiresInSeconds], a new one may be asked for after [resendInSeconds].
+class OtpSent {
+  const OtpSent({required this.expiresInSeconds, required this.resendInSeconds, this.channel = CodeChannel.sms});
+  factory OtpSent.fromJson(Map<String, dynamic>? j) => OtpSent(
+    expiresInSeconds: (j?['expiresInSeconds'] as num?)?.toInt() ?? 300,
+    resendInSeconds: (j?['resendInSeconds'] as num?)?.toInt() ?? 60,
+    channel: CodeChannel.parse(j?['channel']) ?? CodeChannel.sms,
+  );
+  final int expiresInSeconds, resendInSeconds;
+  final CodeChannel channel;
+}
+
+/// Purposes of a code requested before sign-in (`POST /api/auth/otp`).
+enum OtpPurpose {
+  registration('Registration'),
+  login('Login'),
+  passwordReset('PasswordReset');
+
+  const OtpPurpose(this.api);
+  final String api;
+}
+
+/// The client's SMS choices: reminders (on by default) and promotions (only after an explicit yes).
+class SmsPreferences {
+  const SmsPreferences({required this.remindersAllowed, required this.marketingAllowed, required this.language});
+  factory SmsPreferences.fromJson(Map<String, dynamic> j) => SmsPreferences(
+    remindersAllowed: j['remindersAllowed'] as bool? ?? true,
+    marketingAllowed: j['marketingAllowed'] as bool? ?? false,
+    language: j['language'] as String? ?? 'ru',
+  );
+  final bool remindersAllowed, marketingAllowed;
+  final String language;
+
+  SmsPreferences copyWith({bool? remindersAllowed, bool? marketingAllowed, String? language}) => SmsPreferences(
+    remindersAllowed: remindersAllowed ?? this.remindersAllowed,
+    marketingAllowed: marketingAllowed ?? this.marketingAllowed,
+    language: language ?? this.language,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'remindersAllowed': remindersAllowed,
+    'marketingAllowed': marketingAllowed,
+    'language': language,
+  };
 }
 
 class PersonRef {

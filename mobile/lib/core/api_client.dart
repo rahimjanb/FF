@@ -9,12 +9,15 @@ import 'token_storage.dart';
 
 /// Error returned by the backend in ProblemDetails format, or a network failure (`code == 'network'`).
 class ApiException implements Exception {
-  ApiException(this.status, this.code, this.message, [this.fields = const {}]);
+  ApiException(this.status, this.code, this.message, [this.fields = const {}, this.retryAfter]);
 
   final int status;
   final String code;
   final String message;
   final Map<String, List<String>> fields;
+
+  /// Seconds until the request may be repeated (429 answers about SMS codes).
+  final int? retryAfter;
 
   /// The request may succeed later as it is: no connection, a timeout, rate limiting or a server failure.
   /// Such an error says nothing about the session, so it must never sign the user out.
@@ -45,6 +48,9 @@ class ApiClient {
 
   /// Called when the session can no longer be refreshed (e.g. revoked or blocked account).
   void Function()? onSessionExpired;
+
+  /// Called when the server answers 403 `phone_confirmation_required` (the club switched the rule on mid-session).
+  void Function()? onPhoneConfirmationRequired;
 
   /// How long a request may take unless the call says otherwise.
   static const defaultTimeout = Duration(seconds: 20);
@@ -152,14 +158,27 @@ class ApiClient {
         onSessionExpired?.call();
       }
     }
-    if (res.statusCode >= 400) throw _parseError(res);
+    if (res.statusCode >= 400) {
+      final error = _parseError(res);
+      if (error.code == 'phone_confirmation_required') onPhoneConfirmationRequired?.call();
+      throw error;
+    }
     return res;
   }
 
   /// Anonymous auth endpoints: a 401 there is the answer itself (wrong password, dead refresh token), not an expired
   /// access token. Every other call, including `/api/auth/me` (session restore at start-up) and change-password,
   /// refreshes the access token on 401.
-  static const _anonymousPaths = {'/api/auth/login', '/api/auth/register', '/api/auth/refresh', '/api/auth/logout'};
+  static const _anonymousPaths = {
+    '/api/auth/login',
+    '/api/auth/register',
+    '/api/auth/refresh',
+    '/api/auth/logout',
+    '/api/auth/options',
+    '/api/auth/otp',
+    '/api/auth/login-code',
+    '/api/auth/password-reset',
+  };
 
   Future<http.Response> _request(http.BaseRequest request, Duration timeout) async {
     final access = await tokens.accessToken();
@@ -215,7 +234,13 @@ class ApiClient {
       final errors = (json['errors'] as Map<String, dynamic>? ?? {}).map(
         (k, v) => MapEntry(k, (v as List).cast<String>()),
       );
-      return ApiException(res.statusCode, json['code'] as String? ?? 'error', json['title'] as String? ?? '', errors);
+      return ApiException(
+        res.statusCode,
+        json['code'] as String? ?? 'error',
+        json['title'] as String? ?? '',
+        errors,
+        (json['retryAfter'] as num?)?.toInt(),
+      );
     } catch (_) {
       // Not the API's own answer: a proxy in front of a stopped server (502/503/504) means "no connection".
       final code = switch (res.statusCode) {

@@ -4,6 +4,7 @@ import 'package:fitness_formulasi/data/nutrition_repository.dart';
 import 'package:fitness_formulasi/data/repositories.dart';
 import 'package:fitness_formulasi/l10n/gen/app_localizations.dart';
 import 'package:fitness_formulasi/state/locale_controller.dart';
+import 'package:fitness_formulasi/state/session.dart';
 import 'package:fitness_formulasi/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,7 @@ Future<FakeBackend> pumpScreen(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LocaleController()),
+        ChangeNotifierProvider(create: (_) => SessionController(AuthRepository(api), api)),
         Provider.value(value: ClientRepository(api)),
         Provider.value(value: TrainerRepository(api)),
         Provider.value(value: NotificationRepository(api)),

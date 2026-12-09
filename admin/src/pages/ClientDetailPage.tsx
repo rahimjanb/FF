@@ -9,6 +9,7 @@ import {
 } from '../lib/format'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 import { ClientFaceCard } from './ClientFaceCard'
+import { ClientSmsCard } from './SmsParts'
 import { MembershipActions, MembershipStatusCell } from './MembershipsPage'
 
 export function ClientDetailPage() {
@@ -105,6 +106,7 @@ export function ClientDetailPage() {
             </DataState>
           </Card>
           {!deleted && <ClientFaceCard clientId={c.id} />}
+          {!deleted && <ClientSmsCard clientId={c.id} userId={c.userId} />}
         </div>
       </div>
       <Card title="История абонементов">
@@ -183,7 +185,7 @@ function ClientForm({ client, onSaved }: { client: Client; onSaved(): void }) {
         <Field label="Имя" error={errors.firstName}><input value={form.firstName} onChange={set('firstName')} required maxLength={64} /></Field>
         <Field label="Фамилия" error={errors.lastName}><input value={form.lastName} onChange={set('lastName')} required maxLength={64} /></Field>
       </div>
-      <Field label="Телефон (логин)" error={errors.phone} hint={client.phoneConfirmed ? 'Подтверждён' : 'Не подтверждён по SMS (этап 2)'}>
+      <Field label="Телефон (логин)" error={errors.phone} hint={client.phoneConfirmed ? 'Подтверждён по SMS' : 'Не подтверждён по SMS'}>
         <input value={form.phone} onChange={set('phone')} required />
       </Field>
       <div className="grid-2">

@@ -1,0 +1,70 @@
+# HTTPS on the club's server (docs/OPERATIONS.md, section 8): the website, the admin panel and the API, with
+# certificates from Let's Encrypt. Domains come from infrastructure/.env: SITE_DOMAIN, ADMIN_DOMAIN, API_DOMAIN.
+# Caddy replaces X-Forwarded-For with the client's address; the API trusts it (REVERSE_PROXY=true).
+
+(static) {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+	}
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	try_files {path} /index.html
+	file_server
+}
+
+# The public website; its contact form, club details and legal pages come from the API on the same domain.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle /legal* {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv/website
+		import static
+	}
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+# The admin panel calls the API on its own domain (no CORS needed). Banner videos up to 100 MB pass: Caddy has no body limit.
+{$ADMIN_DOMAIN} {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle /health {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv/admin
+		import static
+	}
+}
+
+# The API for the mobile app (and Eskiz delivery reports).
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy api:8080
+}
+
+# Face terminals in the club's network send events over plain HTTP to http://<server's LAN address>/api/access/hikvision/…
+# (docs/OPERATIONS.md, section 7.4). Only from private addresses; everything else over plain HTTP is not served.
+http:// {
+	@terminal {
+		path /api/access/hikvision/*
+		remote_ip private_ranges
+	}
+	handle @terminal {
+		reverse_proxy api:8080
+	}
+	handle {
+		respond 404
+	}
+}

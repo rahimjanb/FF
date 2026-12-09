@@ -36,6 +36,7 @@ public class ClientController(
     /// data and the face photo are erased; memberships and visits stay without the name for the club's accounting.
     /// </summary>
     [HttpPost("delete-account")]
+    [AllowWithPendingPhoneConfirmation]
     [EnableRateLimiting(RateLimits.Auth)]
     public async Task<IActionResult> DeleteAccount(DeleteAccountRequest req, CancellationToken ct)
     {

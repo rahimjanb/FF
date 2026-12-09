@@ -31,7 +31,8 @@ public class FreezeMembershipRequest
     [Required] public DateOnly EndDate { get; set; }
 }
 
-public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurrentUser currentUser, NotificationService notifications)
+public sealed class MembershipService(
+    AppDbContext db, IClubClock clock, ICurrentUser currentUser, NotificationService notifications, Sms.SmsService sms)
 {
     public const int ExpiringSoonDays = 7;
     /// <summary>Longest single freeze.</summary>
@@ -147,6 +148,16 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
         };
         db.Memberships.Add(membership);
         notifications.Add(client.UserId, NotificationType.MembershipAssigned, membership.Id, plan.Name);
+        // An SMS only for a membership that still runs (staff may enter past ones). The same plan after an earlier one
+        // is a renewal.
+        if (end >= clock.Today)
+        {
+            var renewal = await db.Memberships.AnyAsync(m => m.ClientProfileId == client.Id && m.MembershipPlanId == plan.Id
+                                                             && m.Status != MembershipStatus.Cancelled && m.StartDate < start, ct);
+            await sms.SendTemplateAsync(renewal ? SmsEvent.SubscriptionRenewed : SmsEvent.SubscriptionPurchased, client.UserId,
+                new Dictionary<string, string?> { ["SubscriptionName"] = plan.Name, ["EndDate"] = Sms.SmsText.Date(end) },
+                $"membership:{membership.Id}:created", ct);
+        }
         return membership;
     }
 
@@ -193,13 +204,18 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
         var oldEnd = membership.EndDate;
         membership.EndDate = oldEnd.AddDays(days);
         await ShiftLaterMembershipsAsync(membership, oldEnd, days, ct);
-        db.MembershipFreezes.Add(new MembershipFreeze
+        var freeze = new MembershipFreeze
         {
             MembershipId = id, StartDate = req.StartDate, EndDate = req.EndDate, CreatedByUserId = currentUser.Id,
-        });
+        };
+        db.MembershipFreezes.Add(freeze);
         // The client is notified when staff froze the membership; one who froze it in the app already knows.
         if (currentUser.Id != client.UserId)
+        {
             notifications.Add(client.UserId, NotificationType.MembershipFrozen, id, $"{req.StartDate:yyyy-MM-dd}/{req.EndDate:yyyy-MM-dd}");
+            await sms.SendTemplateAsync(SmsEvent.SubscriptionFrozen, client.UserId, await SmsValuesAsync(membership, ct),
+                $"freeze:{freeze.Id}:created", ct);
+        }
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return await GetAsync(id, ct);
@@ -229,7 +245,11 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
         membership.EndDate = oldEnd.AddDays(-unused);
         await ShiftLaterMembershipsAsync(membership, oldEnd, -unused, ct);
         if (currentUser.Id != client.UserId)
+        {
             notifications.Add(client.UserId, NotificationType.MembershipUnfrozen, id, $"{membership.EndDate:yyyy-MM-dd}");
+            await sms.SendTemplateAsync(SmsEvent.SubscriptionUnfrozen, client.UserId, await SmsValuesAsync(membership, ct),
+                $"freeze:{freeze.Id}:ended", ct);
+        }
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return await GetAsync(id, ct);
@@ -300,6 +320,12 @@ public sealed class MembershipService(AppDbContext db, IClubClock clock, ICurren
         await tx.CommitAsync(ct);
         return await GetAsync(id, ct);
     }
+
+    private async Task<Dictionary<string, string?>> SmsValuesAsync(Membership membership, CancellationToken ct) => new()
+    {
+        ["SubscriptionName"] = await db.MembershipPlans.Where(p => p.Id == membership.MembershipPlanId).Select(p => p.Name).SingleAsync(ct),
+        ["EndDate"] = Sms.SmsText.Date(membership.EndDate),
+    };
 
     /// <summary>Row lock on the client serializes membership changes for that client (prevents overlapping inserts).</summary>
     public async Task<ClientProfile> LockClientAsync(Guid clientId, CancellationToken ct) =>

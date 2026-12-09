@@ -183,3 +183,63 @@ export interface AccessEvent {
   id: string; occurredAt: string; deviceId: string | null; deviceName: string; granted: boolean; minor: number
   employeeNo: string | null; client: PersonRef | null; visitId: string | null; note: string | null
 }
+
+// ---- SMS gateway (Eskiz) ----
+
+export type SmsEvent =
+  | 'RegistrationOtp' | 'LoginOtp' | 'PasswordResetOtp' | 'PhoneChangeOtp' | 'PhoneConfirmationOtp'
+  | 'SubscriptionPurchased' | 'SubscriptionExpiringSoon' | 'SubscriptionExpiresTomorrow' | 'SubscriptionExpired' | 'SubscriptionRenewed'
+  | 'SubscriptionFrozen' | 'SubscriptionUnfrozen'
+  | 'PaymentSucceeded' | 'PaymentFailed' | 'PaymentRefunded' | 'RecurringPaymentSucceeded' | 'RecurringPaymentFailed'
+  | 'FirstVisit' | 'ImportantVisitNotification' | 'AdminNotification' | 'ImportantAccountNotification' | 'Marketing' | 'Test'
+export type SmsCategory = 'Otp' | 'Transactional' | 'Service' | 'Marketing'
+export type SmsStatus = 'Queued' | 'Sending' | 'Unknown' | 'Sent' | 'Delivered' | 'Failed' | 'Cancelled' | 'Expired'
+export type SmsSource = 'None' | 'Config' | 'Admin' | 'Log'
+/** Sms: through Eskiz. Telegram: a one-time code through Telegram Gateway. */
+export type MessageChannel = 'Sms' | 'Telegram'
+
+export interface SmsEventSetting {
+  event: SmsEvent; category: SmsCategory; enabled: boolean; canDisable: boolean; wired: boolean; variables: string[]
+}
+export interface SmsCount { total: number; accepted: number; delivered: number; failed: number }
+export interface SmsStats {
+  today: SmsCount; month: SmsCount; monthParts: number; monthEstimatedCost: number | null; monthReportedCost: number
+  queued: number; unknown: number; byEvent: { event: SmsEvent; total: number; delivered: number; failed: number }[]
+}
+export interface SmsSettings {
+  isEnabled: boolean; isActive: boolean; inactiveReason: string | null; source: SmsSource; provider: string | null
+  email: string | null; configEmail: string | null; secretSet: boolean; secretReadable: boolean; secretMask: string | null
+  secretSetAt: string | null; configSecret: boolean; senderId: string | null; configSenderId: string | null; effectiveSenderId: string
+  callbackConfigured: boolean; callbackHost: string | null
+  registrationRequiresCode: boolean; loginByCodeEnabled: boolean; passwordResetEnabled: boolean; loginRequiresConfirmedPhone: boolean
+  events: SmsEventSetting[]
+  expiringSoonDays: number; reminderHour: number; quietHoursStart: number; quietHoursEnd: number; dailyLimit: number
+  perPhoneDailyLimit: number; pricePerPart: number | null; lowBalanceThreshold: number | null
+  lastCheck: { at: string; ok: boolean; message: string } | null; balance: number | null; balanceCheckedAt: string | null
+  lowBalance: boolean; lastError: string | null; lastErrorAt: string | null; encryptionConfigured: boolean; stats: SmsStats
+  updatedAt: string | null; updatedBy: string | null; version: number
+  telegram: TelegramSettings | null
+  /** A universal test code is accepted instead of requested codes (Development servers only). */
+  testCodeEnabled?: boolean
+}
+/** Codes in Telegram (Telegram Gateway). The token is write-only; balance in gateway credits (USD). */
+export interface TelegramSettings {
+  enabled: boolean; isActive: boolean; inactiveReason: string | null; source: SmsSource; sender: string | null
+  tokenSet: boolean; tokenReadable: boolean; tokenMask: string | null; tokenSetAt: string | null; configToken: boolean
+  smsFallback: boolean; balance: number | null; balanceAt: string | null
+  lastCheck: { at: string; ok: boolean; message: string } | null; lastError: string | null; lastErrorAt: string | null
+  month: SmsCount
+}
+export interface SmsMessage {
+  id: string; event: SmsEvent; category: SmsCategory; phone: string; userId: string | null; userName: string | null; language: string
+  text: string; parts: number; status: SmsStatus; attempts: number; providerStatus: string | null; cost: number | null
+  errorCode: string | null; error: string | null; createdAt: string; nextAttemptAt: string; sentAt: string | null; deliveredAt: string | null
+  channel?: MessageChannel
+}
+export interface SmsTemplate {
+  event: SmsEvent; category: SmsCategory; language: 'ru' | 'uz'; text: string; defaultText: string; isApproved: boolean
+  approvedAt: string | null; variables: string[]; sample: string; length: number; parts: number; unicode: boolean; version: number
+  updatedAt: string
+}
+export interface SmsProviderTemplate { id: string; text: string; status: string }
+export interface SmsBroadcastResult { recipients: number; queued: number; maxRecipients: number }

@@ -37,7 +37,7 @@ public record CheckInResultDto(
     int VisitsToday, DateTimeOffset? PreviousVisitAt);
 
 public sealed class CheckInService(
-    AppDbContext db, IClubClock clock, ICurrentUser currentUser, PassTokenService passes, MembershipService memberships)
+    AppDbContext db, IClubClock clock, ICurrentUser currentUser, PassTokenService passes, MembershipService memberships, Sms.SmsService sms)
 {
     /// <summary>A second scan of the same client within this window returns the same visit instead of a new one.</summary>
     public static readonly TimeSpan RepeatWindow = TimeSpan.FromMinutes(2);
@@ -104,6 +104,7 @@ public sealed class CheckInService(
             RecordedByUserId = currentUser.Id,
         };
         db.Visits.Add(visit);
+        await sms.NotifyVisitAsync(clientId, current.Id, ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return await AllowedAsync(client.Dto, visit.Id, current.Id, repeated: false, ct);
@@ -158,6 +159,7 @@ public sealed class CheckInService(
 
         var visit = new Visit { ClientProfileId = clientId, MembershipId = current.Id, VisitedAt = at, Source = VisitSource.FaceTerminal };
         db.Visits.Add(visit);
+        await sms.NotifyVisitAsync(clientId, current.Id, ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return (visit.Id, null);

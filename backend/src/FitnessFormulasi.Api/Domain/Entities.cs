@@ -68,9 +68,16 @@ public class RefreshToken : Entity
     public Guid? ReplacedByTokenId { get; set; }
 }
 
-public enum VerificationPurpose { PhoneConfirmation }
+/// <summary>
+/// PhoneConfirmation: confirm the number of a signed-in user. Registration: prove the number before the account exists.
+/// Login: sign in with a code. PasswordReset: set a new password. PhoneChange: prove the new number (sent to the new number).
+/// </summary>
+public enum VerificationPurpose { PhoneConfirmation, Registration, Login, PasswordReset, PhoneChange }
 
-/// <summary>One-time code sent by SMS. Stage 1 only prepares the flow; delivery is via ISmsSender.</summary>
+/// <summary>
+/// One-time code sent by SMS (<c>OtpService</c>). Only a keyed hash of the code is stored; a code is used once,
+/// expires after five minutes and allows a few attempts.
+/// </summary>
 public class PhoneVerificationCode : Entity
 {
     public required string Phone { get; set; }
@@ -79,6 +86,12 @@ public class PhoneVerificationCode : Entity
     public DateTimeOffset ExpiresAt { get; set; }
     public int Attempts { get; set; }
     public DateTimeOffset? ConsumedAt { get; set; }
+    /// <summary>The signed-in user who asked (phone confirmation and change); null before sign-in.</summary>
+    public Guid? UserId { get; set; }
+    /// <summary>Keyed hash of the requester's IP address, for the per-address limits. The address itself is not stored.</summary>
+    public string? RequestIpHash { get; set; }
+    /// <summary>The SMS that carried the code.</summary>
+    public Guid? SmsMessageId { get; set; }
 }
 
 public enum Gender { Male, Female }

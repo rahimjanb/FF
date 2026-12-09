@@ -43,7 +43,7 @@ public class SessionListQuery : PageQuery
 [Authorize(Roles = RoleNames.Admin)]
 [Produces("application/json")]
 public class AdminOperationsController(
-    AppDbContext db, IClubClock clock, ICurrentUser currentUser, TrainerRequestService requests) : ControllerBase
+    AppDbContext db, IClubClock clock, ICurrentUser currentUser, TrainerRequestService requests, Sms.SmsService sms) : ControllerBase
 {
     [HttpGet("trainer-requests")]
     public Task<PagedResult<TrainerRequestDto>> TrainerRequests([FromQuery] TrainerRequestListQuery query, CancellationToken ct)
@@ -127,6 +127,8 @@ public class AdminOperationsController(
 
         var visit = new Visit { ClientProfileId = req.ClientId, MembershipId = membership.Id, VisitedAt = visitedAt, RecordedByUserId = currentUser.Id };
         db.Visits.Add(visit);
+        // A visit entered afterwards (yesterday's, for example) does not send a welcome or a "last visit" SMS now.
+        if (visitedAt > clock.UtcNow.AddHours(-1)) await sms.NotifyVisitAsync(req.ClientId, membership.Id, ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         var dto = await db.Visits.Where(v => v.Id == visit.Id).Select(Projections.VisitExpr).SingleAsync(ct);

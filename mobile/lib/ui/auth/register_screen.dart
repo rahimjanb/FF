@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../core/validators.dart';
+import '../../data/models.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'login_screen.dart';
+import 'sms_code_screens.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -27,6 +29,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _error;
   Map<String, List<String>> _fieldErrors = {};
 
+  /// SMS features the club has switched on; nothing until the server answers.
+  AuthOptions _options = AuthOptions.none;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<SessionController>().authOptions().then((o) {
+      if (mounted) setState(() => _options = o);
+    });
+  }
+
   @override
   void dispose() {
     for (final c in [_phone, _first, _last, _password, _confirm]) {
@@ -42,14 +55,45 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _busy = true;
       _error = null;
     });
-    try {
-      await context.read<SessionController>().register(
-        phone: Validators.normalizePhone(_phone.text)!,
+    final session = context.read<SessionController>();
+    final navigator = Navigator.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final phone = Validators.normalizePhone(_phone.text)!;
+    Future<void> register([String? code]) async {
+      await session.register(
+        phone: phone,
         password: _password.text,
         firstName: _first.text.trim(),
         lastName: _last.text.trim(),
+        code: code,
+        language: language,
       );
-      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+      navigator.popUntil((r) => r.isFirst);
+    }
+
+    try {
+      if (_options.registrationRequiresCode) {
+        // The number is confirmed first; the account is created with the code.
+        // To Telegram first when the club offers it; the code screen offers SMS too.
+        Future<OtpSent> send(CodeChannel c) =>
+            session.requestCode(phone, OtpPurpose.registration, language, channel: c);
+        final sent = await send(_options.preferredChannel);
+        if (!mounted) return;
+        await navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => OtpCodeScreen(
+              phone: phone,
+              sent: sent,
+              resend: send,
+              onCode: register,
+              channels: _options.codeChannels,
+              smsFallback: _options.telegramSmsFallback,
+            ),
+          ),
+        );
+      } else {
+        await register();
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -124,7 +168,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         validator: (v) => v != _password.text ? t.validationPasswordMatch : null,
                       ),
                       const SizedBox(height: 14),
-                      Text(t.smsNotice, style: Theme.of(context).textTheme.bodySmall),
+                      if (_options.registrationRequiresCode)
+                        Text(
+                          !_options.telegram
+                              ? t.smsRegisterCodeNotice
+                              : _options.codeChannels.contains(CodeChannel.sms)
+                              ? t.codeNoticeTelegramOrSms
+                              : t.codeNoticeTelegram,
+                          key: const Key('register-code-notice'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        )
+                      else if (!_options.sms)
+                        Text(t.smsNotice, style: Theme.of(context).textTheme.bodySmall),
                       if (_error != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 14),

@@ -5,6 +5,8 @@ public class ApiException(int statusCode, string code, string message) : Excepti
 {
     public int StatusCode { get; } = statusCode;
     public string Code { get; } = code;
+    /// <summary>For 429: seconds until the request may be repeated (sent as "retryAfter" and the Retry-After header).</summary>
+    public int? RetryAfterSeconds { get; init; }
 
     public static ApiException NotFound(string what) => new(StatusCodes.Status404NotFound, "not_found", $"{what} not found.");
     public static ApiException Conflict(string code, string message) => new(StatusCodes.Status409Conflict, code, message);
