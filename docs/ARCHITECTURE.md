@@ -144,7 +144,8 @@ admin (React)   ───┘
 
 | Что | Где | Почему безопасно |
 |---|---|---|
-| `DevelopmentSmsSender` пишет SMS-код в лог | `Auth/Sms.cs` | Регистрируется только при `ASPNETCORE_ENVIRONMENT=Development` и бросает исключение в другом окружении. В Production используется `NotConfiguredSmsSender`: SMS-endpoints возвращают 503 |
+| `LogSmsProvider` пишет SMS (и коды) в лог | `Features/Sms/SmsConnectionProvider.cs` | Выбирается только при `ASPNETCORE_ENVIRONMENT=Development` и без данных Eskiz. В других окружениях без данных Eskiz SMS выключены: endpoints кодов отвечают 503 ([SMS.md](SMS.md)) |
+| `LogTelegramCodeSender` пишет коды для Telegram в лог | `Features/Sms/TelegramGateway.cs` | Выбирается только при `ASPNETCORE_ENVIRONMENT=Development`, когда коды в Telegram включены, а токена Telegram Gateway нет. В других окружениях без токена Telegram выключен ([SMS.md](SMS.md), раздел 10) |
 | Swagger UI | `Program.cs` | Включается только в Development |
 | Автоматическое применение миграций | `Database:MigrateOnStartup` | По умолчанию `false`, включено в `appsettings.Development.json` и в compose-профиле `api` |
 | Тестовый HTTP-backend | `mobile/test/fake_backend.dart` | Находится в `test/`, в приложение не попадает |

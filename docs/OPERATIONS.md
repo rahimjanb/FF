@@ -7,7 +7,7 @@
 
 | Окружение | Где используется | Особенности |
 |---|---|---|
-| `Development` | компьютер разработчика | Swagger, SMS-код в лог, короткие dev-логины `1`/`2`/`3`, секреты из user-secrets |
+| `Development` | компьютер разработчика | Swagger, SMS в лог (пока не заданы данные Eskiz), короткие dev-логины `1`/`2`/`3`, секреты из user-secrets |
 | `Testing` | `dotnet test` | одноразовый PostgreSQL в контейнере; dev-механизмов нет |
 | `Production` | сервер клуба | dev-механизмов нет; Swagger закрыт; HSTS; секреты только из переменных окружения |
 
@@ -22,6 +22,8 @@
 | Ключ подписи JWT | `Jwt__SigningKey` (`JWT_SIGNING_KEY` в `.env`), не короче 32 символов: `openssl rand -base64 48` | API **не запускается** без ключа (проверено) |
 | Первый администратор | `Bootstrap__AdminPhone`, `Bootstrap__AdminPassword` | пароль временный: при первом входе обязательна смена (проверено) |
 | Ключ API ИИ-сервиса | Админ-панель → «Настройки» → «Интеграции» → «ИИ-анализ еды» (ключ хранится зашифрованным, нужен `Integrations__EncryptionKey`). Или `Ai__ApiKey` (`AI_API_KEY` в `.env`) вместе с `Ai__Provider=OpenAI` либо `Anthropic` | необязателен: без него анализ фото еды выключен (`ai_not_configured`), дневник и штрихкоды работают. Расходы — в таблице `AiUsage` и в логе, месячный предел `Ai__MonthlyBudgetUsd` ([NUTRITION.md](NUTRITION.md)) |
+| SMS-шлюз Eskiz | `ESKIZ_EMAIL`, `ESKIZ_SECRET_KEY` (секретный ключ SMS-шлюза, не пароль кабинета), `ESKIZ_SENDER_ID`, `SMS_PUBLIC_BASE_URL` в `.env`, или админ-панель → «Настройки» → «SMS» (ключ хранится зашифрованным) | необязателен: без него SMS выключены, коды недоступны (503 `sms_not_configured`), остальное работает. Подробно — [SMS.md](SMS.md) |
+| Коды в Telegram (Telegram Gateway) | `TELEGRAM_GATEWAY_TOKEN` (и `TELEGRAM_CODES_ENABLED`) в `.env`, или админ-панель → «Настройки» → «SMS» → «Telegram» (токен хранится зашифрованным) | необязателен: без него коды идут только по SMS. Работает и без Eskiz — тогда коды только в Telegram. Подробно — [SMS.md](SMS.md), раздел 10 |
 | Ключ шифрования секретов интеграций | `Integrations__EncryptionKey` (`INTEGRATIONS_ENCRYPTION_KEY` в `.env`), 32 байта в base64: `openssl rand -base64 32` | необязателен: без него API работает, но секреты Click/Payme сохранить нельзя (ответ `encryption_not_configured`); неверный формат — API не запускается |
 
 - В репозитории секретов нет: `appsettings.json` содержит пустые значения, `.env` в `.gitignore`.
@@ -88,18 +90,18 @@ docker compose -f infrastructure/docker-compose.yml exec -T postgres \
 
 Переключение: указать `Database=ff_restore` в `ConnectionStrings__Default` и перезапустить API.
 
-## 5. Требования к боевому развёртыванию (не выполнялось в этапе 1)
+## 5. Требования к боевому развёртыванию
 
 | Требование | Почему | Статус |
 |---|---|---|
-| HTTPS через обратный прокси (nginx, Caddy и т.п.) с сертификатом | API слушает HTTP; HSTS отправляется только по HTTPS | на стороне сервера заказчика |
-| Настроить передачу IP клиента от прокси (`ForwardedHeaders`) | Ограничение 20 входов в минуту считается по IP. За прокси все клиенты будут иметь IP прокси и делить один лимит | **требует доработки до запуска**: в коде API обработка `X-Forwarded-For` не включена |
+| HTTPS через обратный прокси (nginx, Caddy и т.п.) с сертификатом | API слушает HTTP; HSTS отправляется только по HTTPS | Caddy в compose-профиле `proxy`, сертификаты Let's Encrypt (раздел 8) |
+| Настроить передачу IP клиента от прокси (`ForwardedHeaders`) | Ограничение 20 входов в минуту считается по IP. За прокси все клиенты будут иметь IP прокси и делить один лимит | выполнено: `REVERSE_PROXY=true` (`ReverseProxy__Enabled`), заголовок `X-Forwarded-For` принимается только из сетей Docker (`ReverseProxy__KnownNetworks`, по умолчанию `172.16.0.0/12`); тесты `ReverseProxyTests` |
 | Мобильное приложение собирать с адресом API: `mobile/scripts/build_release.sh https://api…` (AAB для Google Play и IPA для App Store) | без адреса release-сборка обращается к `127.0.0.1`/`10.0.2.2` и не работает | обязательный шаг сборки, [STORE.md](STORE.md), раздел 4 |
-| Обратный прокси пропускает `/legal/` к API, реквизиты `Legal__*` заполнены | на страницы политики и удаления аккаунта ссылаются App Store и Google Play | до отправки в магазины |
-| Веб-панель: `VITE_API_URL=https://api… npm run build`, `Cors__AllowedOrigins__0` = адрес панели | иначе браузер заблокирует запросы | обязательный шаг сборки |
+| Обратный прокси пропускает `/legal/` к API, реквизиты `Legal__*` заполнены | на страницы политики и удаления аккаунта ссылаются App Store и Google Play | `/legal` проксируется на доменах сайта и API (раздел 8); реквизиты `Legal__*` — до отправки в магазины |
+| Веб-панель: `VITE_API_URL=https://api… npm run build`, `Cors__AllowedOrigins__0` = адрес панели | иначе браузер заблокирует запросы | на сервере клуба не нужно: панель открывается на своём домене, а `/api` этого домена Caddy передаёт API (раздел 8) |
 | Боевую базу создавать с нуля, а не копией dev-базы | в dev-базе есть тестовые записи «E2E» и dev-аккаунты `+99800000000x` | проверка: `select count(*) from "Users" where "Phone" like '+99800000000%'` → 0 |
 | Порт PostgreSQL не публиковать наружу | в compose привязан к `127.0.0.1` | выполнено в compose |
-| Обратный прокси пропускает загрузку файлов до 100 МБ (nginx: `client_max_body_size 110m;` для `/api/admin/banners/`) | видео баннеров до 100 МБ; по умолчанию nginx режет тело запроса больше 1 МБ | на стороне сервера заказчика |
+| Обратный прокси пропускает загрузку файлов до 100 МБ (nginx: `client_max_body_size 110m;` для `/api/admin/banners/`) | видео баннеров до 100 МБ; по умолчанию nginx режет тело запроса больше 1 МБ | Caddy размер тела запроса не ограничивает (раздел 8) |
 | Постоянное хранилище для `Media:RootPath` и его резервное копирование (раздел 4) | там лежат фото и видео баннеров | в compose — volume `media-data` |
 | Публикация в App Store / Google Play | нужны аккаунты разработчика заказчика | не входит в п. 2.1 договора, согласовать отдельно. Порядок, тексты и ответы для консолей — [STORE.md](STORE.md) |
 
@@ -189,3 +191,66 @@ API в `Production` со случайными одноразовыми секр�
   в журнал аудита). Клиент может удалить фото в приложении. Требования закона Республики Узбекистан
   «О персональных данных» к биометрическим данным и к хранению данных граждан на серверах в Узбекистане
   согласуйте с юристом клуба до запуска.
+
+## 8. Сервер клуба: развёртывание (Docker, HTTPS)
+
+Один сервер с Ubuntu и Docker. Compose-профиль `api` — API и PostgreSQL, профиль `proxy` — Caddy: HTTPS
+с сертификатами Let's Encrypt, сайт и админ-панель (`infrastructure/caddy/Caddyfile`). Наружу открыты только порты
+80 и 443; PostgreSQL и API слушают `127.0.0.1`.
+
+| Адрес | Что открывается |
+|---|---|
+| `https://SITE_DOMAIN` | сайт; `/api/*` и `/legal*` этого домена идут в API |
+| `https://www.SITE_DOMAIN` | перенаправление на `https://SITE_DOMAIN` |
+| `https://ADMIN_DOMAIN` | админ-панель; `/api/*` и `/health` этого домена идут в API, поэтому `VITE_API_URL` и CORS не нужны |
+| `https://API_DOMAIN` | API для мобильного приложения (его адрес при сборке, [STORE.md](STORE.md)) и отчётов Eskiz |
+| `http://<IP сервера в сети клуба>/api/access/hikvision/…` | события терминалов распознавания лиц (раздел 7.4), только с частных адресов сети |
+
+### 8.1. Подготовка (один раз)
+
+1. DNS: A-записи `SITE_DOMAIN`, `www.SITE_DOMAIN`, `ADMIN_DOMAIN` и `API_DOMAIN` указывают на публичный
+   (статический) IP клуба.
+2. Роутер: проброс TCP 80 и 443 (и UDP 443 для HTTP/3, по желанию) на сервер; за сервером закреплён
+   IP-адрес (резервирование DHCP). Порт 80 нужен Let's Encrypt для выдачи сертификата.
+3. Сервер: Docker из официального репозитория (не snap), пользователь развёртывания в группе `docker`,
+   `ufw` разрешает только 22, 80 и 443, часовой пояс `Asia/Tashkent`, журналы контейнеров ограничены
+   (`/etc/docker/daemon.json`: `max-size` 20m, `max-file` 5).
+4. `/opt/fitness-formulasi/infrastructure/.env` (права 600) создаётся на самом сервере: пароль базы и ключи
+   генерируются там (`openssl rand`, раздел 2) и не попадают в git и переписку. Кроме секретов:
+   `API_ENVIRONMENT=Production`, `REVERSE_PROXY=true`, `SITE_DOMAIN`, `ADMIN_DOMAIN`, `API_DOMAIN`,
+   `ADMIN_ORIGIN=https://ADMIN_DOMAIN`, `SMS_PUBLIC_BASE_URL=https://API_DOMAIN`, `BOOTSTRAP_ADMIN_PHONE`
+   и временный `BOOTSTRAP_ADMIN_PASSWORD` (после первого входа администратора удалите его из `.env`).
+5. Первый запуск — выкладкой (8.2). Пока DNS и проброс портов не готовы, выкладывайте с
+   `DEPLOY_PROFILES=api`: Caddy не запускается и не тратит попытки выдачи сертификата.
+
+### 8.2. Выкладка и обновление
+
+С компьютера разработчика:
+
+```bash
+infrastructure/scripts/deploy.sh ff@<адрес сервера>
+```
+
+Скрипт собирает админ-панель и сайт, копирует их, исходники API, `docker-compose.yml`, `caddy/` и `scripts/`
+(rsync), пересобирает и перезапускает контейнеры и ждёт ответа `/health`. `.env`, база и тома не затрагиваются.
+Какая версия выложена — в `/opt/fitness-formulasi/DEPLOYED` (коммит и пометка `+changes`, если были
+незакоммиченные изменения). Миграции применяются при старте API: **перед выкладкой с новыми миграциями
+снимите копию** (`infrastructure/scripts/backup.sh` на сервере).
+
+### 8.3. Резервные копии
+
+`/etc/cron.d/fitness-formulasi` каждый день в 03:30 запускает `infrastructure/scripts/backup.sh`: дамп базы
+(`pg_dump -Fc`, проверяется `pg_restore --list`) и архив медиафайлов в `/var/backups/fitness-formulasi`
+(права только владельца), хранятся 14 дней. Журнал — `/var/log/fitness-formulasi-backup.log`. Копии на том же
+сервере не спасут при потере сервера или диска: регулярно переносите их на другой носитель или в хранилище.
+Восстановление — раздел 4.
+
+### 8.4. Полезные команды (на сервере)
+
+```bash
+cd /opt/fitness-formulasi/infrastructure
+docker compose --profile api --profile proxy ps          # состояние контейнеров
+docker compose --profile api logs -f --tail 200 api      # журнал API
+docker compose --profile proxy logs --tail 200 caddy     # журнал Caddy (сертификаты)
+cat ../DEPLOYED                                          # выложенная версия
+```

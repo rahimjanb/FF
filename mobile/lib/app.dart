@@ -7,6 +7,7 @@ import 'state/locale_controller.dart';
 import 'state/session.dart';
 import 'ui/auth/change_password_screen.dart';
 import 'ui/auth/login_screen.dart';
+import 'ui/auth/sms_code_screens.dart';
 import 'ui/client/client_shell.dart';
 import 'ui/theme.dart';
 import 'ui/trainer/trainer_shell.dart';
@@ -51,12 +52,15 @@ class _AuthGate extends StatelessWidget {
       ),
       SessionStatus.signedOut => const LoginScreen(),
       SessionStatus.signedIn when session.user!.mustChangePassword => const ChangePasswordScreen(forced: true),
+      SessionStatus.signedIn when session.user!.phoneConfirmationRequired => const PhoneConfirmGateScreen(),
       SessionStatus.signedIn => session.user!.role == 'Trainer' ? const TrainerShell() : const ClientShell(),
     };
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 350),
       child: KeyedSubtree(
-        key: ValueKey('${session.status}-${session.user?.id}-${session.user?.mustChangePassword}'),
+        key: ValueKey(
+          '${session.status}-${session.user?.id}-${session.user?.mustChangePassword}-${session.user?.phoneConfirmationRequired}',
+        ),
         child: child,
       ),
     );

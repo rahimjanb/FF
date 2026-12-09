@@ -27,16 +27,17 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problemDetails, I
             logger.LogInformation("Request failed with {Status} {Code} for {Method} {Path}", status, code, http.Request.Method, http.Request.Path);
 
         http.Response.StatusCode = status;
+        var details = new ProblemDetails { Status = status, Title = title, Extensions = { ["code"] = code } };
+        if (exception is ApiException { RetryAfterSeconds: { } retryAfter })
+        {
+            details.Extensions["retryAfter"] = retryAfter;
+            http.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = http,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                Extensions = { ["code"] = code },
-            },
+            ProblemDetails = details,
         });
     }
 }

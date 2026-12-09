@@ -4867,6 +4867,360 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Подробности можно уточнить на ресепшене клуба'**
   String get membershipRequestRejectedHint;
+
+  /// No description provided for @smsCodeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код из SMS'**
+  String get smsCodeTitle;
+
+  /// No description provided for @smsCodeSentTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы отправили код на {phone}'**
+  String smsCodeSentTo(String phone);
+
+  /// No description provided for @smsCodeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код из 6 цифр'**
+  String get smsCodeHint;
+
+  /// No description provided for @smsCodeConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get smsCodeConfirm;
+
+  /// No description provided for @smsCodeResendIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить код повторно через {time}'**
+  String smsCodeResendIn(String time);
+
+  /// No description provided for @smsCodeResend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить код ещё раз'**
+  String get smsCodeResend;
+
+  /// No description provided for @smsCodeResent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый код отправлен'**
+  String get smsCodeResent;
+
+  /// No description provided for @smsGetCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить код'**
+  String get smsGetCode;
+
+  /// No description provided for @smsLoginByCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти по SMS-коду'**
+  String get smsLoginByCode;
+
+  /// No description provided for @smsLoginTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход по коду'**
+  String get smsLoginTitle;
+
+  /// No description provided for @smsLoginSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришлём одноразовый код на ваш номер'**
+  String get smsLoginSubtitle;
+
+  /// No description provided for @smsResetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановление пароля'**
+  String get smsResetTitle;
+
+  /// No description provided for @smsResetSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришлём код на номер, привязанный к аккаунту'**
+  String get smsResetSubtitle;
+
+  /// No description provided for @smsNewPasswordTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пароль'**
+  String get smsNewPasswordTitle;
+
+  /// No description provided for @smsNewPasswordSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'От 8 символов, буквы и цифры'**
+  String get smsNewPasswordSubtitle;
+
+  /// No description provided for @smsPasswordReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль изменён'**
+  String get smsPasswordReset;
+
+  /// No description provided for @smsRegisterCodeNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'На номер придёт SMS с кодом подтверждения.'**
+  String get smsRegisterCodeNotice;
+
+  /// No description provided for @smsConfirmPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get smsConfirmPhone;
+
+  /// No description provided for @smsConfirmPhoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтверждение номера'**
+  String get smsConfirmPhoneTitle;
+
+  /// No description provided for @smsPhoneConfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер подтверждён'**
+  String get smsPhoneConfirmed;
+
+  /// No description provided for @smsChangePhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить номер'**
+  String get smsChangePhone;
+
+  /// No description provided for @smsChangePhoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый номер'**
+  String get smsChangePhoneTitle;
+
+  /// No description provided for @smsChangePhoneSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришлём код на новый номер. После подтверждения входите по нему.'**
+  String get smsChangePhoneSubtitle;
+
+  /// No description provided for @smsPhoneChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер изменён'**
+  String get smsPhoneChanged;
+
+  /// No description provided for @smsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'SMS-уведомления'**
+  String get smsSection;
+
+  /// No description provided for @smsReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания об абонементе'**
+  String get smsReminders;
+
+  /// No description provided for @smsRemindersHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончание абонемента, покупки и посещения'**
+  String get smsRemindersHint;
+
+  /// No description provided for @smsMarketing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Акции и предложения'**
+  String get smsMarketing;
+
+  /// No description provided for @smsMarketingHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только с вашего согласия. Отказаться можно в любой момент.'**
+  String get smsMarketingHint;
+
+  /// No description provided for @smsAlwaysSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коды подтверждения и важные сообщения об аккаунте приходят всегда.'**
+  String get smsAlwaysSent;
+
+  /// No description provided for @errSmsUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'SMS сейчас недоступны. Попробуйте позже или обратитесь на ресепшн.'**
+  String get errSmsUnavailable;
+
+  /// No description provided for @errOtpTooSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый код можно запросить чуть позже.'**
+  String get errOtpTooSoon;
+
+  /// No description provided for @errOtpLimitPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много кодов на этот номер. Попробуйте через час.'**
+  String get errOtpLimitPhone;
+
+  /// No description provided for @errOtpLimitIp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много запросов с этого устройства. Попробуйте позже.'**
+  String get errOtpLimitIp;
+
+  /// No description provided for @errOtpLimitGlobal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коды временно недоступны. Попробуйте позже.'**
+  String get errOtpLimitGlobal;
+
+  /// No description provided for @errInvalidCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный код'**
+  String get errInvalidCode;
+
+  /// No description provided for @errCodeExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок действия кода истёк. Запросите новый.'**
+  String get errCodeExpired;
+
+  /// No description provided for @errCodeAttemptsExceeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много неверных попыток. Запросите новый код.'**
+  String get errCodeAttemptsExceeded;
+
+  /// No description provided for @errOtpLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много неверных кодов. Попробуйте через час.'**
+  String get errOtpLocked;
+
+  /// No description provided for @errCodeRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите номер кодом из SMS.'**
+  String get errCodeRequired;
+
+  /// No description provided for @errPhoneUnchanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это ваш текущий номер.'**
+  String get errPhoneUnchanged;
+
+  /// No description provided for @errAlreadyConfirmed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер уже подтверждён.'**
+  String get errAlreadyConfirmed;
+
+  /// No description provided for @errSmsFeatureOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Этот способ входа отключён клубом.'**
+  String get errSmsFeatureOff;
+
+  /// No description provided for @phoneGateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите номер'**
+  String get phoneGateTitle;
+
+  /// No description provided for @phoneGateText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клуб просит подтвердить номер {phone}: пришлём SMS с кодом. Это нужно сделать один раз.'**
+  String phoneGateText(String phone);
+
+  /// No description provided for @phoneGateSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить код'**
+  String get phoneGateSend;
+
+  /// No description provided for @phoneGateWrongNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не мой номер'**
+  String get phoneGateWrongNumber;
+
+  /// No description provided for @errorPhoneConfirmationRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите номер телефона, чтобы продолжить.'**
+  String get errorPhoneConfirmationRequired;
+
+  /// No description provided for @codeTitleTelegram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код из Telegram'**
+  String get codeTitleTelegram;
+
+  /// No description provided for @codeSentToTelegram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы отправили код в Telegram на {phone}'**
+  String codeSentToTelegram(String phone);
+
+  /// No description provided for @codeTelegramFallbackHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если у номера нет Telegram, код придёт по SMS.'**
+  String get codeTelegramFallbackHint;
+
+  /// No description provided for @codeGetBySms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить код по SMS'**
+  String get codeGetBySms;
+
+  /// No description provided for @codeGetInTelegram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить код в Telegram'**
+  String get codeGetInTelegram;
+
+  /// No description provided for @codeLoginByCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти по коду'**
+  String get codeLoginByCode;
+
+  /// No description provided for @codeLoginByTelegram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти по коду из Telegram'**
+  String get codeLoginByTelegram;
+
+  /// No description provided for @codeNoticeTelegram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код подтверждения придёт в Telegram.'**
+  String get codeNoticeTelegram;
+
+  /// No description provided for @codeNoticeTelegramOrSms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код подтверждения придёт в Telegram — или по SMS, если так удобнее.'**
+  String get codeNoticeTelegramOrSms;
+
+  /// No description provided for @phoneGateTextTelegram.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клуб просит подтвердить номер {phone}: пришлём код в Telegram. Это нужно сделать один раз.'**
+  String phoneGateTextTelegram(String phone);
+
+  /// No description provided for @phoneGateTextTelegramOrSms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клуб просит подтвердить номер {phone}: пришлём код в Telegram или по SMS. Это нужно сделать один раз.'**
+  String phoneGateTextTelegramOrSms(String phone);
 }
 
 class _AppLocalizationsDelegate

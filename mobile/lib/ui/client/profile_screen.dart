@@ -16,6 +16,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../state/locale_controller.dart';
 import '../../state/session.dart';
 import '../auth/change_password_screen.dart';
+import '../auth/sms_code_screens.dart';
 import '../formatters.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -23,9 +24,13 @@ import '../widgets/glass.dart';
 import '../widgets/language_switch.dart';
 
 class _ProfileData {
-  _ProfileData(this.profile, this.dashboard);
+  _ProfileData(this.profile, this.dashboard, [this.options = AuthOptions.none, this.smsPreferences]);
   final ClientProfile profile;
   final ClientDashboard dashboard;
+
+  /// SMS features of the club: number confirmation and change, SMS choices. Off for an older server.
+  final AuthOptions options;
+  final SmsPreferences? smsPreferences;
 }
 
 /// Client profile in the Liquid Glass style. Personal data is read-only here and edited in [_EditProfileSheet].
@@ -37,9 +42,23 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<ClientRepository>();
+    final session = context.read<SessionController?>();
     Future<_ProfileData> load() async {
-      final r = await Future.wait<Object>([repo.profile(), repo.dashboard()]);
-      return _ProfileData(r[0] as ClientProfile, r[1] as ClientDashboard);
+      final r = await Future.wait<Object>([
+        repo.profile(),
+        repo.dashboard(),
+        session?.authOptions() ?? Future.value(AuthOptions.none),
+      ]);
+      final options = r[2] as AuthOptions;
+      SmsPreferences? prefs;
+      if (options.sms && session != null) {
+        try {
+          prefs = await session.smsPreferences();
+        } catch (_) {
+          // The SMS choices are an extra: the profile opens without them.
+        }
+      }
+      return _ProfileData(r[0] as ClientProfile, r[1] as ClientDashboard, options, prefs);
     }
 
     return GlassBackground(
@@ -97,6 +116,26 @@ class _ProfileContent extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmPhone(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    try {
+      if (await confirmOwnPhone(context, data.profile.phone) && context.mounted) {
+        _snack(context, t.smsPhoneConfirmed);
+        await reload();
+      }
+    } catch (e) {
+      if (context.mounted) _snack(context, smsErrorText(t, e));
+    }
+  }
+
+  Future<void> _changePhone(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    if (await changeOwnPhone(context) && context.mounted) {
+      _snack(context, t.smsPhoneChanged);
+      await reload();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -137,25 +176,43 @@ class _ProfileContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Brand.sectionGap),
-        _ProfileCard(data: data, fmt: fmt, locale: locale, onEdit: () => _edit(context)),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              Icon(Icons.info_outline_rounded, size: 15, color: Brand.textTertiary),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  t.phoneChangeHintShort,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Brand.textTertiary, fontSize: 12),
-                ),
-              ),
-            ],
-          ),
+        _ProfileCard(
+          data: data,
+          fmt: fmt,
+          locale: locale,
+          onEdit: () => _edit(context),
+          onConfirmPhone: data.options.sms && !p.phoneConfirmed ? () => _confirmPhone(context) : null,
         ),
+        const SizedBox(height: 12),
+        if (data.options.sms)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('change-phone'),
+              onPressed: () => _changePhone(context),
+              style: TextButton.styleFrom(foregroundColor: Brand.accent, minimumSize: const Size(44, 44)),
+              icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+              label: Text(t.smsChangePhone, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 15, color: Brand.textTertiary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    t.phoneChangeHintShort,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Brand.textTertiary, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
         const SizedBox(height: Brand.sectionGap),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 12),
@@ -220,6 +277,11 @@ class _ProfileContent extends StatelessWidget {
             ),
           ],
         ),
+        if (data.smsPreferences != null) ...[
+          const SizedBox(height: Brand.sectionGap),
+          GlassSectionHeader(t.smsSection),
+          _SmsPreferencesList(initial: data.smsPreferences!),
+        ],
         const SizedBox(height: Brand.sectionGap),
         GlassSectionHeader(t.settings),
         GlassList(
@@ -285,11 +347,20 @@ class _ProfileContent extends StatelessWidget {
 }
 
 class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.data, required this.fmt, required this.locale, required this.onEdit});
+  const _ProfileCard({
+    required this.data,
+    required this.fmt,
+    required this.locale,
+    required this.onEdit,
+    this.onConfirmPhone,
+  });
   final _ProfileData data;
   final Fmt fmt;
   final String locale;
   final VoidCallback onEdit;
+
+  /// Null: the number is confirmed, or SMS is off.
+  final VoidCallback? onConfirmPhone;
 
   @override
   Widget build(BuildContext context) {
@@ -365,6 +436,20 @@ class _ProfileCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (onConfirmPhone != null)
+                    TextButton(
+                      key: const Key('confirm-phone'),
+                      onPressed: onConfirmPhone,
+                      style: TextButton.styleFrom(
+                        foregroundColor: Brand.accent,
+                        minimumSize: const Size(44, 32),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      child: Text(
+                        t.smsConfirmPhone,
+                        style: const TextStyle(color: Brand.accent, fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 18),
@@ -655,6 +740,116 @@ class _TapRow extends StatelessWidget {
       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: child),
     ),
   );
+}
+
+/// SMS choices: reminders, and promotions only after an explicit yes. Each switch saves at once; on an error it
+/// goes back and says why.
+class _SmsPreferencesList extends StatefulWidget {
+  const _SmsPreferencesList({required this.initial});
+  final SmsPreferences initial;
+
+  @override
+  State<_SmsPreferencesList> createState() => _SmsPreferencesListState();
+}
+
+class _SmsPreferencesListState extends State<_SmsPreferencesList> {
+  late SmsPreferences _prefs = widget.initial;
+  bool _saving = false;
+
+  Future<void> _save(SmsPreferences next) async {
+    if (_saving) return;
+    final t = AppLocalizations.of(context);
+    final session = context.read<SessionController>();
+    final before = _prefs;
+    setState(() {
+      _prefs = next;
+      _saving = true;
+    });
+    try {
+      final saved = await session.updateSmsPreferences(next);
+      if (mounted) setState(() => _prefs = saved);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _prefs = before);
+      _snack(context, errorText(t, e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    Widget row(
+      Key key,
+      IconData icon,
+      Color color,
+      String label,
+      String hint,
+      bool value,
+      ValueChanged<bool> onChanged,
+    ) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          IconPlate(icon: icon, color: color, iconColor: color, size: 34),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(color: Brand.textPrimary, fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 2),
+                Text(hint, style: TextStyle(color: Brand.textTertiary, fontSize: 12, height: 1.3)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          CupertinoSwitch(
+            key: key,
+            value: value,
+            activeTrackColor: const Color(0xFF34C759),
+            onChanged: _saving ? null : onChanged,
+          ),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GlassList(
+          dividerIndent: 64,
+          children: [
+            row(
+              const Key('sms-reminders'),
+              Icons.event_available_rounded,
+              Brand.clock,
+              t.smsReminders,
+              t.smsRemindersHint,
+              _prefs.remindersAllowed,
+              (v) => _save(_prefs.copyWith(remindersAllowed: v)),
+            ),
+            row(
+              const Key('sms-marketing'),
+              Icons.local_offer_outlined,
+              Brand.flame,
+              t.smsMarketing,
+              t.smsMarketingHint,
+              _prefs.marketingAllowed,
+              (v) => _save(_prefs.copyWith(marketingAllowed: v)),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+          child: Text(t.smsAlwaysSent, style: TextStyle(color: Brand.textTertiary, fontSize: 12, height: 1.3)),
+        ),
+      ],
+    );
+  }
 }
 
 class _DisabledSwitch extends StatelessWidget {

@@ -149,6 +149,7 @@ String errorText(AppLocalizations t, Object error) {
     'invalid_password' => t.errorInvalidPassword,
     'password_unchanged' => t.errorPasswordUnchanged,
     'password_change_required' => t.errorPasswordChangeRequired,
+    'phone_confirmation_required' => t.errorPhoneConfirmationRequired,
     'freeze_too_long' => t.errorFreezeTooLong,
     'freeze_not_available' => t.freezeNotAvailable,
     'freeze_limit_reached' => t.freezeLimitReached,
@@ -180,6 +181,19 @@ String errorText(AppLocalizations t, Object error) {
     'nutrition_profile_incomplete' => t.errProfileIncomplete,
     'scan_in_progress' => t.errScanInProgress,
     'validation_failed' => t.errValidation,
+    // SMS codes.
+    'sms_not_configured' || 'sms_template_not_approved' => t.errSmsUnavailable,
+    'otp_resend_too_soon' => t.errOtpTooSoon,
+    'otp_limit_phone' => t.errOtpLimitPhone,
+    'otp_limit_ip' => t.errOtpLimitIp,
+    'otp_limit_global' => t.errOtpLimitGlobal,
+    'invalid_code' => t.errInvalidCode,
+    'code_expired' => t.errCodeExpired,
+    'code_attempts_exceeded' => t.errCodeAttemptsExceeded,
+    'otp_locked' => t.errOtpLocked,
+    'code_required' => t.errCodeRequired,
+    'phone_unchanged' => t.errPhoneUnchanged,
+    'already_confirmed' => t.errAlreadyConfirmed,
     _ => t.errorGeneric,
   };
 }

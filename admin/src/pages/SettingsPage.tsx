@@ -10,6 +10,7 @@ export function SettingsPage() {
       <div className="tabs" role="tablist">
         <NavLink to="/settings/general" className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>Общие настройки</NavLink>
         <NavLink to="/settings/integrations" className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>Интеграции</NavLink>
+        <NavLink to="/settings/sms" className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>SMS</NavLink>
       </div>
       <Outlet />
     </>

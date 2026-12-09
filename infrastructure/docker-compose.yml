@@ -37,6 +37,9 @@ services:
       Bootstrap__AdminPhone: ${BOOTSTRAP_ADMIN_PHONE:-}
       Bootstrap__AdminPassword: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       Cors__AllowedOrigins__0: ${ADMIN_ORIGIN:-http://localhost:5173}
+      # Behind the Caddy proxy (profile "proxy"): the client's address from X-Forwarded-For, trusted only from Docker's networks.
+      ReverseProxy__Enabled: ${REVERSE_PROXY:-false}
+      ReverseProxy__KnownNetworks__0: ${REVERSE_PROXY_NETWORK:-172.16.0.0/12}
       # Banner photos and videos uploaded in the admin panel, and clients' food photos; back up together with the database.
       Media__RootPath: /data/media
       # AI Food Scanner (docs/NUTRITION.md). Without AI_API_KEY photo analysis is off; the diary and barcodes still work.
@@ -46,11 +49,57 @@ services:
       Ai__ChatModel: ${AI_CHAT_MODEL:-}
       Ai__MonthlyBudgetUsd: ${AI_MONTHLY_BUDGET_USD:-100}
       FoodData__UsdaApiKey: ${USDA_API_KEY:-}
+      # SMS gateway Eskiz (docs/SMS.md). The admin panel (Settings → SMS) can set or override these.
+      Sms__Enabled: ${SMS_ENABLED:-false}
+      ESKIZ_EMAIL: ${ESKIZ_EMAIL:-}
+      ESKIZ_SECRET_KEY: ${ESKIZ_SECRET_KEY:-}
+      ESKIZ_SENDER_ID: ${ESKIZ_SENDER_ID:-}
+      # Public HTTPS address of the API for Eskiz delivery reports, e.g. https://api.example.uz
+      Sms__PublicBaseUrl: ${SMS_PUBLIC_BASE_URL:-}
+      # One-time codes in Telegram (Telegram Gateway). The admin panel (Settings → SMS → Telegram) can set or override these.
+      Sms__Telegram__Enabled: ${TELEGRAM_CODES_ENABLED:-false}
+      TELEGRAM_GATEWAY_TOKEN: ${TELEGRAM_GATEWAY_TOKEN:-}
+      # The club's details on the public website (website/, docs/WEBSITE.md). Empty values are not shown.
+      Site__Address: ${SITE_ADDRESS:-}
+      Site__Phone: ${SITE_PHONE:-}
+      Site__Email: ${SITE_EMAIL:-}
+      Site__Telegram: ${SITE_TELEGRAM:-}
+      Site__Instagram: ${SITE_INSTAGRAM:-}
+      Site__HoursRu: ${SITE_HOURS_RU:-}
+      Site__HoursUz: ${SITE_HOURS_UZ:-}
+      Site__MapUrl: ${SITE_MAP_URL:-}
+      Site__AppStoreUrl: ${SITE_APP_STORE_URL:-}
+      Site__GooglePlayUrl: ${SITE_GOOGLE_PLAY_URL:-}
     volumes:
       - media-data:/data/media
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
 
+  # Optional: HTTPS on the club's server (docs/OPERATIONS.md, section 8). Serves the website and the admin panel (built
+  # into website/dist and admin/dist) and proxies the API; certificates from Let's Encrypt. Domains from .env.
+  caddy:
+    profiles: ["proxy"]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+      API_DOMAIN: ${API_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - ../website/dist:/srv/website:ro
+      - ../admin/dist:/srv/admin:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
 volumes:
   postgres-data:
   media-data:
+  caddy-data:
+  caddy-config:

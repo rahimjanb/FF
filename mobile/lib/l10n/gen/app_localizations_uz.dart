@@ -2684,4 +2684,207 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get membershipRequestRejectedHint =>
       'Tafsilotlarni klub qabulxonasida aniqlashingiz mumkin';
+
+  @override
+  String get smsCodeTitle => 'SMS dagi kodni kiriting';
+
+  @override
+  String smsCodeSentTo(String phone) {
+    return 'Kod $phone raqamiga yuborildi';
+  }
+
+  @override
+  String get smsCodeHint => '6 xonali kod';
+
+  @override
+  String get smsCodeConfirm => 'Tasdiqlash';
+
+  @override
+  String smsCodeResendIn(String time) {
+    return 'Kodni $time dan keyin qayta yuborish mumkin';
+  }
+
+  @override
+  String get smsCodeResend => 'Kodni qayta yuborish';
+
+  @override
+  String get smsCodeResent => 'Yangi kod yuborildi';
+
+  @override
+  String get smsGetCode => 'Kod olish';
+
+  @override
+  String get smsLoginByCode => 'SMS-kod bilan kirish';
+
+  @override
+  String get smsLoginTitle => 'Kod bilan kirish';
+
+  @override
+  String get smsLoginSubtitle => 'Raqamingizga bir martalik kod yuboramiz';
+
+  @override
+  String get smsResetTitle => 'Parolni tiklash';
+
+  @override
+  String get smsResetSubtitle => 'Akkauntga bog‘langan raqamga kod yuboramiz';
+
+  @override
+  String get smsNewPasswordTitle => 'Yangi parol';
+
+  @override
+  String get smsNewPasswordSubtitle => 'Kamida 8 belgi, harflar va raqamlar';
+
+  @override
+  String get smsPasswordReset => 'Parol o‘zgartirildi';
+
+  @override
+  String get smsRegisterCodeNotice =>
+      'Raqamga tasdiqlash kodi bilan SMS keladi.';
+
+  @override
+  String get smsConfirmPhone => 'Tasdiqlash';
+
+  @override
+  String get smsConfirmPhoneTitle => 'Raqamni tasdiqlash';
+
+  @override
+  String get smsPhoneConfirmed => 'Raqam tasdiqlandi';
+
+  @override
+  String get smsChangePhone => 'Raqamni o‘zgartirish';
+
+  @override
+  String get smsChangePhoneTitle => 'Yangi raqam';
+
+  @override
+  String get smsChangePhoneSubtitle =>
+      'Yangi raqamga kod yuboramiz. Tasdiqlangandan keyin u bilan kirasiz.';
+
+  @override
+  String get smsPhoneChanged => 'Raqam o‘zgartirildi';
+
+  @override
+  String get smsSection => 'SMS-bildirishnomalar';
+
+  @override
+  String get smsReminders => 'Abonement eslatmalari';
+
+  @override
+  String get smsRemindersHint => 'Abonement tugashi, xaridlar va tashriflar';
+
+  @override
+  String get smsMarketing => 'Aksiya va takliflar';
+
+  @override
+  String get smsMarketingHint =>
+      'Faqat roziligingiz bilan. Istalgan vaqtda voz kechish mumkin.';
+
+  @override
+  String get smsAlwaysSent =>
+      'Tasdiqlash kodlari va akkaunt haqidagi muhim xabarlar doim keladi.';
+
+  @override
+  String get errSmsUnavailable =>
+      'SMS hozir mavjud emas. Keyinroq urinib ko‘ring yoki resepshnga murojaat qiling.';
+
+  @override
+  String get errOtpTooSoon => 'Yangi kodni biroz keyinroq so‘rash mumkin.';
+
+  @override
+  String get errOtpLimitPhone =>
+      'Bu raqamga kodlar juda ko‘p. Bir soatdan keyin urinib ko‘ring.';
+
+  @override
+  String get errOtpLimitIp =>
+      'Bu qurilmadan so‘rovlar juda ko‘p. Keyinroq urinib ko‘ring.';
+
+  @override
+  String get errOtpLimitGlobal =>
+      'Kodlar vaqtincha mavjud emas. Keyinroq urinib ko‘ring.';
+
+  @override
+  String get errInvalidCode => 'Kod noto‘g‘ri';
+
+  @override
+  String get errCodeExpired =>
+      'Kodning amal qilish muddati tugadi. Yangisini so‘rang.';
+
+  @override
+  String get errCodeAttemptsExceeded =>
+      'Noto‘g‘ri urinishlar juda ko‘p. Yangi kod so‘rang.';
+
+  @override
+  String get errOtpLocked =>
+      'Noto‘g‘ri kodlar juda ko‘p. Bir soatdan keyin urinib ko‘ring.';
+
+  @override
+  String get errCodeRequired => 'Raqamni SMS-kod bilan tasdiqlang.';
+
+  @override
+  String get errPhoneUnchanged => 'Bu sizning joriy raqamingiz.';
+
+  @override
+  String get errAlreadyConfirmed => 'Raqam allaqachon tasdiqlangan.';
+
+  @override
+  String get errSmsFeatureOff => 'Bu kirish usuli klub tomonidan o‘chirilgan.';
+
+  @override
+  String get phoneGateTitle => 'Raqamni tasdiqlang';
+
+  @override
+  String phoneGateText(String phone) {
+    return 'Klub $phone raqamini tasdiqlashni so‘raydi: kodli SMS yuboramiz. Buni bir marta qilish kerak.';
+  }
+
+  @override
+  String get phoneGateSend => 'Kodni olish';
+
+  @override
+  String get phoneGateWrongNumber => 'Bu mening raqamim emas';
+
+  @override
+  String get errorPhoneConfirmationRequired =>
+      'Davom etish uchun telefon raqamini tasdiqlang.';
+
+  @override
+  String get codeTitleTelegram => 'Telegramdagi kodni kiriting';
+
+  @override
+  String codeSentToTelegram(String phone) {
+    return 'Kod Telegram orqali $phone raqamiga yuborildi';
+  }
+
+  @override
+  String get codeTelegramFallbackHint =>
+      'Agar raqamda Telegram bo‘lmasa, kod SMS orqali keladi.';
+
+  @override
+  String get codeGetBySms => 'Kodni SMS orqali olish';
+
+  @override
+  String get codeGetInTelegram => 'Kodni Telegramda olish';
+
+  @override
+  String get codeLoginByCode => 'Kod bilan kirish';
+
+  @override
+  String get codeLoginByTelegram => 'Telegramdagi kod bilan kirish';
+
+  @override
+  String get codeNoticeTelegram => 'Tasdiqlash kodi Telegramga keladi.';
+
+  @override
+  String get codeNoticeTelegramOrSms =>
+      'Tasdiqlash kodi Telegramga keladi — xohlasangiz, SMS orqali ham olish mumkin.';
+
+  @override
+  String phoneGateTextTelegram(String phone) {
+    return 'Klub $phone raqamini tasdiqlashni so‘raydi: kodni Telegramga yuboramiz. Buni bir marta qilish kerak.';
+  }
+
+  @override
+  String phoneGateTextTelegramOrSms(String phone) {
+    return 'Klub $phone raqamini tasdiqlashni so‘raydi: kodni Telegramga yoki SMS orqali yuboramiz. Buni bir marta qilish kerak.';
+  }
 }

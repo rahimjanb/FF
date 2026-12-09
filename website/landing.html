@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fitness Formula — фитнес-клуб</title>
+    <meta name="description" content="Фитнес-клуб Fitness Formula: абонементы, тренеры и приложение клуба с QR-пропуском, входом по лицу и дневником питания." />
+    <meta name="theme-color" content="#050507" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Fitness Formula — фитнес-клуб" />
+    <meta property="og:description" content="Абонементы, тренеры и приложение клуба." />
+    <meta property="og:image" content="/ff-logo-white.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <header class="topbar" id="top">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#top" aria-label="Fitness Formula"><img src="/ff-logo-white.png" alt="Fitness Formula" width="147" height="36" /></a>
+        <nav class="nav" aria-label="Разделы" data-i18n-attr="aria-label:navLabel">
+          <a href="#plans" data-i18n="navPlans">Абонементы</a>
+          <a href="#trainers" data-i18n="navTrainers" data-section-link="trainers">Тренеры</a>
+          <a href="#app" data-i18n="navApp">Приложение</a>
+          <a href="#contacts" data-i18n="navContacts" data-section-link="contacts">Контакты</a>
+        </nav>
+        <div class="lang" role="group" aria-label="Язык">
+          <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+          <button type="button" data-lang="uz" aria-pressed="false">UZ</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <div class="hero-text">
+            <p class="eyebrow" data-i18n="heroEyebrow">Фитнес-клуб</p>
+            <h1 data-i18n="heroTitle">Тренируйтесь с&nbsp;Fitness&nbsp;Formula</h1>
+            <p class="lead" data-i18n="heroLead">Абонемент, пропуск в клуб и тренер — в одном приложении. Покажите QR-код на входе или проходите через турникет по лицу.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#plans" data-i18n="heroPlans">Выбрать абонемент</a>
+              <a class="btn btn-ghost" href="#app" data-i18n="heroApp">Приложение клуба</a>
+            </div>
+          </div>
+          <div class="hero-card" aria-hidden="true">
+            <div class="pass">
+              <div class="pass-head">
+                <span class="pass-dot"></span>
+                <span data-i18n="passTitle">QR-пропуск</span>
+              </div>
+              <div class="qr">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="pass-foot" data-i18n="passHint">Покажите на ресепшн</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="promos" hidden>
+        <div class="wrap">
+          <h2 data-i18n="promosTitle">Акции</h2>
+          <div class="promos" data-slot="promos"></div>
+        </div>
+      </section>
+
+      <section class="section" id="plans">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 data-i18n="plansTitle">Абонементы</h2>
+            <p class="muted" data-i18n="plansLead">Оформите на ресепшн или отправьте заявку в приложении — администратор подтвердит её при оплате.</p>
+          </div>
+          <div class="cards" data-slot="plans"><p class="muted state" data-i18n="loading">Загружаем…</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="trainers" hidden>
+        <div class="wrap">
+          <div class="section-head">
+            <h2 data-i18n="trainersTitle">Тренеры</h2>
+            <p class="muted" data-i18n="trainersLead">Выберите тренера в приложении и отправьте ему заявку.</p>
+          </div>
+          <div class="trainers" data-slot="trainers"></div>
+        </div>
+      </section>
+
+      <section class="section" id="app">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 data-i18n="appTitle">Приложение клуба</h2>
+            <p class="muted" data-i18n="appLead">Всё, что нужно для тренировок, — в телефоне. На русском и узбекском.</p>
+          </div>
+          <div class="features">
+            <article class="feature"><div class="f-icon" data-icon="qr"></div><h3 data-i18n="fQrTitle">QR-пропуск</h3><p data-i18n="fQr">Код на экране телефона — администратор сканирует его на входе.</p></article>
+            <article class="feature"><div class="f-icon" data-icon="face"></div><h3 data-i18n="fFaceTitle">Вход по лицу</h3><p data-i18n="fFace">Загрузите фото в приложении — турникет узнает вас и откроется сам.</p></article>
+            <article class="feature"><div class="f-icon" data-icon="card"></div><h3 data-i18n="fMembershipTitle">Абонемент в телефоне</h3><p data-i18n="fMembership">Срок, посещения, заморозка и продление — без звонков на ресепшн.</p></article>
+            <article class="feature"><div class="f-icon" data-icon="coach"></div><h3 data-i18n="fTrainerTitle">Тренер</h3><p data-i18n="fTrainer">Выберите тренера, отправьте заявку и смотрите расписание тренировок.</p></article>
+            <article class="feature"><div class="f-icon" data-icon="food"></div><h3 data-i18n="fFoodTitle">Дневник питания</h3><p data-i18n="fFood">Сфотографируйте блюдо или штрихкод — калории и БЖУ посчитаются сами.</p></article>
+            <article class="feature"><div class="f-icon" data-icon="bell"></div><h3 data-i18n="fNotifyTitle">Уведомления</h3><p data-i18n="fNotify">Сообщим, когда тренер ответит на заявку, назначит тренировку или изменится абонемент.</p></article>
+          </div>
+          <div class="stores" data-slot="stores"></div>
+        </div>
+      </section>
+
+      <section class="section" id="contacts" hidden>
+        <div class="wrap">
+          <h2 data-i18n="contactsTitle">Контакты</h2>
+          <div class="contacts" data-slot="contacts"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>© <span data-slot="year"></span> Fitness Formula</span>
+        <nav class="footer-links">
+          <a href="/legal/privacy" data-i18n="privacy">Политика конфиденциальности</a>
+          <a href="/legal/delete-account" data-i18n="deleteAccount">Удаление аккаунта</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

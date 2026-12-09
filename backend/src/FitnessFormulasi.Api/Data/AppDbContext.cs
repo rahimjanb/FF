@@ -43,6 +43,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
     public DbSet<NutritionReport> NutritionReports => Set<NutritionReport>();
     public DbSet<AiUsageRecord> AiUsage => Set<AiUsageRecord>();
     public DbSet<AiProviderSettings> AiProviderSettings => Set<AiProviderSettings>();
+    public DbSet<SmsMessage> SmsMessages => Set<SmsMessage>();
+    public DbSet<SmsTemplate> SmsTemplates => Set<SmsTemplate>();
+    public DbSet<SmsSettings> SmsSettings => Set<SmsSettings>();
+    public DbSet<SmsConsent> SmsConsents => Set<SmsConsent>();
 
     /// <summary>Source of <see cref="ClientProfile.AccessNo"/>.</summary>
     public const string AccessNumberSequence = "ClientAccessNumbers";
@@ -78,6 +82,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
         builder.Properties<ActivityLevel>().HaveConversion<string>().HaveMaxLength(16);
         builder.Properties<AiFeature>().HaveConversion<string>().HaveMaxLength(16);
         builder.Properties<NutritionReportPeriod>().HaveConversion<string>().HaveMaxLength(8);
+        builder.Properties<SmsEvent>().HaveConversion<string>().HaveMaxLength(48);
+        builder.Properties<SmsCategory>().HaveConversion<string>().HaveMaxLength(16);
+        builder.Properties<SmsStatus>().HaveConversion<string>().HaveMaxLength(16);
+        builder.Properties<MessageChannel>().HaveConversion<string>().HaveMaxLength(16);
         // Nutrition values and weights: grams, kcal and mg with two decimals.
         builder.Properties<decimal>().HavePrecision(10, 2);
     }
@@ -122,7 +130,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
         {
             e.Property(x => x.Phone).HasMaxLength(16);
             e.Property(x => x.CodeHash).HasMaxLength(64);
+            e.Property(x => x.RequestIpHash).HasMaxLength(64);
             e.HasIndex(x => new { x.Phone, x.Purpose, x.CreatedAt });
+            e.HasIndex(x => new { x.RequestIpHash, x.CreatedAt });
+            e.HasIndex(x => x.CreatedAt);
         });
 
         b.Entity<ClientProfile>(e =>
@@ -486,6 +497,65 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
             e.Property(x => x.ChatModel).HasMaxLength(64);
             e.Property(x => x.MonthlyBudgetUsd).HasPrecision(10, 2);
             e.Property(x => x.LastCheckJson).HasColumnType("jsonb");
+        });
+
+        b.Entity<SmsMessage>(e =>
+        {
+            e.Property(x => x.Phone).HasMaxLength(16);
+            e.Property(x => x.Language).HasMaxLength(2);
+            e.Property(x => x.Text).HasMaxLength(1000);
+            e.Property(x => x.PayloadCiphertext).HasMaxLength(4096);
+            e.Property(x => x.IdempotencyKey).HasMaxLength(160);
+            e.Property(x => x.ProviderRequestId).HasMaxLength(64);
+            e.Property(x => x.ProviderMessageId).HasMaxLength(64);
+            e.Property(x => x.ProviderStatus).HasMaxLength(32);
+            e.Property(x => x.Cost).HasPrecision(12, 2);
+            e.Property(x => x.ErrorCode).HasMaxLength(64);
+            e.Property(x => x.Error).HasMaxLength(500);
+            // The same business event never produces a second SMS (a retry of the request, a second reminder pass).
+            e.HasIndex(x => x.IdempotencyKey).IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
+            e.HasIndex(x => new { x.Status, x.NextAttemptAt });
+            e.HasIndex(x => x.ProviderRequestId);
+            e.HasIndex(x => new { x.Phone, x.CreatedAt });
+            e.HasIndex(x => new { x.Event, x.CreatedAt });
+            e.HasIndex(x => x.CreatedAt);
+            e.HasIndex(x => x.UserId);
+            // History stays after an account is deleted (counts and costs), without the link to the person.
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<SmsTemplate>(e =>
+        {
+            e.Property(x => x.Version).IsRowVersion();
+            e.Property(x => x.Language).HasMaxLength(2);
+            e.Property(x => x.Text).HasMaxLength(1000);
+            e.HasIndex(x => new { x.Event, x.Language }).IsUnique();
+        });
+
+        b.Entity<SmsSettings>(e =>
+        {
+            e.Property(x => x.Email).HasMaxLength(256);
+            e.Property(x => x.SecretKeyCiphertext).HasMaxLength(4096);
+            e.Property(x => x.SenderId).HasMaxLength(32);
+            e.Property(x => x.TokenCiphertext).HasMaxLength(8192);
+            e.Property(x => x.CallbackToken).HasMaxLength(64);
+            e.Property(x => x.DisabledEventsJson).HasColumnType("jsonb");
+            e.Property(x => x.PricePerPart).HasPrecision(12, 2);
+            e.Property(x => x.LowBalanceThreshold).HasPrecision(14, 2);
+            e.Property(x => x.Balance).HasPrecision(14, 2);
+            e.Property(x => x.LastCheckMessage).HasMaxLength(500);
+            e.Property(x => x.LastError).HasMaxLength(500);
+            e.Property(x => x.TelegramTokenCiphertext).HasMaxLength(4096);
+            e.Property(x => x.TelegramBalance).HasPrecision(14, 4);
+            e.Property(x => x.TelegramCheckMessage).HasMaxLength(500);
+            e.Property(x => x.TelegramError).HasMaxLength(500);
+        });
+
+        b.Entity<SmsConsent>(e =>
+        {
+            e.HasKey(x => x.UserId);
+            e.Property(x => x.Language).HasMaxLength(2);
+            e.HasOne(x => x.User).WithOne().HasForeignKey<SmsConsent>(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<AiUsageRecord>(e =>

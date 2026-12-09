@@ -2747,4 +2747,205 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get membershipRequestRejectedHint =>
       'Подробности можно уточнить на ресепшене клуба';
+
+  @override
+  String get smsCodeTitle => 'Введите код из SMS';
+
+  @override
+  String smsCodeSentTo(String phone) {
+    return 'Мы отправили код на $phone';
+  }
+
+  @override
+  String get smsCodeHint => 'Код из 6 цифр';
+
+  @override
+  String get smsCodeConfirm => 'Подтвердить';
+
+  @override
+  String smsCodeResendIn(String time) {
+    return 'Отправить код повторно через $time';
+  }
+
+  @override
+  String get smsCodeResend => 'Отправить код ещё раз';
+
+  @override
+  String get smsCodeResent => 'Новый код отправлен';
+
+  @override
+  String get smsGetCode => 'Получить код';
+
+  @override
+  String get smsLoginByCode => 'Войти по SMS-коду';
+
+  @override
+  String get smsLoginTitle => 'Вход по коду';
+
+  @override
+  String get smsLoginSubtitle => 'Пришлём одноразовый код на ваш номер';
+
+  @override
+  String get smsResetTitle => 'Восстановление пароля';
+
+  @override
+  String get smsResetSubtitle => 'Пришлём код на номер, привязанный к аккаунту';
+
+  @override
+  String get smsNewPasswordTitle => 'Новый пароль';
+
+  @override
+  String get smsNewPasswordSubtitle => 'От 8 символов, буквы и цифры';
+
+  @override
+  String get smsPasswordReset => 'Пароль изменён';
+
+  @override
+  String get smsRegisterCodeNotice =>
+      'На номер придёт SMS с кодом подтверждения.';
+
+  @override
+  String get smsConfirmPhone => 'Подтвердить';
+
+  @override
+  String get smsConfirmPhoneTitle => 'Подтверждение номера';
+
+  @override
+  String get smsPhoneConfirmed => 'Номер подтверждён';
+
+  @override
+  String get smsChangePhone => 'Изменить номер';
+
+  @override
+  String get smsChangePhoneTitle => 'Новый номер';
+
+  @override
+  String get smsChangePhoneSubtitle =>
+      'Пришлём код на новый номер. После подтверждения входите по нему.';
+
+  @override
+  String get smsPhoneChanged => 'Номер изменён';
+
+  @override
+  String get smsSection => 'SMS-уведомления';
+
+  @override
+  String get smsReminders => 'Напоминания об абонементе';
+
+  @override
+  String get smsRemindersHint => 'Окончание абонемента, покупки и посещения';
+
+  @override
+  String get smsMarketing => 'Акции и предложения';
+
+  @override
+  String get smsMarketingHint =>
+      'Только с вашего согласия. Отказаться можно в любой момент.';
+
+  @override
+  String get smsAlwaysSent =>
+      'Коды подтверждения и важные сообщения об аккаунте приходят всегда.';
+
+  @override
+  String get errSmsUnavailable =>
+      'SMS сейчас недоступны. Попробуйте позже или обратитесь на ресепшн.';
+
+  @override
+  String get errOtpTooSoon => 'Новый код можно запросить чуть позже.';
+
+  @override
+  String get errOtpLimitPhone =>
+      'Слишком много кодов на этот номер. Попробуйте через час.';
+
+  @override
+  String get errOtpLimitIp =>
+      'Слишком много запросов с этого устройства. Попробуйте позже.';
+
+  @override
+  String get errOtpLimitGlobal => 'Коды временно недоступны. Попробуйте позже.';
+
+  @override
+  String get errInvalidCode => 'Неверный код';
+
+  @override
+  String get errCodeExpired => 'Срок действия кода истёк. Запросите новый.';
+
+  @override
+  String get errCodeAttemptsExceeded =>
+      'Слишком много неверных попыток. Запросите новый код.';
+
+  @override
+  String get errOtpLocked =>
+      'Слишком много неверных кодов. Попробуйте через час.';
+
+  @override
+  String get errCodeRequired => 'Подтвердите номер кодом из SMS.';
+
+  @override
+  String get errPhoneUnchanged => 'Это ваш текущий номер.';
+
+  @override
+  String get errAlreadyConfirmed => 'Номер уже подтверждён.';
+
+  @override
+  String get errSmsFeatureOff => 'Этот способ входа отключён клубом.';
+
+  @override
+  String get phoneGateTitle => 'Подтвердите номер';
+
+  @override
+  String phoneGateText(String phone) {
+    return 'Клуб просит подтвердить номер $phone: пришлём SMS с кодом. Это нужно сделать один раз.';
+  }
+
+  @override
+  String get phoneGateSend => 'Получить код';
+
+  @override
+  String get phoneGateWrongNumber => 'Это не мой номер';
+
+  @override
+  String get errorPhoneConfirmationRequired =>
+      'Подтвердите номер телефона, чтобы продолжить.';
+
+  @override
+  String get codeTitleTelegram => 'Введите код из Telegram';
+
+  @override
+  String codeSentToTelegram(String phone) {
+    return 'Мы отправили код в Telegram на $phone';
+  }
+
+  @override
+  String get codeTelegramFallbackHint =>
+      'Если у номера нет Telegram, код придёт по SMS.';
+
+  @override
+  String get codeGetBySms => 'Получить код по SMS';
+
+  @override
+  String get codeGetInTelegram => 'Получить код в Telegram';
+
+  @override
+  String get codeLoginByCode => 'Войти по коду';
+
+  @override
+  String get codeLoginByTelegram => 'Войти по коду из Telegram';
+
+  @override
+  String get codeNoticeTelegram => 'Код подтверждения придёт в Telegram.';
+
+  @override
+  String get codeNoticeTelegramOrSms =>
+      'Код подтверждения придёт в Telegram — или по SMS, если так удобнее.';
+
+  @override
+  String phoneGateTextTelegram(String phone) {
+    return 'Клуб просит подтвердить номер $phone: пришлём код в Telegram. Это нужно сделать один раз.';
+  }
+
+  @override
+  String phoneGateTextTelegramOrSms(String phone) {
+    return 'Клуб просит подтвердить номер $phone: пришлём код в Telegram или по SMS. Это нужно сделать один раз.';
+  }
 }

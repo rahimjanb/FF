@@ -51,6 +51,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeFoodSources FoodSources { get; } = new();
     /// <summary>The OpenAI API behind keys set in the admin panel (the server's own provider is <see cref="Ai"/>).</summary>
     public FakeOpenAi OpenAi { get; } = new();
+    /// <summary>The Eskiz SMS gateway (no real SMS).</summary>
+    public FakeEskiz Eskiz { get; } = new();
+    /// <summary>Telegram Gateway for codes in Telegram (nothing is sent or charged).</summary>
+    public FakeTelegramGateway Telegram { get; } = new();
 
     /// <summary>AI photo scans a client may make per day in this run.</summary>
     public const int PhotoScansPerDay = 6;
@@ -74,6 +78,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RateLimiting:LookupPermitPerMinute", "100000");
         builder.UseSetting("Ai:PhotoScansPerDay", PhotoScansPerDay.ToString());
         builder.UseSetting("Ai:MonthlyBudgetUsd", "0");
+        builder.UseSetting("Sms:BackgroundDispatch", "false"); // tests run the queue explicitly
+        builder.UseSetting("Sms:PublicBaseUrl", "https://api.club.test");
+        builder.UseSetting("RateLimiting:OtpPermitPerMinute", "100000");
         builder.ConfigureLogging(l => l.AddProvider(Logs));
         builder.ConfigureServices(s =>
         {
@@ -84,6 +91,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             s.RemoveAll<FitnessFormulasi.Api.Features.Ai.IAiModelClient>();
             s.AddSingleton<FitnessFormulasi.Api.Features.Ai.IAiModelClient>(Ai);
             s.AddHttpClient(FitnessFormulasi.Api.Features.Ai.OpenAiClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => OpenAi);
+            s.AddHttpClient(FitnessFormulasi.Api.Features.Sms.EskizSmsProvider.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Eskiz);
+            s.AddHttpClient(FitnessFormulasi.Api.Features.Sms.TelegramGatewayClient.HttpClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => Telegram);
             s.RemoveAll<FitnessFormulasi.Api.Features.Nutrition.IBarcodeProductSource>();
             s.AddSingleton<FitnessFormulasi.Api.Features.Nutrition.IBarcodeProductSource>(FoodSources);
             s.RemoveAll<FitnessFormulasi.Api.Features.Nutrition.IFoodSearchSource>();
@@ -141,6 +151,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 public class ApiCollection : ICollectionFixture<ApiFactory>
 {
     public const string Name = "api";
+}
+
+/// <summary>SMS tests switch SMS on for the whole API: they get their own API and database.</summary>
+[CollectionDefinition(Name)]
+public class SmsCollection : ICollectionFixture<ApiFactory>
+{
+    public const string Name = "sms";
 }
 
 public sealed class CapturingLoggerProvider : ILoggerProvider

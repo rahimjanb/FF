@@ -17,6 +17,8 @@ Future<void> main() async {
   await locale.load();
   final session = SessionController(AuthRepository(api), api);
   session.restore();
+  // SMS from the club come in the app's language.
+  locale.addListener(() => session.syncSmsLanguage(locale.locale.languageCode));
 
   runApp(
     MultiProvider(

@@ -85,6 +85,12 @@ public sealed class AccountDeletionService(
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
         await db.Notifications.Where(n => n.UserId == user.Id).ExecuteDeleteAsync(ct);
         await db.PhoneVerificationCodes.Where(c => c.Phone == oldPhone).ExecuteDeleteAsync(ct);
+        // SMS history keeps counts and costs, not the number or the text; nothing more is sent to the person.
+        await db.SmsMessages.Where(m => m.UserId == user.Id || m.Phone == oldPhone).ExecuteUpdateAsync(s => s
+            .SetProperty(m => m.Status, m => m.Status == SmsStatus.Queued || m.Status == SmsStatus.Unknown ? SmsStatus.Cancelled : m.Status)
+            .SetProperty(m => m.Phone, user.Phone).SetProperty(m => m.Text, "—").SetProperty(m => m.PayloadCiphertext, (string?)null)
+            .SetProperty(m => m.UpdatedAt, now), ct);
+        await db.SmsConsents.Where(c => c.UserId == user.Id).ExecuteDeleteAsync(ct);
         await db.MembershipRequests.Where(r => r.ClientProfileId == clientId && r.Status == MembershipRequestStatus.Pending)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, MembershipRequestStatus.Cancelled).SetProperty(r => r.UpdatedAt, now), ct);
         await db.TrainerRequests.Where(r => r.ClientProfileId == clientId)

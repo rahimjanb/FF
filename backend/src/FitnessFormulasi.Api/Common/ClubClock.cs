@@ -5,6 +5,8 @@ public class ClubOptions
     public const string Section = "Club";
     /// <summary>IANA time zone of the club. All membership dates are club-local dates.</summary>
     public string TimeZoneId { get; set; } = "Asia/Tashkent";
+    /// <summary>Club name for SMS texts ({ClubName}).</summary>
+    public string Name { get; set; } = "Fitness Formula";
 }
 
 /// <summary>Single source of "now" and "today" in the club's time zone.</summary>

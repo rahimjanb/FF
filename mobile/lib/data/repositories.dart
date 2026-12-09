@@ -11,19 +11,75 @@ class AuthRepository {
   Future<AuthUser> login(String phone, String password) =>
       _auth(_api.post('/api/auth/login', {'phone': phone, 'password': password}));
 
+  /// [code]: the SMS code for the number, when the club asks for one. [language]: of SMS to this client.
   Future<AuthUser> register({
     required String phone,
     required String password,
     required String firstName,
     required String lastName,
+    String? code,
+    String? language,
   }) => _auth(
     _api.post('/api/auth/register', {
       'phone': phone,
       'password': password,
       'firstName': firstName,
       'lastName': lastName,
+      'code': ?code,
+      'language': ?language,
     }),
   );
+
+  /// What the sign-in screens may offer; an older server (or no connection) means nothing SMS-related.
+  Future<AuthOptions> options() async {
+    try {
+      return AuthOptions.fromJson(await _api.get('/api/auth/options') as Map<String, dynamic>);
+    } catch (_) {
+      return AuthOptions.none;
+    }
+  }
+
+  /// Sends a code before sign-in (registration, sign-in by code, password reset) by SMS or to Telegram.
+  Future<OtpSent> requestCode(String phone, OtpPurpose purpose, String language, {CodeChannel? channel}) async =>
+      OtpSent.fromJson(
+        await _api.post('/api/auth/otp', {
+          'phone': phone,
+          'purpose': purpose.api,
+          'language': language,
+          'channel': ?channel?.api,
+        }) as Map<String, dynamic>?,
+      );
+
+  Future<AuthUser> loginWithCode(String phone, String code) =>
+      _auth(_api.post('/api/auth/login-code', {'phone': phone, 'code': code}));
+
+  /// Sets a new password with the SMS code; signs this device in and ends other sessions.
+  Future<AuthUser> resetPassword(String phone, String code, String newPassword) =>
+      _auth(_api.post('/api/auth/password-reset', {'phone': phone, 'code': code, 'newPassword': newPassword}));
+
+  /// Sends a confirmation code to the signed-in user's own number, by SMS or to Telegram.
+  Future<OtpSent> requestPhoneVerification({CodeChannel? channel}) async => OtpSent.fromJson(
+    await _api.post('/api/auth/phone-verification/request', channel == null ? null : {'channel': channel.api})
+        as Map<String, dynamic>?,
+  );
+
+  Future<void> confirmPhone(String code) => _api.post('/api/auth/phone-verification/confirm', {'code': code});
+
+  /// Sends a code to [phone], the new number of the signed-in user.
+  Future<OtpSent> requestPhoneChange(String phone, String language, {CodeChannel? channel}) async => OtpSent.fromJson(
+    await _api.post('/api/auth/phone-change/request', {'phone': phone, 'language': language, 'channel': ?channel?.api})
+        as Map<String, dynamic>?,
+  );
+
+  /// Moves the account to [phone]; the server issues new tokens and ends the other sessions.
+  Future<AuthUser> confirmPhoneChange(String phone, String code) =>
+      _auth(_api.post('/api/auth/phone-change/confirm', {'phone': phone, 'code': code}));
+
+  Future<SmsPreferences> smsPreferences() async =>
+      SmsPreferences.fromJson(await _api.get('/api/me/sms-preferences') as Map<String, dynamic>);
+
+  Future<SmsPreferences> updateSmsPreferences(SmsPreferences value) async =>
+      SmsPreferences.fromJson(await _api.put('/api/me/sms-preferences', value.toJson()) as Map<String, dynamic>);
 
   /// Returns the updated user; the server issues a new token pair and signs out other devices.
   Future<AuthUser> changePassword(String current, String next) =>

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config.dart';
 import '../../core/validators.dart';
+import '../../data/models.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../state/login_history.dart';
 import '../../state/session.dart';
@@ -15,6 +16,7 @@ import '../widgets/common.dart';
 import '../widgets/glass.dart';
 import '../widgets/language_switch.dart';
 import 'register_screen.dart';
+import 'sms_code_screens.dart';
 
 /// Actions without a backend or plugin yet; kept in one place and shown only when [AppConfig.showUpcoming].
 abstract final class _Stub {
@@ -46,6 +48,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   String? _phoneError;
   String? _error;
 
+  /// SMS features the club has switched on; nothing until the server answers.
+  AuthOptions _options = AuthOptions.none;
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +58,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       f.addListener(() => setState(() {}));
     }
     _restore();
+    _loadOptions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !context.read<SessionController>().takeSessionEndedNotice()) return;
       ScaffoldMessenger.of(context)
@@ -88,6 +94,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     });
   }
 
+  Future<void> _loadOptions() async {
+    final options = await context.read<SessionController>().authOptions();
+    if (mounted) setState(() => _options = options);
+  }
+
+  /// The number typed so far, if it is a whole one: the code screens start with it.
+  String? get _typedPhone => Validators.normalizePhone(_phone.text);
+
   bool get _filled => _phone.text.trim().isNotEmpty && _password.text.isNotEmpty;
 
   void _changed() => setState(() => _phoneError = _error = null);
@@ -120,7 +134,16 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     }
   }
 
-  void _forgotPassword() => showGlassSheet<void>(
+  void _forgotPassword() {
+    if (_options.passwordReset) {
+      openPasswordReset(context, phone: _typedPhone, options: _options);
+    } else {
+      _receptionSheet();
+    }
+  }
+
+  /// Without SMS the password is reset at the club's reception desk.
+  void _receptionSheet() => showGlassSheet<void>(
     context,
     builder: (context) {
       final t = AppLocalizations.of(context);
@@ -292,14 +315,33 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       ),
                     ],
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _LinkButton(
-                      key: const Key('forgot-password'),
-                      label: t.forgotPassword,
-                      weight: FontWeight.w500,
-                      onPressed: _forgotPassword,
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      if (_options.loginByCode)
+                        Flexible(
+                          child: _LinkButton(
+                            key: const Key('login-by-code'),
+                            label: !_options.telegram
+                                ? t.smsLoginByCode
+                                : _options.codeChannels.length > 1
+                                ? t.codeLoginByCode
+                                : t.codeLoginByTelegram,
+                            weight: FontWeight.w500,
+                            onPressed: () => openCodeLogin(context, phone: _typedPhone, options: _options),
+                          ),
+                        )
+                      else
+                        const SizedBox.shrink(),
+                      Flexible(
+                        child: _LinkButton(
+                          key: const Key('forgot-password'),
+                          label: t.forgotPassword,
+                          weight: FontWeight.w500,
+                          onPressed: _forgotPassword,
+                        ),
+                      ),
+                    ],
                   ),
                   GradientPillButton(
                     key: const Key('login-submit'),
