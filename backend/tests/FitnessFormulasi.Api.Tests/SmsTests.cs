@@ -513,7 +513,8 @@ public partial class SmsTests(ApiFactory factory) : IAsyncLifetime
         var (http, _) = await _s.RegisterClientAsync(phone);
         var clientId = await _s.ClientIdAsync(http);
         var plan = await _s.CreatePlanAsync(_admin, days: 30, visitLimit: 3);
-        await _s.AssignAsync(_admin, clientId, plan.Id);
+        // Started yesterday: just after midnight "30 minutes ago" is still yesterday, before a membership starting today.
+        (await _s.AssignAsync(_admin, clientId, plan.Id, Scenario.Today(factory).AddDays(-1))).EnsureSuccessStatusCode();
         for (var i = 0; i < 3; i++)
         {
             (await _admin.PostAsJsonAsync("/api/admin/visits", new { clientId, visitedAt = factory.Clock.Now.AddMinutes(-30 + i) }, Json))

@@ -80,6 +80,8 @@ export interface TrainerRequest {
 }
 
 export type BannerMediaKind = 'Image' | 'Video'
+/** Upload limits set on the server (GET /api/admin/banners/limits), in bytes. */
+export interface MediaLimits { maxImageBytes: number; maxVideoBytes: number }
 export interface BannerMedia { id: string; kind: BannerMediaKind; contentType: string; sizeBytes: number; url: string }
 /** Home screen banner of the client app. `coverUrl` is the first photo of `media`. */
 export interface Banner {

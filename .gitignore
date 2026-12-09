@@ -32,3 +32,6 @@ mobile/android/key.properties
 
 # Uploaded media (banner photos and videos) in local development
 backend/src/FitnessFormulasi.Api/App_Data/
+
+# Version deployed on the server (infrastructure/scripts/update.sh)
+/DEPLOYED

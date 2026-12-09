@@ -1,0 +1,10 @@
+# Build context of infrastructure/caddy/Dockerfile (the repository root): only the admin panel and the website
+# sources. The API image has its own context and ignore file (backend/).
+*
+!admin
+!website
+**/node_modules
+**/dist
+**/*.env
+admin/test-results
+admin/playwright-report

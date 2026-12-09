@@ -1,6 +1,24 @@
-# HTTPS on the club's server (docs/OPERATIONS.md, section 8): the website, the admin panel and the API, with
-# certificates from Let's Encrypt. Domains come from infrastructure/.env: SITE_DOMAIN, ADMIN_DOMAIN, API_DOMAIN.
-# Caddy replaces X-Forwarded-For with the client's address; the API trusts it (REVERSE_PROXY=true).
+# HTTPS on the club's server (docs/OPERATIONS.md, section 8): the website, the admin panel and the API. Domains come
+# from infrastructure/.env: SITE_DOMAIN, ADMIN_DOMAIN, API_DOMAIN. Two ways in:
+# - directly (SITE_SCHEME=https, the default): Caddy gets certificates from Let's Encrypt; ports 80 and 443 forwarded;
+# - through Cloudflare Tunnel (SITE_SCHEME=http, profile "tunnel", section 8.5): Cloudflare holds the certificates and
+#   cloudflared brings the requests to Caddy over plain HTTP inside Docker; no ports open to the internet.
+# The API trusts X-Forwarded-For from Caddy (REVERSE_PROXY=true), and Caddy sets it to the client's real address.
+{
+	servers {
+		# Only cloudflared (its fixed address in docker-compose.yml) may say who the client is, in Cloudflare's
+		# Cf-Connecting-Ip. Anyone else is the client itself, and such headers from them are ignored.
+		trusted_proxies static {$CLOUDFLARED_IP:172.31.255.10}/32
+		client_ip_headers Cf-Connecting-Ip
+	}
+}
+
+(api) {
+	reverse_proxy api:8080 {
+		# One address, the client's: the API takes the last one (ForwardLimit = 1), so nothing a client sends counts.
+		header_up X-Forwarded-For {client_ip}
+	}
+}
 
 (static) {
 	header {
@@ -15,13 +33,13 @@
 }
 
 # The public website; its contact form, club details and legal pages come from the API on the same domain.
-{$SITE_DOMAIN} {
+{$SITE_SCHEME:https}://{$SITE_DOMAIN} {
 	encode zstd gzip
 	handle /api/* {
-		reverse_proxy api:8080
+		import api
 	}
 	handle /legal* {
-		reverse_proxy api:8080
+		import api
 	}
 	handle {
 		root * /srv/website
@@ -29,18 +47,19 @@
 	}
 }
 
-www.{$SITE_DOMAIN} {
+{$SITE_SCHEME:https}://www.{$SITE_DOMAIN} {
 	redir https://{$SITE_DOMAIN}{uri} permanent
 }
 
-# The admin panel calls the API on its own domain (no CORS needed). Banner videos up to 100 MB pass: Caddy has no body limit.
-{$ADMIN_DOMAIN} {
+# The admin panel calls the API on its own domain (no CORS needed). Caddy has no body limit; behind Cloudflare its
+# 100 MB per request applies, so banner videos are limited to MEDIA_MAX_VIDEO_MB (90) there.
+{$SITE_SCHEME:https}://{$ADMIN_DOMAIN} {
 	encode zstd gzip
 	handle /api/* {
-		reverse_proxy api:8080
+		import api
 	}
 	handle /health {
-		reverse_proxy api:8080
+		import api
 	}
 	handle {
 		root * /srv/admin
@@ -49,20 +68,22 @@ www.{$SITE_DOMAIN} {
 }
 
 # The API for the mobile app (and Eskiz delivery reports).
-{$API_DOMAIN} {
+{$SITE_SCHEME:https}://{$API_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy api:8080
+	import api
 }
 
 # Face terminals in the club's network send events over plain HTTP to http://<server's LAN address>/api/access/hikvision/…
-# (docs/OPERATIONS.md, section 7.4). Only from private addresses; everything else over plain HTTP is not served.
+# (docs/OPERATIONS.md, section 7.4). Only from private addresses, and never through the tunnel (cloudflared's address
+# is private too); everything else over plain HTTP is not served.
 http:// {
 	@terminal {
 		path /api/access/hikvision/*
 		remote_ip private_ranges
+		not remote_ip {$CLOUDFLARED_IP:172.31.255.10}/32
 	}
 	handle @terminal {
-		reverse_proxy api:8080
+		import api
 	}
 	handle {
 		respond 404
