@@ -6,6 +6,7 @@ using FitnessFormulasi.Api.Features.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace FitnessFormulasi.Api.Features.Banners;
 
@@ -15,6 +16,9 @@ public class SaveBannerRequest
     [StringLength(4000)] public string? Description { get; set; }
     public bool IsActive { get; set; } = true;
 }
+
+/// <summary>Upload limits for the admin panel's hints and checks, in bytes.</summary>
+public record MediaLimitsDto(long MaxImageBytes, long MaxVideoBytes);
 
 public class ReorderRequest
 {
@@ -27,7 +31,7 @@ public class ReorderRequest
 [Route("api/admin/banners")]
 [Authorize(Roles = RoleNames.Admin)]
 [Produces("application/json")]
-public class AdminBannersController(AppDbContext db, MediaStorage storage) : ControllerBase
+public class AdminBannersController(AppDbContext db, MediaStorage storage, IOptions<MediaOptions> mediaOptions) : ControllerBase
 {
     public const int MaxMediaPerBanner = 20;
     private const int UploadOverhead = 64 * 1024;
@@ -39,6 +43,10 @@ public class AdminBannersController(AppDbContext db, MediaStorage storage) : Con
             .OrderBy(b => b.SortOrder).ThenByDescending(b => b.CreatedAt).ToListAsync(ct);
         return banners.Select(BannerMapping.ToAdminDto).ToList();
     }
+
+    /// <summary>Largest photo and video accepted by <see cref="UploadMedia"/> (the video limit is set on the server).</summary>
+    [HttpGet("limits")]
+    public MediaLimitsDto Limits() => new(MediaFormats.MaxImageBytes, mediaOptions.Value.MaxVideoBytes);
 
     [HttpGet("{id:guid}")]
     public async Task<BannerAdminDto> Get(Guid id, CancellationToken ct) => BannerMapping.ToAdminDto(await LoadAsync(id, ct));
@@ -88,7 +96,8 @@ public class AdminBannersController(AppDbContext db, MediaStorage storage) : Con
     }
 
     /// <summary>
-    /// Adds a photo (JPEG, PNG, WebP up to 10 MB) or a video (MP4, MOV up to 100 MB) at the end of the gallery.
+    /// Adds a photo (JPEG, PNG, WebP up to 10 MB) or a video (MP4, MOV up to <see cref="MediaOptions.MaxVideoMegabytes"/>,
+    /// 100 MB at most) at the end of the gallery.
     /// The format is checked by content. The first photo of the gallery is the banner cover.
     /// </summary>
     [HttpPost("{id:guid}/media")]
@@ -107,10 +116,10 @@ public class AdminBannersController(AppDbContext db, MediaStorage storage) : Con
             read = await probe.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false, ct);
         var format = MediaFormats.Detect(head.AsSpan(0, read))
                      ?? throw ApiException.BadRequest("media_invalid_format", "Only JPEG, PNG, WebP photos and MP4, MOV videos are accepted.");
-        var limit = format.Kind == BannerMediaKind.Image ? MediaFormats.MaxImageBytes : MediaFormats.MaxVideoBytes;
+        var limit = format.Kind == BannerMediaKind.Image ? MediaFormats.MaxImageBytes : mediaOptions.Value.MaxVideoBytes;
         if (file.Length == 0 || file.Length > limit)
             throw ApiException.BadRequest("media_too_large", format.Kind == BannerMediaKind.Image
-                ? "A photo must be up to 10 MB." : "A video must be up to 100 MB.");
+                ? "A photo must be up to 10 MB." : $"A video must be up to {limit / MediaOptions.Megabyte} MB.");
 
         var media = new BannerMedia
         {

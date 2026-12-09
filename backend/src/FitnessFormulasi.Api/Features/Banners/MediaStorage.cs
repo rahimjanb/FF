@@ -9,6 +9,17 @@ public sealed class MediaOptions
 
     /// <summary>Folder for uploaded banner photos and videos. Defaults to <c>App_Data/media</c> under the content root.</summary>
     public string? RootPath { get; set; }
+
+    /// <summary>
+    /// Largest banner video in megabytes, 1–100 (default 100). Behind Cloudflare set 90: its free plan refuses requests
+    /// over 100 MB, and the upload form adds a little to the file (docs/OPERATIONS.md, section 8.5).
+    /// </summary>
+    public int MaxVideoMegabytes { get; set; } = 100;
+
+    /// <summary>The video limit in bytes, never above <see cref="MediaFormats.MaxVideoBytes"/> (the request size limit).</summary>
+    public long MaxVideoBytes => Math.Clamp(MaxVideoMegabytes, 1, MediaFormats.MaxVideoBytes / Megabyte) * (long)Megabyte;
+
+    public const int Megabyte = 1024 * 1024;
 }
 
 /// <summary>

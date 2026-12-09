@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using FitnessFormulasi.Api.Domain;
 using FitnessFormulasi.Api.Features.Banners;
 using FitnessFormulasi.Api.Tests.Infrastructure;
+using Microsoft.AspNetCore.Hosting;
 
 namespace FitnessFormulasi.Api.Tests;
 
@@ -124,5 +125,33 @@ public class BannerTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync($"/api/admin/banners/{banner.Id}/media", Form(Png, "p.png"))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().GetAsync("/api/banners")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await factory.CreateClient().GetAsync("/api/banners/media/not-a-guid.png")).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_video_limit_is_set_on_the_server_and_shown_to_the_panel()
+    {
+        var token = (await factory.AdminAsync()).DefaultRequestHeaders.Authorization;
+        var banner = await CreateAsync(await factory.AdminAsync(), "Лимит " + Guid.NewGuid().ToString("N")[..6]);
+
+        // By default: 100 MB, as before.
+        var limits = await (await factory.AdminAsync()).GetFromJsonAsync<MediaLimitsDto>("/api/admin/banners/limits", Json);
+        Assert.Equal(new MediaLimitsDto(MediaFormats.MaxImageBytes, 100L * 1024 * 1024), limits);
+
+        // Behind Cloudflare the server sets a lower limit (here 1 MB to keep the test small).
+        await using var api = factory.WithWebHostBuilder(b => b.UseSetting("Media:MaxVideoMegabytes", "1"));
+        var admin = api.CreateClient();
+        admin.DefaultRequestHeaders.Authorization = token;
+        Assert.Equal(new MediaLimitsDto(MediaFormats.MaxImageBytes, 1024 * 1024),
+            await admin.GetFromJsonAsync<MediaLimitsDto>("/api/admin/banners/limits", Json));
+
+        byte[] justOver = [.. Mp4, .. new byte[1024 * 1024 - Mp4.Length + 1]];
+        Assert.Equal("media_too_large", await Scenario.ErrorCodeAsync(
+            await admin.PostAsync($"/api/admin/banners/{banner.Id}/media", Form(justOver, "big.mp4"))));
+        var ok = await admin.PostAsync($"/api/admin/banners/{banner.Id}/media", Form(justOver[..^1], "fits.mp4"));
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+
+        // A value above the request size limit cannot raise it.
+        Assert.Equal(MediaFormats.MaxVideoBytes, new MediaOptions { MaxVideoMegabytes = 500 }.MaxVideoBytes);
+        Assert.Equal(1024 * 1024, new MediaOptions { MaxVideoMegabytes = 0 }.MaxVideoBytes);
     }
 }

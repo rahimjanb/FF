@@ -42,6 +42,8 @@ services:
       ReverseProxy__KnownNetworks__0: ${REVERSE_PROXY_NETWORK:-172.16.0.0/12}
       # Banner photos and videos uploaded in the admin panel, and clients' food photos; back up together with the database.
       Media__RootPath: /data/media
+      # Largest banner video, MB (at most 100). Behind Cloudflare Tunnel set 90: Cloudflare refuses requests over 100 MB.
+      Media__MaxVideoMegabytes: ${MEDIA_MAX_VIDEO_MB:-100}
       # AI Food Scanner (docs/NUTRITION.md). Without AI_API_KEY photo analysis is off; the diary and barcodes still work.
       Ai__Provider: ${AI_PROVIDER:-None}
       Ai__ApiKey: ${AI_API_KEY:-}
@@ -76,10 +78,14 @@ services:
       - "127.0.0.1:${API_PORT:-8080}:8080"
 
   # Optional: HTTPS on the club's server (docs/OPERATIONS.md, section 8). Serves the website and the admin panel (built
-  # into website/dist and admin/dist) and proxies the API; certificates from Let's Encrypt. Domains from .env.
+  # into the image from the git checkout, infrastructure/caddy/Dockerfile) and proxies the API. Domains from .env.
+  # Certificates from Let's Encrypt, or, behind Cloudflare Tunnel (CADDY_SITE_SCHEME=http), Cloudflare's. Port 80 also
+  # takes the face terminals' events (LAN only).
   caddy:
     profiles: ["proxy"]
-    image: caddy:2-alpine
+    build:
+      context: ..
+      dockerfile: infrastructure/caddy/Dockerfile
     restart: unless-stopped
     depends_on:
       - api
@@ -87,16 +93,47 @@ services:
       SITE_DOMAIN: ${SITE_DOMAIN:-}
       ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
       API_DOMAIN: ${API_DOMAIN:-}
+      SITE_SCHEME: ${CADDY_SITE_SCHEME:-https}
+      CLOUDFLARED_IP: ${CLOUDFLARED_IP:-172.31.255.10}
+    networks:
+      - default
+      - tunnel
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     volumes:
       - ./caddy:/etc/caddy:ro
-      - ../website/dist:/srv/website:ro
-      - ../admin/dist:/srv/admin:ro
       - caddy-data:/data
       - caddy-config:/config
+
+  # Optional: Cloudflare Tunnel (docs/OPERATIONS.md, section 8.5). Connects out to Cloudflare, which serves the domains
+  # over HTTPS and brings their requests to Caddy: no ports open to the internet. The tunnel's routes (hostname →
+  # http://caddy:80) are set in the Cloudflare dashboard; the token is a secret, kept only in the server's .env.
+  cloudflared:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - caddy
+    networks:
+      tunnel:
+        # Caddy trusts the client's address (Cf-Connecting-Ip) only from this address.
+        ipv4_address: ${CLOUDFLARED_IP:-172.31.255.10}
+    # SSH to this server through the tunnel, protected by Cloudflare Access (section 8.5): route ssh://host.docker.internal:22.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  # Between cloudflared and Caddy. Containers get addresses from ip_range (.1–.7); cloudflared's fixed one is outside it.
+  tunnel:
+    ipam:
+      config:
+        - subnet: 172.31.255.0/28
+          ip_range: 172.31.255.0/29
 
 volumes:
   postgres-data:

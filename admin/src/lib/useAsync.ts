@@ -78,7 +78,7 @@ const codeMessages: Record<string, string> = {
   freeze_not_available: 'Заморозка доступна только для абонементов от 6 месяцев.',
   freeze_limit_reached: 'Все заморозки этого абонемента уже использованы.',
   media_invalid_format: 'Загрузите фото JPEG, PNG, WebP или видео MP4, MOV.',
-  media_too_large: 'Фото — до 10 МБ, видео — до 100 МБ.',
+  media_too_large: 'Файл слишком большой: ограничения указаны в окне баннера.',
   banner_media_limit: 'В баннере может быть не больше 20 фото и видео.',
   invalid_telegram: 'Telegram: 5–32 латинские буквы, цифры или «_», например @coach_aziz.',
   invalid_instagram: 'Instagram: до 30 латинских букв, цифр, точек или «_», например @coach.aziz.',

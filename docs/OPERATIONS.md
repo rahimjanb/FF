@@ -101,7 +101,7 @@ docker compose -f infrastructure/docker-compose.yml exec -T postgres \
 | Веб-панель: `VITE_API_URL=https://api… npm run build`, `Cors__AllowedOrigins__0` = адрес панели | иначе браузер заблокирует запросы | на сервере клуба не нужно: панель открывается на своём домене, а `/api` этого домена Caddy передаёт API (раздел 8) |
 | Боевую базу создавать с нуля, а не копией dev-базы | в dev-базе есть тестовые записи «E2E» и dev-аккаунты `+99800000000x` | проверка: `select count(*) from "Users" where "Phone" like '+99800000000%'` → 0 |
 | Порт PostgreSQL не публиковать наружу | в compose привязан к `127.0.0.1` | выполнено в compose |
-| Обратный прокси пропускает загрузку файлов до 100 МБ (nginx: `client_max_body_size 110m;` для `/api/admin/banners/`) | видео баннеров до 100 МБ; по умолчанию nginx режет тело запроса больше 1 МБ | Caddy размер тела запроса не ограничивает (раздел 8) |
+| Обратный прокси пропускает загрузку файлов до 100 МБ (nginx: `client_max_body_size 110m;` для `/api/admin/banners/`) | видео баннеров до 100 МБ; по умолчанию nginx режет тело запроса больше 1 МБ | Caddy размер тела запроса не ограничивает (раздел 8); за Cloudflare Tunnel видео — до 90 МБ (8.5) |
 | Постоянное хранилище для `Media:RootPath` и его резервное копирование (раздел 4) | там лежат фото и видео баннеров | в compose — volume `media-data` |
 | Публикация в App Store / Google Play | нужны аккаунты разработчика заказчика | не входит в п. 2.1 договора, согласовать отдельно. Порядок, тексты и ответы для консолей — [STORE.md](STORE.md) |
 
@@ -194,9 +194,13 @@ API в `Production` со случайными одноразовыми секр�
 
 ## 8. Сервер клуба: развёртывание (Docker, HTTPS)
 
-Один сервер с Ubuntu и Docker. Compose-профиль `api` — API и PostgreSQL, профиль `proxy` — Caddy: HTTPS
-с сертификатами Let's Encrypt, сайт и админ-панель (`infrastructure/caddy/Caddyfile`). Наружу открыты только порты
-80 и 443; PostgreSQL и API слушают `127.0.0.1`.
+Один сервер с Ubuntu и Docker. Compose-профиль `api` — API и PostgreSQL, профиль `proxy` — Caddy: сайт,
+админ-панель и прокси к API (`infrastructure/caddy/Caddyfile`). PostgreSQL и API слушают `127.0.0.1`.
+Снаружи к серверу можно попасть двумя способами:
+
+- **напрямую**: роутер пробрасывает порты 80 и 443, Caddy сам получает сертификаты Let's Encrypt (8.1);
+- **через Cloudflare Tunnel** (профиль `tunnel`): сервер сам подключается к Cloudflare, порты не пробрасываются,
+  сертификаты у Cloudflare (8.5). Адреса ниже одинаковы в обоих случаях.
 
 | Адрес | Что открывается |
 |---|---|
@@ -207,6 +211,8 @@ API в `Production` со случайными одноразовыми секр�
 | `http://<IP сервера в сети клуба>/api/access/hikvision/…` | события терминалов распознавания лиц (раздел 7.4), только с частных адресов сети |
 
 ### 8.1. Подготовка (один раз)
+
+Пункты 1–2 — для прямого доступа; с Cloudflare Tunnel вместо них пункт «В Cloudflare» из 8.5.
 
 1. DNS: A-записи `SITE_DOMAIN`, `www.SITE_DOMAIN`, `ADMIN_DOMAIN` и `API_DOMAIN` указывают на публичный
    (статический) IP клуба.
@@ -220,22 +226,29 @@ API в `Production` со случайными одноразовыми секр�
    `API_ENVIRONMENT=Production`, `REVERSE_PROXY=true`, `SITE_DOMAIN`, `ADMIN_DOMAIN`, `API_DOMAIN`,
    `ADMIN_ORIGIN=https://ADMIN_DOMAIN`, `SMS_PUBLIC_BASE_URL=https://API_DOMAIN`, `BOOTSTRAP_ADMIN_PHONE`
    и временный `BOOTSTRAP_ADMIN_PASSWORD` (после первого входа администратора удалите его из `.env`).
-5. Первый запуск — выкладкой (8.2). Пока DNS и проброс портов не готовы, выкладывайте с
-   `DEPLOY_PROFILES=api`: Caddy не запускается и не тратит попытки выдачи сертификата.
+5. Код — из git, владелец каталога — пользователь развёртывания:
+   `git clone https://github.com/rahimjanb/FF.git /opt/fitness-formulasi`; затем `.env` (пункт 4) и первый запуск
+   `infrastructure/scripts/update.sh` (8.2). Пока сайт не доступен снаружи ни напрямую, ни через Cloudflare,
+   запускайте с `UPDATE_PROFILES=api`: Caddy не запускается и не тратит попытки выдачи сертификата.
 
 ### 8.2. Выкладка и обновление
 
-С компьютера разработчика:
+Сервер берёт код из git (ветка `main` на GitHub) и сам собирает в Docker API, сайт и админ-панель
+(`backend/Dockerfile`, `infrastructure/caddy/Dockerfile`): Node.js и .NET на сервере не нужны. Сначала
+закоммитьте и отправьте изменения (`git push`), затем на сервере:
 
 ```bash
-infrastructure/scripts/deploy.sh ff@<адрес сервера>
+/opt/fitness-formulasi/infrastructure/scripts/update.sh
 ```
 
-Скрипт собирает админ-панель и сайт, копирует их, исходники API, `docker-compose.yml`, `caddy/` и `scripts/`
-(rsync), пересобирает и перезапускает контейнеры и ждёт ответа `/health`. `.env`, база и тома не затрагиваются.
-Какая версия выложена — в `/opt/fitness-formulasi/DEPLOYED` (коммит и пометка `+changes`, если были
-незакоммиченные изменения). Миграции применяются при старте API: **перед выкладкой с новыми миграциями
-снимите копию** (`infrastructure/scripts/backup.sh` на сервере).
+То же с компьютера разработчика: `infrastructure/scripts/deploy.sh ff@<адрес сервера>` (запускает `update.sh`
+по SSH и предупреждает о неотправленных изменениях).
+
+Скрипт делает `git pull --ff-only` (правки, сделанные прямо на сервере, не перезаписываются: pull остановится),
+снимает резервную копию базы и медиафайлов, если API уже работает (миграции применяются при старте API),
+пересобирает и перезапускает контейнеры и ждёт ответа `/health`. Профили выбираются сами: `api proxy`, и ещё
+`tunnel`, если в `.env` задан `CLOUDFLARE_TUNNEL_TOKEN` (или явно: `UPDATE_PROFILES="api proxy"`). `.env` не
+хранится в git и не затрагивается, база и тома сохраняются. Выложенная версия — в `/opt/fitness-formulasi/DEPLOYED`.
 
 ### 8.3. Резервные копии
 
@@ -252,5 +265,73 @@ cd /opt/fitness-formulasi/infrastructure
 docker compose --profile api --profile proxy ps          # состояние контейнеров
 docker compose --profile api logs -f --tail 200 api      # журнал API
 docker compose --profile proxy logs --tail 200 caddy     # журнал Caddy (сертификаты)
+docker compose --profile tunnel logs --tail 50 cloudflared  # журнал Cloudflare Tunnel
 cat ../DEPLOYED                                          # выложенная версия
 ```
+
+### 8.5. Через Cloudflare Tunnel (без проброса портов)
+
+Контейнер `cloudflared` сам подключается к Cloudflare (исходящее соединение). Cloudflare отдаёт домены по HTTPS
+и передаёт запросы в Caddy. Порты на роутере не пробрасываются, IP клуба не виден, есть защита от DDoS. При переезде
+на другой сервер туннель запускается там с тем же токеном — DNS менять не нужно.
+
+**В Cloudflare (один раз):**
+
+1. Аккаунт (тариф Free) → добавить домен `fitness-formula.uz`. У регистратора (AHOST) заменить NS-серверы на
+   два NS, которые покажет Cloudflare, и дождаться статуса Active (от пары часов до суток).
+2. Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared, имя `fitness-formulasi`. Скопировать токен
+   (длинная строка после `--token` в показанной команде установки). Саму команду на сервере не выполнять:
+   cloudflared запускается в Docker.
+3. В туннеле — маршруты (Public Hostnames): четыре записи, тип **HTTP**, URL **`caddy:80`**:
+   `fitness-formula.uz`, `www.fitness-formula.uz`, `admin.fitness-formula.uz`, `api.fitness-formula.uz`.
+   DNS-записи для них Cloudflare создаст сам; старые A-записи на эти имена удалить.
+4. SSL/TLS → Edge Certificates: **Always Use HTTPS** — включить, Minimum TLS Version — 1.2.
+5. Security: **не включать** Bot Fight Mode, режим «I'm Under Attack» и проверки (Managed Challenge, JS Challenge)
+   для `api.fitness-formula.uz` и путей `/api/*`. Мобильное приложение, отчёты о доставке Eskiz, а позже уведомления
+   Click и Payme проверку браузера пройти не могут. Если нужны правила WAF — с исключением (Skip) для них.
+6. Caching: ничего не настраивать. Cloudflare сам кеширует только статику (по расширению файла). Фото лиц и еды API
+   отдаёт с `Cache-Control: private` и по адресам без расширения — они не кешируются.
+
+**На сервере** добавить в `.env` (права 600; значения в git и переписку не попадают):
+
+```
+CLOUDFLARE_TUNNEL_TOKEN=<токен из пункта 2>
+CADDY_SITE_SCHEME=http
+MEDIA_MAX_VIDEO_MB=90
+```
+
+и обновить (8.2). С токеном `update.sh` сам добавляет профиль `tunnel`, не запускается без `CADDY_SITE_SCHEME=http`
+и в конце пишет, подключился ли туннель («Cloudflare Tunnel: connected»).
+
+Как это устроено:
+
+- `CADDY_SITE_SCHEME=http`: Caddy не получает сертификаты и принимает запросы от cloudflared по HTTP внутри Docker.
+- Реальный IP клиента: у cloudflared постоянный адрес `172.31.255.10` в сети `tunnel`. Только от него Caddy
+  принимает адрес клиента (заголовок `Cf-Connecting-Ip`) и передаёт его в API одним `X-Forwarded-For`; от остальных
+  такие заголовки игнорируются. Лимиты на SMS-коды и попытки входа считаются по реальному IP клиента. Проверено
+  локально имитацией туннеля: адрес из туннеля доходит до API, подделанные заголовки — нет.
+- Порт 80 сервера по-прежнему принимает события терминалов из сети клуба (раздел 7.4); через туннель путь
+  терминалов закрыт.
+- Видео баннеров — до `MEDIA_MAX_VIDEO_MB` (90 МБ): тариф Free не пропускает запросы больше 100 МБ. Админ-панель
+  берёт ограничения с сервера (`GET /api/admin/banners/limits`).
+- Трафик проходит через Cloudflare и расшифровывается на его серверах; хранятся данные только на сервере клуба.
+  Нужно ли упомянуть Cloudflare в политике конфиденциальности, решает юрист клуба.
+
+**SSH через туннель** (по желанию — для обслуживания сервера не из сети клуба):
+
+1. Проверить, что на сервере вход по SSH только по ключу (`PasswordAuthentication no`).
+2. В туннеле — ещё один маршрут: `ssh.fitness-formula.uz`, тип **SSH**, URL **`host.docker.internal:22`**.
+3. Zero Trust → Access → Applications → Self-hosted, домен `ssh.fitness-formula.uz`, политика Allow — только
+   e-mail администраторов сервера. Без этого шага SSH доступен из интернета любому (вход всё равно только по ключу).
+4. На компьютере разработчика: `brew install cloudflared` и в `~/.ssh/config`:
+
+   ```
+   Host ff-server
+     HostName ssh.fitness-formula.uz
+     User ff
+     IdentityFile ~/.ssh/ff_deploy
+     ProxyCommand cloudflared access ssh --hostname %h
+   ```
+
+   Обновление — `infrastructure/scripts/deploy.sh ff-server`; при первом подключении cloudflared откроет браузер
+   для входа в Cloudflare Access.

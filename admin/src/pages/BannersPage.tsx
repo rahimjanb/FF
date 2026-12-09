@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { api, apiUrl } from '../api/client'
-import type { Banner, BannerMedia } from '../api/types'
+import { api, apiUrl, ApiError } from '../api/client'
+import type { Banner, BannerMedia, MediaLimits } from '../api/types'
 import { Badge, Button, DataState, ErrorBanner, Field, Modal, PageHeader, Table } from '../components/ui'
 import { errorMessage, fieldErrors, useAsync } from '../lib/useAsync'
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024
 const ACCEPT = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime'
+const mb = (bytes: number) => Math.floor(bytes / (1024 * 1024))
+/** The limits as the hint and the error show them; the video limit is set on the server (90 MB behind Cloudflare). */
+const limitsText = (l: MediaLimits) => `фото — до ${mb(l.maxImageBytes)} МБ, видео — до ${mb(l.maxVideoBytes)} МБ`
 
 /** Moves item `index` by `delta` positions and returns the ids in the new order. */
 function moved<T extends { id: string }>(items: T[], index: number, delta: number): string[] {
@@ -153,7 +154,11 @@ function BannerModal({ banner, onClose, onChanged }: { banner: Banner | null; on
 function MediaManager({ banner, onChange }: { banner: Banner; onChange(b: Banner): void }) {
   const [progress, setProgress] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { data: limits } = useAsync(() => api<MediaLimits>('/api/admin/banners/limits'), [])
   const media = banner.media
+  // Too large for the server, or for Cloudflare in front of it (413 before the request reaches the server).
+  const uploadError = (err: unknown) => limits && err instanceof ApiError && (err.code === 'media_too_large' || err.status === 413)
+    ? `Файл слишком большой: ${limitsText(limits)}.` : errorMessage(err)
 
   async function run(call: () => Promise<Banner>) {
     setError(null)
@@ -164,8 +169,8 @@ function MediaManager({ banner, onChange }: { banner: Banner; onChange(b: Banner
     const files = Array.from(e.target.files ?? [])
     e.target.value = ''
     setError(null)
-    const tooLarge = files.find(f => f.size > (f.type.startsWith('video/') ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES))
-    if (tooLarge) { setError(`«${tooLarge.name}» слишком большой: фото — до 10 МБ, видео — до 100 МБ.`); return }
+    const tooLarge = limits && files.find(f => f.size > (f.type.startsWith('video/') ? limits.maxVideoBytes : limits.maxImageBytes))
+    if (tooLarge) { setError(`«${tooLarge.name}» слишком большой: ${limitsText(limits)}.`); return }
     try {
       for (const [i, file] of files.entries()) {
         setProgress(files.length > 1 ? `Загрузка ${i + 1} из ${files.length}…` : 'Загрузка…')
@@ -173,7 +178,7 @@ function MediaManager({ banner, onChange }: { banner: Banner; onChange(b: Banner
         body.append('file', file)
         onChange(await api<Banner>(`/api/admin/banners/${banner.id}/media`, { method: 'POST', body }))
       }
-    } catch (err) { setError(errorMessage(err)) } finally { setProgress(null) }
+    } catch (err) { setError(uploadError(err)) } finally { setProgress(null) }
   }
 
   const reorder = (ids: string[]) => run(() => api<Banner>(`/api/admin/banners/${banner.id}/media/order`, { method: 'PUT', body: { ids } }))
@@ -193,7 +198,7 @@ function MediaManager({ banner, onChange }: { banner: Banner; onChange(b: Banner
         </label>
       </div>
       {error ? <div className="field-error" role="alert">{error}</div>
-        : <p className="field-hint">Фото JPEG, PNG, WebP до 10 МБ; видео MP4 или MOV до 100 МБ. До 20 файлов. Сохраняется сразу.</p>}
+        : <p className="field-hint">Фото JPEG, PNG, WebP; видео MP4 или MOV{limits ? ` (${limitsText(limits)})` : ''}. До 20 файлов. Сохраняется сразу.</p>}
       {media.length === 0 ? <div className="empty small">Добавьте хотя бы одно фото — оно станет обложкой баннера.</div> : (
         <div className="promo-grid">
           {media.map((m, i) => (
